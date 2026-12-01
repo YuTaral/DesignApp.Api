@@ -681,6 +681,45 @@ public static class Constants
                 ["fridge", "freezer", "cooker", "oven", "hob", "dishwasher", "washing machine", "dryer", "microwave", "extractor"];
 
             /// <summary>
+            /// The materials an object's name may say it is made of: every material of the catalog (a test keeps them in
+            /// step) and a few more a described or photographed object's name uses. A name saying another than the object's
+            /// material loses it in the prompt ("black mesh office chair" in cognac leather).
+            /// </summary>
+            public static readonly string[] NameMaterials =
+            [
+                "linen", "cotton", "velvet", "bouclé", "wool", "leather", "faux leather", "mohair", "chenille", "cognac leather", "linen upholstered",
+                "velvet upholstered", "oak", "walnut", "painted wood", "metal", "white oak", "smoked oak", "rattan", "bouclé upholstered", "ash", "pine",
+                "maple", "teak", "cherry", "marble", "travertine", "glass", "Carrara marble", "Calacatta marble", "Nero Marquina marble", "terrazzo",
+                "granite", "blackened steel", "matt lacquer", "oak veneer", "walnut veneer", "gloss lacquer", "fluted oak", "high-pressure laminate",
+                "upholstered fabric", "cane", "mesh", "fabric", "brass", "chrome", "linen shade", "ceramic", "brushed brass", "opal glass", "paper shade",
+                "jute", "sisal", "shaggy wool", "viscose", "hand-knotted wool", "vintage wool", "faux fur", "chunky knit", "wicker", "seagrass",
+                "cotton rope", "terracotta pot", "ceramic pot", "concrete planter", "woven basket", "stainless steel", "brushed steel", "enamel",
+                "matt finish", "matt ceramic", "acrylic", "stone resin", "concrete", "powder-coated metal", "polished brass", "copper", "uPVC",
+                "aluminium", "glass panel", "white marble", "natural stone", "brick", "limestone", "zellige tiles", "painted plaster", "tadelakt",
+                "wood", "wooden", "steel", "iron", "plastic", "suede", "slate", "soapstone", "reclaimed pine", "polished concrete", "microcement",
+                "raw concrete", "terracotta",
+            ];
+
+            /// <summary>
+            /// Materials that, in a name, are a part's rather than the object's (a glass shower screen in a chrome frame, a
+            /// pendant's opal glass or linen shade): a name saying them keeps them.
+            /// </summary>
+            public static readonly string[] PartMaterials = ["glass", "opal glass", "glass panel", "linen shade", "paper shade"];
+
+            /// <summary>
+            /// The color and tone words a name may put before its material ("black mesh", "dark oak"), dropped with it: the
+            /// prompt puts the object's own color in front.
+            /// </summary>
+            public static readonly string[] NameColorWords =
+            [
+                "black", "white", "off-white", "grey", "gray", "charcoal", "cream", "ivory", "beige", "brown", "tan", "camel", "red", "rust", "orange",
+                "yellow", "mustard", "green", "olive", "sage", "blue", "navy", "teal", "pink", "blush", "purple", "dark", "light", "pale",
+            ];
+
+            /// <summary>Where a name's head (the object itself) ends and its parts begin: "with", "and" or a comma.</summary>
+            public const string NameHeadEnd = @"\s(?:with|and)\s|,";
+
+            /// <summary>
             /// Right after the style: the appliances in view by name, which stay plain. A general rule ("appliances are not
             /// styled") left a fridge riveted in the industrial style; naming the room's own appliances is clearer.
             /// </summary>

@@ -285,7 +285,7 @@ public static partial class PlanPrompt
             : B.Prompt.Size(Cm(across), Cm(deep), Cm(item.Height));
         var appliance = IsAppliance(item) ? B.Prompt.Appliance : "";
 
-        return B.Prompt.Standing(item.Label, Looks(item), Cm(fromLeft), Cm(fromFar), size) + Outline(item, frame) + appliance + facing;
+        return B.Prompt.Standing(Label(item), Looks(item), Cm(fromLeft), Cm(fromFar), size) + Outline(item, frame) + appliance + facing;
     }
 
     /// <summary>
@@ -502,10 +502,10 @@ public static partial class PlanPrompt
     /// <returns>The sentences, each after a space, or nothing.</returns>
     private static string Kept(IReadOnlyList<PlanItem> inView)
     {
-        var appliances = inView.Where(IsAppliance).Select(i => $"the {i.Label}").Distinct().ToList();
+        var appliances = inView.Where(IsAppliance).Select(i => $"the {Label(i)}").Distinct().ToList();
         var colored = inView
             .Where(i => !IsAppliance(i) && i.Shape is not (ItemShape.Rug or ItemShape.Plant))
-            .Select(i => B.Prompt.KeepsColor(i.Shape is ItemShape.Picture ? B.Prompt.FrameOf(i.Label) : i.Label, ColorName(i.Color)))
+            .Select(i => B.Prompt.KeepsColor(i.Shape is ItemShape.Picture ? B.Prompt.FrameOf(Label(i)) : Label(i), ColorName(i.Color)))
             .Distinct()
             .ToList();
         var text = "";
@@ -603,7 +603,7 @@ public static partial class PlanPrompt
     {
         var where = frame.Place(item.Wall!.Value, item.X);
 
-        return B.Prompt.Opening(item.Label, Looks(item), where, Cm(item.Width), Cm(item.Height), Cm(item.Elevation));
+        return B.Prompt.Opening(Label(item), Looks(item), where, Cm(item.Width), Cm(item.Height), Cm(item.Elevation));
     }
 
     /// <summary>A thing hung on a wall in view: which wall, where along it, its size, its height above the floor and how far it sticks out.</summary>
@@ -641,7 +641,14 @@ public static partial class PlanPrompt
     /// <param name="item">The object.</param>
     private static string Named(PlanItem item)
     {
-        return item.Shape is ItemShape.Picture ? B.Prompt.Framed(item.Label, Looks(item)) : $"{Looks(item)} {item.Label}";
+        return item.Shape is ItemShape.Picture ? B.Prompt.Framed(Label(item), Looks(item)) : $"{Looks(item)} {Label(item)}";
+    }
+
+    /// <summary>An object's name without a material it isn't made of (see <see cref="NameMaterials"/>).</summary>
+    /// <param name="item">The object.</param>
+    private static string Label(PlanItem item)
+    {
+        return NameMaterials.Fitted(item.Label, item.Material);
     }
 
     /// <summary>An object's color with its sheen and material, if any: "sage green (#A8B89A) satin-finish velvet".</summary>

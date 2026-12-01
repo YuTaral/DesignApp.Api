@@ -14,7 +14,9 @@ The React frontend lives in the separate `DesignApp.Web` repository.
    work the same way: their photos are read like uploads.
 2. **Describe objects.** Claude Haiku turns a description ("a black floor lamp") into an object to place.
 3. **Photograph it.** The builder's 3D view, each object's box and a prompt written from the plan go to FLUX 3 Image
-   Klein on fal.ai, which draws a realistic photo; SkiaSharp then brings the photo's colors back to the plan's.
+   Klein on fal.ai, which draws a realistic photo; SkiaSharp then brings the photo's colors back to the plan's. An
+   object whose name says another material than its own ("black mesh office chair" in cognac leather) is named in the
+   prompt without it, so the photo shows the material picked.
    Photos can be changed in words, and one is the room's photo in its design.
 
 Every AI provider sits behind an interface, with free fakes for development and tests.

@@ -108,4 +108,45 @@ public class MaterialsTests
         Assert.Superset(new HashSet<string> { "walnut", "teak", "Calacatta marble", "travertine", "cognac leather", "brushed brass", "blackened steel" }, all);
         Assert.All(Plans.FloorMaterials, kind => Assert.NotEmpty(kind.Value));
     }
+
+    [Theory]
+    [InlineData("black mesh office chair with armrests", "cognac leather", "office chair with armrests")]
+    [InlineData("Dark oak desk", "walnut", "desk")]
+    [InlineData("grey linen sofa", "bouclé", "sofa")]
+    [InlineData("wooden dining chair", "oak", "dining chair")]
+    [InlineData("leather sofa", "cognac leather", "leather sofa")]
+    [InlineData("oak cabinet", "oak veneer", "oak cabinet")]
+    [InlineData("walnut table with brass legs", "walnut", "walnut table with brass legs")]
+    [InlineData("oak table with marble top", "walnut", "table with marble top")]
+    [InlineData("base cabinet with a ceramic butler sink", "oak veneer", "base cabinet with a ceramic butler sink")]
+    [InlineData("glass-front upper cabinets", "matt lacquer", "glass-front upper cabinets")]
+    [InlineData("glass shower cubicle", "chrome", "glass shower cubicle")]
+    [InlineData("opal glass pendant", "brushed brass", "opal glass pendant")]
+    [InlineData("sofa", "velvet", "sofa")]
+    [InlineData("black mesh office chair", "", "black mesh office chair")]
+    [InlineData("marble", "oak", "marble")]
+    public void A_name_loses_a_material_the_object_isnt_made_of_and_keeps_its_parts(string label, string material, string fitted)
+    {
+        var named = NameMaterials.Fitted(label, material);
+
+        Assert.Equal(fitted, named);
+    }
+
+    [Fact]
+    public void The_prompt_names_a_leather_office_chair_without_its_catalog_names_mesh()
+    {
+        var chair = new PlanItem("black mesh office chair with armrests", ItemShape.Box, 200, 60, 52, 61, 115, 0, Walnut, material: "cognac leather");
+        var prompt = PlanPrompt.Write(Room(FloorType.Wood, Finished(""), chair));
+
+        Assert.Contains("cognac leather office chair with armrests", prompt);
+        Assert.DoesNotContain("mesh", prompt);
+    }
+
+    [Fact]
+    public void Every_material_of_the_catalog_is_one_a_name_can_say()
+    {
+        var all = Enum.GetValues<RoomType>().SelectMany(_catalog.ForRoom).SelectMany(o => o.Materials ?? []).ToHashSet();
+
+        Assert.Subset(DesignApp.Application.Constants.Builder.Prompt.NameMaterials.ToHashSet(), all);
+    }
 }
