@@ -35,8 +35,7 @@ public class PhotoPlanTests
     private BuildPlanFromRoom Build(string user = "user-1", Application.Interfaces.IPhotoPlanner? planner = null)
     {
         var fake = planner ?? new FakePhotoPlanner(Options.Create(new AiOptions { UseFakes = true }));
-        var ai = new FixedAiProviders(new FakeInventoryProvider(Options.Create(new AiOptions { UseFakes = true })), new FakeSegmentationProvider(Options.Create(new AiOptions())),
-            photoPlanner: fake);
+        var ai = new FixedAiProviders(photoPlanner: fake);
 
         return new BuildPlanFromRoom(_rooms, _plans, _storage, new SkiaRoomImaging(), ai, _catalog, new FixedUser(user), new FixedClock(Now), new PlanDesigns(_designs, _plans, new FixedClock(Now)));
     }
@@ -45,7 +44,7 @@ public class PhotoPlanTests
     private async Task<Room> UploadedAsync()
     {
         var id = Guid.CreateVersion7(Now);
-        var room = Room.Upload(id, "user-1", Application.Constants.Rooms.PhotoKey(id), 600, 400, Now, AnalysisScope.WholeRoom);
+        var room = Room.Upload(id, "user-1", Application.Constants.Rooms.PhotoKey(id), 600, 400, Now);
 
         _storage.Files[room.PhotoKey] = (TestImages.Create(600, 400), Application.Constants.ContentTypes.Jpeg);
         _rooms.Add(room);

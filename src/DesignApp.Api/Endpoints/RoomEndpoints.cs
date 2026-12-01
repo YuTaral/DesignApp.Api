@@ -11,7 +11,7 @@ using static DesignApp.Domain.Constants;
 
 namespace DesignApp.Api.Endpoints;
 
-/// <summary>The <c>/api/rooms</c> endpoints: upload a room photo, read a room, its photo and label map, and fix outlines.</summary>
+/// <summary>The <c>/api/rooms</c> endpoints: upload a room photo, read a room and its photos, choose and change them, and read a photo into a plan.</summary>
 internal static class RoomEndpoints
 {
     /// <summary>Maps the room endpoints under <c>/rooms</c>.</summary>
@@ -25,25 +25,18 @@ internal static class RoomEndpoints
             .WithName("UploadRoom")
             .WithSummary("Uploads a room photo and creates a room for it.")
             .WithDescription($"Send the photo as multipart form data in a field named `photo`. JPEG, PNG or WebP up to {Application.Constants.Photos.MaxUploadMegabytes} MB. " +
-                "An optional `scope` field chooses what the AI looks for: `WholeRoom` (default), `NoDoorsOrWindows` or `ObjectsOnly`. " +
-                "An optional `ai` field chooses `Fake` or `Real` where `GET /api/ai` allows it. " +
-                "An optional `analyze` field set to `false` leaves the room waiting instead of starting its analysis (which the real AI charges for), " +
-                "such as for a photo only read into a room plan.")
+                "An optional `ai` field chooses `Fake` or `Real` where `GET /api/ai` allows it; the room's later steps (reading it into a plan) use that AI. " +
+                "Nothing runs on the photo yet: read it into a room plan with `POST /api/rooms/{id}/plan`.")
             .DisableAntiforgery() // the cookies are SameSite=Lax, so another site's form posts arrive without them
             .RequireRateLimiting(Constants.RateLimits.UploadsPolicy);
 
         rooms.MapGet(Constants.Routes.ById, GetAsync)
             .WithName("GetRoom")
-            .WithSummary("Returns a room with its analysis status and detected objects.");
+            .WithSummary("Returns a room: its photo, its size, and the plan, photos or panorama it has.");
 
         rooms.MapGet(Constants.Routes.RoomPhoto, GetPhotoAsync)
             .WithName("GetRoomPhoto")
             .WithSummary($"Returns the room's photo as stored: upright, at most {Application.Constants.Photos.MaxLongEdge} px, without metadata.");
-
-        rooms.MapGet(Constants.Routes.RoomPhotoVersion, GetPhotoVersionAsync)
-            .WithName("GetRoomPhotoVersion")
-            .WithSummary("Returns one stored version of the room's photo: 1 and up are made by removing objects (0 is `photo`).")
-            .WithDescription("Each version never changes, so it can be cached for good.");
 
         rooms.MapGet(Constants.Routes.RoomPanorama, GetPanoramaAsync)
             .WithName("GetRoomPanorama")
@@ -72,8 +65,7 @@ internal static class RoomEndpoints
 
         rooms.MapPost(Constants.Routes.RoomTakeChoice, ChooseTakeAsync)
             .WithName("ChooseRoomTake")
-            .WithSummary("Makes one of the room's photos the room's photo, the one its analysis uses.")
-            .WithDescription("A room already analyzed with another photo waits for its analysis again: its outlines, removals and the colors its designs gave it are dropped.");
+            .WithSummary("Makes one of the room's photos the room's photo, the one its designs and lists show.");
 
         rooms.MapPost(Constants.Routes.RoomPlan, BuildPlanAsync)
             .WithName("BuildPlanFromRoom")
@@ -88,52 +80,6 @@ internal static class RoomEndpoints
             .WithName("SaveRoomToPlanDesign")
             .WithSummary("Puts a room of a room plan's photos into the plan's own design (made, named after the plan, when it has none).")
             .RequireAuthorization();
-
-        rooms.MapGet(Constants.Routes.RoomLabels, GetLabelMapAsync)
-            .WithName("GetRoomLabelMap")
-            .WithSummary("Returns the room's label map: a grayscale PNG where each pixel's value is the index of the object it belongs to (0 = none).")
-            .WithDescription($"Available once the room is Ready. It is the size of the analysis image (at most {Application.Constants.Analysis.MaxLongEdge} px), not the photo; scale it to fit.");
-
-        rooms.MapGet(Constants.Routes.RoomLabelRevision, GetLabelMapRevisionAsync)
-            .WithName("GetRoomLabelMapRevision")
-            .WithSummary("Returns one stored version of the room's label map: 0 from the analysis, then one per outline fix.")
-            .WithDescription("Each version never changes, so it can be cached for good.");
-
-        rooms.MapPost(Constants.Routes.RoomOutline, FixOutlineAsync)
-            .WithName("FixRoomOutline")
-            .WithSummary("Paints or erases one object's outline with a brush stroke: a round brush of `radius` label-map pixels stamped along `points`.")
-            .WithDescription("Starts from `baseRevision`, the label map version the editor shows, and stores the result as a new version that becomes current.");
-
-        rooms.MapPost(Constants.Routes.RoomObjects, AddObjectAsync)
-            .WithName("AddRoomObject")
-            .WithSummary("Adds an object the user marked by hand: `strokes` (Paint marks, Erase unmarks, in order), each a round brush of `radius` label-map pixels stamped along `points`.")
-            .WithDescription("Starts from `baseRevision`; the marked pixels get the new object's index on top of whatever was there, and the result is stored as a new label map version that becomes current. The box and main color are measured from the photo.");
-
-        rooms.MapPost(Constants.Routes.RoomRemovals, RemoveObjectsAsync)
-            .WithName("RemoveRoomObjects")
-            .WithSummary("Removes objects from the photo together (`objectIndexes`): the room's AI fills their pixels with what is behind them in one call.")
-            .WithDescription("Starts from `baseRevision`; the new photo and a label map where the object's pixels belong to the objects around it are stored as a new version that becomes current (photo version in `photoVersions`). With the real AI each removal is a paid call, so it is rate-limited.")
-            .RequireRateLimiting(Constants.RateLimits.RemovalsPolicy);
-
-        rooms.MapPost(Constants.Routes.RoomParts, FindPartsAsync)
-            .WithName("FindRoomParts")
-            .WithSummary("Asks the room's AI for the parts of an object (`objectIndex`), such as a chair's seat, backrest and legs, with optional `instructions` in the user's words: each part becomes a part of it.")
-            .WithDescription("Starts from `baseRevision`; Claude lists the parts and SAM 3 outlines them, and the object's pixels they cover become the parts in a new label map version that becomes current. With the real AI this is paid, so it is rate-limited.")
-            .RequireRateLimiting(Constants.RateLimits.RemovalsPolicy);
-
-        rooms.MapPost(Constants.Routes.RoomAnalysis, StartAnalysisAsync)
-            .WithName("StartRoomAnalysis")
-            .WithSummary("Starts the analysis of a room that waits for it (a photo made by the room builder).")
-            .WithDescription("The room's AI (fake or real, chosen when it was made) analyzes it as after an upload; follow it with `GET /api/rooms/{id}` or the live updates.");
-
-        rooms.MapPost(Constants.Routes.RoomMerges, MergePartAsync)
-            .WithName("MergeRoomPart")
-            .WithSummary("Merges a part (`objectIndex`) back into the object it is a part of: its pixels become the object's again.")
-            .WithDescription("Starts from `baseRevision` and stores the result as a new label map version that becomes current; the part stays listed, so undo brings it back.");
-
-        rooms.MapPut(Constants.Routes.RoomCurrentLabels, UseLabelMapRevisionAsync)
-            .WithName("UseRoomLabelMapRevision")
-            .WithSummary("Makes a stored label map version current again (undo or redo of an outline fix).");
 
         api.MapGet(Constants.Routes.Ai, (IAiProviders aiProviders) => TypedResults.Ok(AiAvailabilityResponse.From(aiProviders.Availability)))
             .WithTags(Constants.OpenApi.RoomsTag)
@@ -165,27 +111,18 @@ internal static class RoomEndpoints
 
     /// <summary><c>POST /api/rooms</c>: validates and stores the photo, then creates the room.</summary>
     /// <param name="photo">The uploaded file from the <c>photo</c> form field.</param>
-    /// <param name="scope">The optional <c>scope</c> form field: what the AI looks for.</param>
     /// <param name="ai">The optional <c>ai</c> form field: Fake or Real.</param>
-    /// <param name="analyze">The optional <c>analyze</c> form field: false leaves the room waiting instead of starting its analysis.</param>
     /// <param name="aiProviders">Says which AI modes may be used.</param>
     /// <param name="uploadRoom">The use case that processes and stores the photo.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
     /// <returns>201 with the new room, 400 for an unusable photo, or 413 when it is too large.</returns>
     private static async Task<Results<Created<RoomResponse>, ProblemHttpResult>> UploadAsync(
-        IFormFile photo, [FromForm] string? scope, [FromForm] string? ai, [FromForm] bool? analyze, UploadRoom uploadRoom, IAiProviders aiProviders,
+        IFormFile photo, [FromForm] string? ai, UploadRoom uploadRoom, IAiProviders aiProviders,
         CancellationToken cancellationToken)
     {
         if (AiModeChoice.TryResolve(ai, aiProviders.Availability, out var aiMode) is { } problem)
         {
             return problem;
-        }
-
-        var analysisScope = AnalysisScope.WholeRoom;
-
-        if (!string.IsNullOrWhiteSpace(scope) && (!Enum.TryParse(scope, ignoreCase: true, out analysisScope) || !Enum.IsDefined(analysisScope)))
-        {
-            return Problems.BadRequest(Constants.Messages.UnknownScope(scope, Enum.GetNames<AnalysisScope>()), Constants.Titles.InvalidScope);
         }
 
         if (photo.Length > Application.Constants.Photos.MaxUploadBytes)
@@ -197,7 +134,7 @@ internal static class RoomEndpoints
         }
 
         await using var content = photo.OpenReadStream();
-        var result = await uploadRoom.HandleAsync(content, cancellationToken, analysisScope, aiMode, analyze ?? true);
+        var result = await uploadRoom.HandleAsync(content, cancellationToken, aiMode);
 
         if (!result.Succeeded)
         {
@@ -235,115 +172,6 @@ internal static class RoomEndpoints
         var room = await getRoom.HandleAsync(id, cancellationToken);
 
         return room is null ? TypedResults.NotFound() : await StreamImmutableAsync(room.PhotoKey, storage, response, cancellationToken);
-    }
-
-    /// <summary><c>GET /api/rooms/{id}/photo/{version}</c>: streams one stored version of the photo.</summary>
-    /// <param name="id">The room's id.</param>
-    /// <param name="version">The photo version (1 and up).</param>
-    /// <param name="getRoom">The use case that loads the room.</param>
-    /// <param name="storage">Where the photos are stored.</param>
-    /// <param name="response">Used to set the caching headers.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the JPEG, or 404 when the room or that version is missing.</returns>
-    private static async Task<Results<FileStreamHttpResult, NotFound>> GetPhotoVersionAsync(
-        Guid id, int version, GetRoom getRoom, IFileStorage storage, HttpResponse response, CancellationToken cancellationToken)
-    {
-        var room = await getRoom.HandleAsync(id, cancellationToken);
-
-        return room is not null && version >= 0 && version <= room.LatestPhotoVersion
-            ? await StreamImmutableAsync(Application.Constants.Rooms.PhotoKey(room.Id, version), storage, response, cancellationToken)
-            : TypedResults.NotFound();
-    }
-
-    /// <summary><c>GET /api/rooms/{id}/labels</c>: streams the room's label map.</summary>
-    /// <param name="id">The room's id.</param>
-    /// <param name="getRoom">The use case that loads the room.</param>
-    /// <param name="storage">Where the label map is stored.</param>
-    /// <param name="response">Used to set the caching headers.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the PNG, or 404 when the room is missing or not analyzed yet.</returns>
-    private static async Task<Results<FileStreamHttpResult, NotFound>> GetLabelMapAsync(
-        Guid id, GetRoom getRoom, IFileStorage storage, HttpResponse response, CancellationToken cancellationToken)
-    {
-        var room = await getRoom.HandleAsync(id, cancellationToken);
-
-        return room?.LabelMapKey is { } key ? await StreamImmutableAsync(key, storage, response, cancellationToken) : TypedResults.NotFound();
-    }
-
-    /// <summary><c>GET /api/rooms/{id}/labels/{revision}</c>: streams one stored version of the label map.</summary>
-    /// <param name="id">The room's id.</param>
-    /// <param name="revision">The version.</param>
-    /// <param name="getRoom">The use case that loads the room.</param>
-    /// <param name="storage">Where the label maps are stored.</param>
-    /// <param name="response">Used to set the caching headers.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the PNG, or 404 when the room or that version is missing.</returns>
-    private static async Task<Results<FileStreamHttpResult, NotFound>> GetLabelMapRevisionAsync(
-        Guid id, int revision, GetRoom getRoom, IFileStorage storage, HttpResponse response, CancellationToken cancellationToken)
-    {
-        var room = await getRoom.HandleAsync(id, cancellationToken);
-
-        return room is not null && room.HasLabelMapRevision(revision)
-            ? await StreamImmutableAsync(Application.Constants.Rooms.LabelMapKey(room.Id, revision), storage, response, cancellationToken)
-            : TypedResults.NotFound();
-    }
-
-    /// <summary><c>POST /api/rooms/{id}/outline</c>: paints or erases one object's outline with a brush, box or lasso stroke.</summary>
-    /// <param name="id">The room's id.</param>
-    /// <param name="request">The stroke.</param>
-    /// <param name="fixOutline">The use case.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the room and its new label map version, 400 when the fix can't be made, or 404.</returns>
-    private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> FixOutlineAsync(
-        Guid id, OutlineStrokeRequest request, FixRoomOutline fixOutline, CancellationToken cancellationToken)
-    {
-        var outcome = await fixOutline.FixAsync(
-            id, request.BaseRevision, request.ObjectIndex, request.Mode, request.Radius, request.Points ?? [], request.Shape, cancellationToken);
-
-        return ToResponse(outcome, Constants.Titles.OutlineFixFailed);
-    }
-
-    /// <summary><c>POST /api/rooms/{id}/objects</c>: adds an object the user marked by hand.</summary>
-    /// <param name="id">The room's id.</param>
-    /// <param name="request">The name, type and strokes.</param>
-    /// <param name="addObject">The use case.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the room and its new label map version, 400 when the object can't be added, or 404.</returns>
-    private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> AddObjectAsync(
-        Guid id, NewObjectRequest request, AddRoomObject addObject, CancellationToken cancellationToken)
-    {
-        var outcome = await addObject.AddAsync(
-            id, request.BaseRevision, request.Label, request.Category, request.Strokes ?? [], request.ParentIndex, cancellationToken);
-
-        return ToResponse(outcome, Constants.Titles.NewObjectFailed);
-    }
-
-    /// <summary><c>POST /api/rooms/{id}/parts</c>: asks the AI for an object's parts.</summary>
-    /// <param name="id">The room's id.</param>
-    /// <param name="request">The label map version the editor shows and the object.</param>
-    /// <param name="findParts">The use case.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the room and its new label map version, 400 when no parts can be found, or 404.</returns>
-    private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> FindPartsAsync(
-        Guid id, FindPartsRequest request, FindRoomParts findParts, CancellationToken cancellationToken)
-    {
-        var outcome = await findParts.FindAsync(id, request.BaseRevision, request.ObjectIndex, request.Instructions, cancellationToken);
-
-        return ToResponse(outcome, Constants.Titles.PartsFailed);
-    }
-
-    /// <summary><c>POST /api/rooms/{id}/merges</c>: merges a part back into its object.</summary>
-    /// <param name="id">The room's id.</param>
-    /// <param name="request">The label map version the editor shows and the part.</param>
-    /// <param name="mergePart">The use case.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the room and its new label map version, 400 when the part can't be merged, or 404.</returns>
-    private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> MergePartAsync(
-        Guid id, MergePartRequest request, MergeRoomPart mergePart, CancellationToken cancellationToken)
-    {
-        var outcome = await mergePart.MergeAsync(id, request.BaseRevision, request.ObjectIndex, cancellationToken);
-
-        return ToResponse(outcome, Constants.Titles.MergeFailed);
     }
 
     /// <summary><c>GET /api/rooms/{id}/takes</c>: lists the room's photos to choose from.</summary>
@@ -441,7 +269,7 @@ internal static class RoomEndpoints
     /// <param name="takeId">The photo.</param>
     /// <param name="chooseTake">The use case.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the room, 400 while its photo is being analyzed, or 404.</returns>
+    /// <returns>200 with the room, 400 when the photo isn't one of its photos, or 404.</returns>
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> ChooseTakeAsync(
         Guid id, Guid takeId, ChooseRoomTake chooseTake, CancellationToken cancellationToken)
     {
@@ -468,47 +296,6 @@ internal static class RoomEndpoints
         return outcome.Succeeded
             ? TypedResults.Ok(new PlanDesignResponse(outcome.Value))
             : Problems.BadRequest(outcome.Error, Constants.Titles.PlanDesignFailed);
-    }
-
-    /// <summary><c>POST /api/rooms/{id}/analysis</c>: starts the analysis of a room that waits for it.</summary>
-    /// <param name="id">The room's id.</param>
-    /// <param name="startAnalysis">The use case.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the room (now queued), 400 when it isn't waiting, or 404.</returns>
-    private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> StartAnalysisAsync(
-        Guid id, StartRoomAnalysis startAnalysis, CancellationToken cancellationToken)
-    {
-        var outcome = await startAnalysis.HandleAsync(id, cancellationToken);
-
-        return ToResponse(outcome, Constants.Titles.AnalysisFailed);
-    }
-
-    /// <summary><c>POST /api/rooms/{id}/removals</c>: removes objects from the photo together.</summary>
-    /// <param name="id">The room's id.</param>
-    /// <param name="request">The label map version the editor shows and the objects to remove.</param>
-    /// <param name="removeObject">The use case.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the room and its new version, 400 when the objects can't be removed, or 404.</returns>
-    private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> RemoveObjectsAsync(
-        Guid id, RemoveObjectsRequest request, RemoveRoomObject removeObject, CancellationToken cancellationToken)
-    {
-        var outcome = await removeObject.RemoveAsync(id, request.BaseRevision, request.ObjectIndexes ?? [], cancellationToken);
-
-        return ToResponse(outcome, Constants.Titles.RemovalFailed);
-    }
-
-    /// <summary><c>PUT /api/rooms/{id}/labels/current</c>: makes a stored label map version current.</summary>
-    /// <param name="id">The room's id.</param>
-    /// <param name="request">The version.</param>
-    /// <param name="fixOutline">The use case.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the room, 400 for an unknown version, or 404.</returns>
-    private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> UseLabelMapRevisionAsync(
-        Guid id, LabelMapRevisionRequest request, FixRoomOutline fixOutline, CancellationToken cancellationToken)
-    {
-        var outcome = await fixOutline.UseRevisionAsync(id, request.Revision, cancellationToken);
-
-        return ToResponse(outcome, Constants.Titles.UnknownOutlineVersion);
     }
 
     /// <summary>Turns a use case's outcome into a response.</summary>
@@ -543,7 +330,7 @@ internal static class RoomEndpoints
         }
 
         // These files never change, so browsers can keep them for good. Vary on Origin so a copy
-        // cached by a plain <img> is never reused for a CORS request (the WebGL editor), which would fail.
+        // cached by a plain <img> is never reused for a CORS request (the 3D view's textures), which would fail.
         response.Headers.CacheControl = Constants.Http.ImmutableCache;
         response.Headers.Vary = Constants.Http.Origin;
 

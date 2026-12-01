@@ -8,7 +8,6 @@ using DesignApp.Infrastructure.Ai.Claude;
 using DesignApp.Infrastructure.Ai.ClaudeCode;
 using DesignApp.Infrastructure.Ai.Fakes;
 using DesignApp.Infrastructure.Ai.Fal;
-using DesignApp.Infrastructure.Analysis;
 using DesignApp.Infrastructure.Background;
 using DesignApp.Infrastructure.Database;
 using DesignApp.Infrastructure.FileStorage;
@@ -63,10 +62,10 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Adds the analysis queue, the background worker and the AI providers. The fakes are always
-    /// there; Claude and SAM 3 on fal.ai whenever they are set up (required unless <c>Ai:UseFakes</c> is on):
-    /// SAM 3 needs the fal.ai key, Claude the Anthropic key or, in Development only, <c>Ai:UseClaudeSubscription</c>
-    /// (Claude Code on the developer's PC). Each room uses the mode it was uploaded with.
+    /// Adds the unsaved-upload cleanup and the AI providers. The fakes are always there; Claude and FLUX on fal.ai
+    /// whenever they are set up (required unless <c>Ai:UseFakes</c> is on): FLUX needs the fal.ai key, Claude the
+    /// Anthropic key or, in Development only, <c>Ai:UseClaudeSubscription</c> (Claude Code on the developer's PC). Each
+    /// room or plan uses the mode it was made with.
     /// </summary>
     /// <param name="builder">The host builder.</param>
     private static void AddAiPipeline(IHostApplicationBuilder builder)
@@ -77,14 +76,8 @@ public static class DependencyInjection
             .Validate(o => !o.UseClaudeSubscription || builder.Environment.IsDevelopment(), Constants.Config.ClaudeSubscriptionDevelopmentOnly)
             .ValidateOnStart();
 
-        builder.Services.AddSingleton<AnalysisScheduler>();
-        builder.Services.AddSingleton<IAnalysisScheduler>(sp => sp.GetRequiredService<AnalysisScheduler>());
-        builder.Services.AddHostedService<RoomAnalysisWorker>();
         builder.Services.AddHostedService<UnsavedRoomCleanupWorker>();
 
-        builder.Services.AddSingleton<FakeInventoryProvider>();
-        builder.Services.AddSingleton<FakeSegmentationProvider>();
-        builder.Services.AddSingleton<FakeObjectRemovalProvider>();
         builder.Services.AddSingleton<FakeRoomBuilderAi>();
         builder.Services.AddSingleton<FakePhotoPlanner>();
         builder.Services.AddSingleton<FakeImageGenerator>();
@@ -101,7 +94,6 @@ public static class DependencyInjection
         if (configured.UseClaudeSubscription)
         {
             builder.Services.AddSingleton<IClaudeCodeRunner, ClaudeCodeRunner>();
-            builder.Services.AddKeyedSingleton<IObjectInventoryProvider, ClaudeCodeInventoryProvider>(Constants.Ai.RealKey);
             builder.Services.AddSingleton<ClaudeCodeAsker>();
             builder.Services.AddKeyedSingleton<IRoomBuilderAi, ClaudeCodeRoomBuilderAi>(Constants.Ai.RealKey);
             builder.Services.AddKeyedSingleton<IPhotoPlanner, ClaudeCodePhotoPlanner>(Constants.Ai.RealKey);
@@ -111,7 +103,8 @@ public static class DependencyInjection
             AddClaudeApi(builder);
         }
 
-        AddSam3(builder);
+        AddFalImagesClient(builder);
+        builder.Services.AddKeyedSingleton<IImageGenerator>(Constants.Ai.RealKey, (sp, _) => sp.GetRequiredService<FalImageGenerator>());
     }
 
     /// <summary>Claude through the API key: the production route.</summary>
@@ -130,44 +123,13 @@ public static class DependencyInjection
                     ExtraHeaders = new Dictionary<string, string> { [Constants.Ai.WorkspaceHeader] = ai.AnthropicWorkspaceId.Trim() },
                 });
         });
-        builder.Services.AddKeyedSingleton<IObjectInventoryProvider, ClaudeInventoryProvider>(Constants.Ai.RealKey);
         builder.Services.AddKeyedSingleton<IRoomBuilderAi, ClaudeRoomBuilderAi>(Constants.Ai.RealKey);
         builder.Services.AddKeyedSingleton<IPhotoPlanner, ClaudePhotoPlanner>(Constants.Ai.RealKey);
     }
 
-    /// <summary>SAM 3 and the object eraser on fal.ai, with the fal.ai key.</summary>
-    /// <param name="builder">The host builder.</param>
-    private static void AddSam3(IHostApplicationBuilder builder)
-    {
-        AddFalClient<FalSegmentationProvider>(builder);
-        AddFalEraserClient(builder);
-        AddFalImagesClient(builder);
-        builder.Services.AddKeyedSingleton<IImageGenerator>(Constants.Ai.RealKey, (sp, _) => sp.GetRequiredService<FalImageGenerator>());
-        builder.Services.AddKeyedSingleton<IObjectRemovalProvider>(Constants.Ai.RealKey, (sp, _) => sp.GetRequiredService<FalObjectRemovalProvider>());
-        builder.Services.AddKeyedSingleton<ISegmentationProvider>(Constants.Ai.RealKey, (sp, _) => new RecordingSegmentationProvider(
-            sp.GetRequiredService<FalSegmentationProvider>(),
-            sp.GetRequiredService<IOptions<AiOptions>>(),
-            sp.GetRequiredService<ILogger<RecordingSegmentationProvider>>()));
-    }
-
     /// <summary>
-    /// The eraser's HTTP client: the fal.ai key and a timeout per call, but no retries. Each submit is a paid job, so a
-    /// slow answer must never send it again; the provider follows the queued job itself.
-    /// </summary>
-    /// <param name="builder">The host builder.</param>
-    private static void AddFalEraserClient(IHostApplicationBuilder builder)
-    {
-#pragma warning disable EXTEXP0001 // RemoveAllResilienceHandlers is marked experimental
-        builder.Services.AddHttpClient<FalObjectRemovalProvider>((sp, http) =>
-                http.DefaultRequestHeaders.Authorization = new(Constants.Ai.FalAuthScheme, sp.GetRequiredService<IOptions<AiOptions>>().Value.FalKey))
-            .RemoveAllResilienceHandlers()
-            .AddResilienceHandler(Constants.Ai.Removal.ResilienceName, resilience => resilience.AddTimeout(Constants.Ai.Removal.CallTimeout));
-#pragma warning restore EXTEXP0001
-    }
-
-    /// <summary>
-    /// The image model's HTTP client, set up like the eraser's: the fal.ai key and a timeout per call, but no retries,
-    /// since each submit is a paid job.
+    /// The image model's HTTP client: the fal.ai key and a timeout per call, but no retries, since each submit is a paid
+    /// job; the provider follows the queued job itself.
     /// </summary>
     /// <param name="builder">The host builder.</param>
     private static void AddFalImagesClient(IHostApplicationBuilder builder)
@@ -177,27 +139,6 @@ public static class DependencyInjection
                 http.DefaultRequestHeaders.Authorization = new(Constants.Ai.FalAuthScheme, sp.GetRequiredService<IOptions<AiOptions>>().Value.FalKey))
             .RemoveAllResilienceHandlers()
             .AddResilienceHandler(Constants.Ai.Images.ResilienceName, resilience => resilience.AddTimeout(Constants.Ai.Images.CallTimeout));
-#pragma warning restore EXTEXP0001
-    }
-
-    /// <summary>A typed HTTP client for a fal.ai model, with the fal.ai key.</summary>
-    /// <typeparam name="TClient">The provider that uses it.</typeparam>
-    /// <param name="builder">The host builder.</param>
-    private static void AddFalClient<TClient>(IHostApplicationBuilder builder)
-        where TClient : class
-    {
-#pragma warning disable EXTEXP0001 // RemoveAllResilienceHandlers is marked experimental
-        builder.Services.AddHttpClient<TClient>((sp, http) =>
-                http.DefaultRequestHeaders.Authorization = new(Constants.Ai.FalAuthScheme, sp.GetRequiredService<IOptions<AiOptions>>().Value.FalKey))
-            // SAM 3 on a large photo, or the eraser, can take well over the default 10 s per attempt, so replace
-            // the shared resilience handler from ServiceDefaults.
-            .RemoveAllResilienceHandlers()
-            .AddStandardResilienceHandler(resilience =>
-            {
-                resilience.AttemptTimeout.Timeout = Constants.Ai.Resilience.AttemptTimeout;
-                resilience.CircuitBreaker.SamplingDuration = Constants.Ai.Resilience.SamplingDuration;
-                resilience.TotalRequestTimeout.Timeout = Constants.Ai.Resilience.TotalTimeout;
-            });
 #pragma warning restore EXTEXP0001
     }
 

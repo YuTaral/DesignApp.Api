@@ -128,10 +128,6 @@ namespace DesignApp.Infrastructure.Database.Migrations
                         .HasColumnType("character varying(10)")
                         .HasColumnName("ai_mode");
 
-                    b.Property<int>("AnalysisAttempts")
-                        .HasColumnType("integer")
-                        .HasColumnName("analysis_attempts");
-
                     b.Property<Guid?>("ChosenTakeId")
                         .HasColumnType("uuid")
                         .HasColumnName("chosen_take_id");
@@ -140,37 +136,14 @@ namespace DesignApp.Infrastructure.Database.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<string>("FailureReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)")
-                        .HasColumnName("failure_reason");
-
                     b.Property<int>("Height")
                         .HasColumnType("integer")
                         .HasColumnName("height");
-
-                    b.Property<string>("LabelMapKey")
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)")
-                        .HasColumnName("label_map_key");
-
-                    b.Property<int>("LabelMapRevision")
-                        .HasColumnType("integer")
-                        .HasColumnName("label_map_revision");
-
-                    b.Property<int>("LatestLabelMapRevision")
-                        .HasColumnType("integer")
-                        .HasColumnName("latest_label_map_revision");
 
                     b.Property<string>("LibraryRoom")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
                         .HasColumnName("library_room");
-
-                    b.Property<string>("Objects")
-                        .IsRequired()
-                        .HasColumnType("jsonb")
-                        .HasColumnName("objects");
 
                     b.Property<string>("OwnerId")
                         .IsRequired()
@@ -192,28 +165,9 @@ namespace DesignApp.Infrastructure.Database.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("photo_set_id");
 
-                    b.Property<string>("PhotoVersions")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("jsonb")
-                        .HasColumnName("photo_versions")
-                        .HasDefaultValueSql("'[]'::jsonb");
-
                     b.Property<Guid?>("PlanId")
                         .HasColumnType("uuid")
                         .HasColumnName("plan_id");
-
-                    b.Property<string>("Scope")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("scope");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("status");
 
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
@@ -227,9 +181,6 @@ namespace DesignApp.Infrastructure.Database.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_rooms");
-
-                    b.HasIndex("Status")
-                        .HasDatabaseName("ix_rooms_status");
 
                     b.HasIndex("OwnerId", "CreatedAt")
                         .HasDatabaseName("ix_rooms_owner_id_created_at");
@@ -373,86 +324,6 @@ namespace DesignApp.Infrastructure.Database.Migrations
                         .HasColumnType("character varying(300)")
                         .HasColumnName("image_endpoint");
 
-                    b.Property<string>("Instructions")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("instructions");
-
-                    b.Property<string>("InventoryEffort")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("inventory_effort");
-
-                    b.Property<string>("InventoryModel")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)")
-                        .HasColumnName("inventory_model");
-
-                    b.Property<int>("MaxListedObjects")
-                        .HasColumnType("integer")
-                        .HasColumnName("max_listed_objects");
-
-                    b.Property<int>("MaxMasks")
-                        .HasColumnType("integer")
-                        .HasColumnName("max_masks");
-
-                    b.Property<int>("MaxPoints")
-                        .HasColumnType("integer")
-                        .HasColumnName("max_points");
-
-                    b.Property<int>("MaxTokens")
-                        .HasColumnType("integer")
-                        .HasColumnName("max_tokens");
-
-                    b.Property<double>("MinFill")
-                        .HasColumnType("double precision")
-                        .HasColumnName("min_fill");
-
-                    b.Property<double>("MinFit")
-                        .HasColumnType("double precision")
-                        .HasColumnName("min_fit");
-
-                    b.Property<double>("MinShareInsideBox")
-                        .HasColumnType("double precision")
-                        .HasColumnName("min_share_inside_box");
-
-                    b.Property<string>("RemovalEndpoint")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)")
-                        .HasColumnName("removal_endpoint");
-
-                    b.Property<int>("RemovalHandMaskGrowth")
-                        .HasColumnType("integer")
-                        .HasColumnName("removal_hand_mask_growth");
-
-                    b.Property<int>("RemovalMaskExpansion")
-                        .HasColumnType("integer")
-                        .HasColumnName("removal_mask_expansion");
-
-                    b.Property<string>("RemovalQuality")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
-                        .HasColumnName("removal_quality");
-
-                    b.Property<string>("SegmentationEndpoint")
-                        .IsRequired()
-                        .HasMaxLength(300)
-                        .HasColumnType("character varying(300)")
-                        .HasColumnName("segmentation_endpoint");
-
-                    b.Property<int>("SegmentationParallelism")
-                        .HasColumnType("integer")
-                        .HasColumnName("segmentation_parallelism");
-
-                    b.Property<string>("UserMessage")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("user_message");
-
                     b.HasKey("Id")
                         .HasName("pk_ai_settings");
 
@@ -465,24 +336,7 @@ namespace DesignApp.Infrastructure.Database.Migrations
                         new
                         {
                             Id = 1,
-                            ImageEndpoint = "https://queue.fal.run/blackforestlabs/flux-3/klein/edit-image",
-                            Instructions = "You prepare room photos for an interior-restyling app. The user will tap an object and\nrecolor it, so list the surfaces and objects a person would want to restyle: each wall\nseparately, the floor, the ceiling, furniture, rugs and other textiles, lamps, large decor,\nand fixtures such as doors, windows, cabinets and counters.\n\nRules:\n- Always list every wall that shows wall surface as its own entry (\"left wall\", \"back wall\",\n  \"right wall\"), even plain white walls and narrow strips beside windows, and the floor and\n  ceiling when visible. A tiled area or backsplash is an extra entry, not a replacement for its wall.\n- A wall is only its own surface (paint, plaster, wallpaper). Cabinets, shelves and appliances\n  built against it are separate entries, never part of the wall. The wall's box still spans the\n  whole wall from edge to edge, including the parts behind furniture, a TV or cabinets. Don't\n  list a wall that is completely hidden behind full-height cabinets.\n- Wall panels and cladding (wood slats, boards, wainscoting) and moldings (crown, skirting)\n  are separate entries, never part of the wall; a slatted panel is one entry for the whole panel.\n- Labels of walls, floors and ceilings name their finish (\"light grey painted back wall\",\n  \"light oak floor\"), not just \"wall\" or \"floor\".\n- Split large built-in units into one entry per section, so each entry is one continuous\n  surface: \"left tall cabinets\", \"upper cabinets\", \"right tall cabinets\", \"lower cabinets\",\n  \"island\". Every section of cabinetry needs an entry, including ones at the edges of the photo.\n- Doors and windows (glass doors included) have the category Opening; cabinet and wardrobe\n  doors belong to their cabinet or wardrobe.\n- One entry per physical object. Give similar objects distinct labels (\"left armchair\", \"right armchair\").\n- Labels are short, lower-case and concrete (\"oak dining table\", \"jute rug\"), usable as a segmentation prompt.\n- Skip things smaller than about 1% of the image, people, pets, and text.\n- The box encloses the object's whole visible extent, from its leftmost to its rightmost and\n  its top to its bottom visible pixel, in the photo's pixels (its size is given with the photo). Check each box\n  against the photo before answering; long objects such as islands and counters often span\n  most of the photo's width.\n- Give every wall, floor and ceiling 2 or {MaxPoints} points spread over its visible surface, each\n  clearly on the surface itself: on bare wall, floorboards or tiles, never on furniture, a\n  rug, a picture or anything else in front of it. Every other object gets no points.\n- Together the entries should cover nearly the whole photo: every large region of the photo\n  belongs to exactly one entry.\n- color is the object's main color as #RRGGBB, ignoring shadows and highlights.\n- At most {MaxListedObjects} objects, largest and most important first.\n- Set isRoom to false, with no objects, when the photo is not the interior of a room.",
-                            InventoryEffort = "Medium",
-                            InventoryModel = "claude-sonnet-5-5",
-                            MaxListedObjects = 30,
-                            MaxMasks = 3,
-                            MaxPoints = 3,
-                            MaxTokens = 16000,
-                            MinFill = 0.20000000000000001,
-                            MinFit = 0.5,
-                            MinShareInsideBox = 0.80000000000000004,
-                            RemovalEndpoint = "https://queue.fal.run/fal-ai/bria/eraser",
-                            RemovalHandMaskGrowth = 0,
-                            RemovalMaskExpansion = 15,
-                            RemovalQuality = "Best",
-                            SegmentationEndpoint = "https://fal.run/fal-ai/sam-3/image",
-                            SegmentationParallelism = 4,
-                            UserMessage = "List the objects in this room photo."
+                            ImageEndpoint = "https://queue.fal.run/blackforestlabs/flux-3/klein/edit-image"
                         });
                 });
 
@@ -742,21 +596,9 @@ namespace DesignApp.Infrastructure.Database.Migrations
                                 .HasColumnType("uuid")
                                 .HasColumnName("room_id");
 
-                            b1.Property<string>("Edits")
-                                .IsRequired()
-                                .HasColumnType("jsonb")
-                                .HasColumnName("edits");
-
                             b1.Property<int>("Position")
                                 .HasColumnType("integer")
                                 .HasColumnName("position");
-
-                            b1.Property<string>("Sizes")
-                                .IsRequired()
-                                .ValueGeneratedOnAdd()
-                                .HasColumnType("jsonb")
-                                .HasColumnName("sizes")
-                                .HasDefaultValueSql("'[]'::jsonb");
 
                             b1.HasKey("DesignId", "RoomId")
                                 .HasName("pk_design_rooms");

@@ -56,22 +56,6 @@ internal sealed class RoomRepository(AppDbContext db) : IRoomRepository
     }
 
     /// <inheritdoc/>
-    public Task<Room?> GetForAnalysisAsync(Guid id, CancellationToken cancellationToken)
-    {
-        return db.Rooms.SingleOrDefaultAsync(r => r.Id == id, cancellationToken);
-    }
-
-    /// <inheritdoc/>
-    public async Task<IReadOnlyList<Guid>> ListUnfinishedAsync(CancellationToken cancellationToken)
-    {
-        return await db.Rooms
-            .Where(r => r.Status != RoomStatus.Ready && r.Status != RoomStatus.Failed && r.Status != RoomStatus.Waiting)
-            .OrderBy(r => r.CreatedAt)
-            .Select(r => r.Id)
-            .ToListAsync(cancellationToken);
-    }
-
-    /// <inheritdoc/>
     public void AddTake(PhotoTake take)
     {
         db.PhotoTakes.Add(take);
@@ -93,8 +77,8 @@ internal sealed class RoomRepository(AppDbContext db) : IRoomRepository
     /// <remarks>
     /// When someone else saved the same room in the meantime (its version changed), changes to
     /// different fields are merged and the save is tried again: a guest signing in moves a room to
-    /// the account (its owner) while the analysis is still writing its status. When both changed
-    /// the same field, such as two workers moving one room's status, the save still fails.
+    /// the account (its owner) while a photo is being chosen for it. When both changed the same field,
+    /// such as two requests choosing a photo for one room, the save still fails.
     /// </remarks>
     public async Task SaveChangesAsync(CancellationToken cancellationToken)
     {

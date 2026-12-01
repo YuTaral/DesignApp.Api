@@ -29,15 +29,13 @@
 
   <ItemGroup>
     <!-- Hand-traced analyses of the sample room photos, used by the fake AI providers. -->
-    <EmbeddedResource Include="Ai\Fakes\Samples\*.json" />
     <!-- Visual Studio's quick up-to-date check otherwise misses sample files added or edited outside it. -->
-    <UpToDateCheckInput Include="Ai\Fakes\Samples\*.json" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- The built-in library: ready-made designs analyzed ahead of time (photo, label map and objects per room). -->
-    <EmbeddedResource Include="Library\**\*.json;Library\**\*.jpg;Library\**\*.png" Exclude="Library\Objects\**" LogicalName="DesignApp.Library/%(RecursiveDir)%(Filename)%(Extension)" />
-    <UpToDateCheckInput Include="Library\**\*.json;Library\**\*.jpg;Library\**\*.png" />
+    <EmbeddedResource Include="Library\**\*.json;Library\**\*.jpg" Exclude="Library\Objects\**" LogicalName="DesignApp.Library/%(RecursiveDir)%(Filename)%(Extension)" />
+    <UpToDateCheckInput Include="Library\**\*.json;Library\**\*.jpg" />
   </ItemGroup>
 
   <ItemGroup>

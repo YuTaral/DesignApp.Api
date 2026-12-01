@@ -28,19 +28,6 @@ internal sealed class DesignConfiguration : IEntityTypeConfiguration<Design>
             // A room is in at most one design, and deleting a room takes it out of its design.
             rooms.HasIndex(r => r.RoomId).IsUnique();
             rooms.HasOne<Room>().WithMany().HasForeignKey(r => r.RoomId).OnDelete(DeleteBehavior.Cascade);
-            // The edits are always read and written with their room, so they live in one jsonb column.
-            rooms.Property(r => r.Edits)
-                .HasField("_edits")
-                .UsePropertyAccessMode(PropertyAccessMode.Field)
-                .HasColumnType(Constants.Persistence.Json)
-                .HasConversion(EditsJson.Converter, EditsJson.Comparer);
-            // The sizes users gave its surfaces, for paint amounts; rooms saved before them have none.
-            rooms.Property(r => r.Sizes)
-                .HasField("_sizes")
-                .UsePropertyAccessMode(PropertyAccessMode.Field)
-                .HasColumnType(Constants.Persistence.Json)
-                .HasDefaultValueSql(Constants.Persistence.EmptyJsonArray)
-                .HasConversion(SizesJson.Converter, SizesJson.Comparer);
         });
         builder.Navigation(d => d.Rooms).HasField("_rooms").UsePropertyAccessMode(PropertyAccessMode.Field);
     }

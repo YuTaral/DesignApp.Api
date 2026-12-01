@@ -2,7 +2,6 @@ using DesignApp.Infrastructure.Ai;
 using DesignApp.Infrastructure.Database;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using static DesignApp.Infrastructure.Constants;
 using AiDefaults = DesignApp.Infrastructure.Constants.Ai.Defaults;
 
 namespace DesignApp.IntegrationTests;
@@ -11,20 +10,15 @@ namespace DesignApp.IntegrationTests;
 /// The AI settings live in the one-row ai_settings table: the migration seeds today's values,
 /// and an edit to the row applies to the next read without a restart.
 /// </summary>
-/// <param name="factory">The API on its own database (no analysis worker).</param>
-public class AiSettingsTests(ApiFactoryWithoutAnalysis factory) : IClassFixture<ApiFactoryWithoutAnalysis>
+/// <param name="factory">The API on its own database.</param>
+public class AiSettingsTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     [Fact]
     public async Task The_migration_seeds_the_built_in_defaults()
     {
         var settings = await StoreAsync();
 
-        Assert.Equal(AiDefaults.InventoryModel, settings.InventoryModel);
-        Assert.Equal(AiDefaults.InventoryEffort, settings.InventoryEffort);
-        Assert.Equal(AiDefaults.MaxTokens, settings.MaxTokens);
-        Assert.Equal(AiDefaults.Instructions, settings.Instructions);
-        Assert.Equal(AiDefaults.SegmentationEndpoint, settings.SegmentationEndpoint);
-        Assert.Equal(AiDefaults.MinShareInsideBox, settings.MinShareInsideBox);
+        Assert.Equal(AiDefaults.ImageEndpoint, settings.ImageEndpoint);
     }
 
     [Fact]
@@ -32,13 +26,11 @@ public class AiSettingsTests(ApiFactoryWithoutAnalysis factory) : IClassFixture<
     {
         try
         {
-            await UpdateAsync("update ai_settings set inventory_model = 'claude-opus-5-5', max_points = 2, inventory_effort = 'High'");
+            await UpdateAsync("update ai_settings set image_endpoint = 'https://queue.fal.run/other/model'");
 
             var settings = await StoreAsync();
 
-            Assert.Equal("claude-opus-5-5", settings.InventoryModel);
-            Assert.Equal(InventoryEffort.High, settings.InventoryEffort);
-            Assert.Contains("2 or 2 points", settings.SystemPrompt(), StringComparison.Ordinal);
+            Assert.Equal("https://queue.fal.run/other/model", settings.ImageEndpoint);
         }
         finally
         {
@@ -47,16 +39,15 @@ public class AiSettingsTests(ApiFactoryWithoutAnalysis factory) : IClassFixture<
     }
 
     [Fact]
-    public async Task Unusable_values_stop_the_analysis_with_the_reason()
+    public async Task Unusable_values_stop_the_run_with_the_reason()
     {
         try
         {
-            await UpdateAsync("update ai_settings set max_tokens = 0, segmentation_endpoint = 'http://example.com'");
+            await UpdateAsync("update ai_settings set image_endpoint = 'http://example.com'");
 
             var error = await Assert.ThrowsAsync<InvalidOperationException>(StoreAsync);
 
-            Assert.Contains("MaxTokens", error.Message, StringComparison.Ordinal);
-            Assert.Contains("SegmentationEndpoint", error.Message, StringComparison.Ordinal);
+            Assert.Contains("ImageEndpoint", error.Message, StringComparison.Ordinal);
         }
         finally
         {

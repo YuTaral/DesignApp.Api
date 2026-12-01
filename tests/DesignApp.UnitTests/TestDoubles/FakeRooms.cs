@@ -57,18 +57,6 @@ internal sealed class FakeRooms : IRoomRepository
     }
 
     /// <inheritdoc/>
-    public Task<Room?> GetForAnalysisAsync(Guid id, CancellationToken cancellationToken)
-    {
-        return Task.FromResult(Saved.SingleOrDefault(r => r.Id == id));
-    }
-
-    /// <inheritdoc/>
-    public Task<IReadOnlyList<Guid>> ListUnfinishedAsync(CancellationToken cancellationToken)
-    {
-        return Task.FromResult<IReadOnlyList<Guid>>([.. Saved.Where(r => r.Status is not (RoomStatus.Ready or RoomStatus.Failed)).Select(r => r.Id)]);
-    }
-
-    /// <inheritdoc/>
     /// <summary>The photos to choose from, saved or not.</summary>
     public List<PhotoTake> Takes { get; } = [];
 

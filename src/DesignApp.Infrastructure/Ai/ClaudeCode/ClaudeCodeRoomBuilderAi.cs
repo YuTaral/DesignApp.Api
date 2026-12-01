@@ -9,7 +9,7 @@ namespace DesignApp.Infrastructure.Ai.ClaudeCode;
 
 /// <summary>
 /// The room builder's language model on Claude Haiku through Claude Code (<c>claude -p</c>) on the developer's Claude
-/// subscription, in Development only, like <see cref="ClaudeCodeInventoryProvider"/>: the same instructions and object
+/// subscription, in Development only, like <see cref="ClaudeCodePhotoPlanner"/>: the same instructions and object
 /// schema as <see cref="ClaudeRoomBuilderAi"/>.
 /// </summary>
 /// <param name="asker">Asks Claude Code.</param>

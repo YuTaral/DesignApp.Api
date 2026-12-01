@@ -33,7 +33,6 @@ public class PlanTests
     private readonly FakePlans _plans = new();
     private readonly FakeRooms _rooms = new();
     private readonly FakeStorage _storage = new();
-    private readonly RecordingScheduler _scheduler = new();
     private readonly FakeDesigns _designs = new();
 
     private static RoomPlan NewPlan(double width = 4, double length = 5, double height = 2.6)
@@ -247,13 +246,13 @@ public class PlanTests
     {
         var clock = new FixedClock(Now);
         var create = new CreatePlan(_plans, new FixedUser("user-1"), clock, new EmbeddedObjectCatalog(), new PlanDesigns(_designs, _plans, clock));
-        var design = Design.Create(UnitTests.Domain.RoomTests.ReadyRoom(), "user-1", "Flat", null, [], Now);
-        var theirs = Design.Create(UnitTests.Domain.RoomTests.ReadyRoom("someone-else"), "someone-else", "Theirs", null, [], Now);
-        var full = Design.Create(UnitTests.Domain.RoomTests.ReadyRoom(), "user-1", "Full", null, [], Now);
+        var design = Design.Create(UnitTests.Domain.RoomTests.UploadedRoom(), "user-1", "Flat", null, Now);
+        var theirs = Design.Create(UnitTests.Domain.RoomTests.UploadedRoom("someone-else"), "someone-else", "Theirs", null, Now);
+        var full = Design.Create(UnitTests.Domain.RoomTests.UploadedRoom(), "user-1", "Full", null, Now);
 
         for (var i = 1; i < Designs.MaxRooms; i++)
         {
-            full.AddRoom(UnitTests.Domain.RoomTests.ReadyRoom(), Now);
+            full.AddRoom(UnitTests.Domain.RoomTests.UploadedRoom(), Now);
         }
 
         _designs.Add(design);
@@ -354,10 +353,8 @@ public class PlanTests
         Assert.True(made!.Succeeded, made.Error);
         var room = made.Value;
 
-        // The room waits until the user starts its analysis (with the real AI it costs money).
-        Assert.Equal((RoomStatus.Waiting, AiMode.Fake, 1280), (room.Status, room.AiMode, room.Width));
+        Assert.Equal((AiMode.Fake, 1280), (room.AiMode, room.Width));
         Assert.True(_storage.Files.ContainsKey(room.PhotoKey));
-        Assert.Empty(_scheduler.Scheduled);
         Assert.Null(await Generator("someone-else").HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, null), CancellationToken.None));
 
         // One call, decorations or not: the 3D view and the prompt, which names each object's decorations with it.
@@ -682,8 +679,7 @@ public class PlanTests
     /// <param name="images">The image model, if not the fake one.</param>
     private static FixedAiProviders Ai(IImageGenerator? images = null)
     {
-        return new FixedAiProviders(new FakeInventoryProvider(NoDelay), new FakeSegmentationProvider(NoDelay), null,
-            new FakeRoomBuilderAi(NoDelay), images ?? new FakeImageGenerator(NoDelay));
+        return new FixedAiProviders(new FakeRoomBuilderAi(NoDelay), images ?? new FakeImageGenerator(NoDelay));
     }
 
     /// <summary>The generate use case with the fake AI and a real photo processor.</summary>

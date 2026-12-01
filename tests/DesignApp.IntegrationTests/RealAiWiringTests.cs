@@ -1,5 +1,4 @@
 using DesignApp.Application.Interfaces;
-using DesignApp.Application.UseCases;
 using Microsoft.Extensions.DependencyInjection;
 using static DesignApp.Domain.Constants;
 
@@ -32,11 +31,9 @@ public class RealAiWiringTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var scope = app.Services.CreateScope();
         var ai = scope.ServiceProvider.GetRequiredService<IAiProviders>();
 
-        Assert.NotNull(scope.ServiceProvider.GetRequiredService<AnalyzeRoom>());
-
-        Assert.Equal("ClaudeInventoryProvider", ai.Inventory(AiMode.Real).GetType().Name);
-        Assert.Equal("RecordingSegmentationProvider", ai.Segmentation(AiMode.Real).GetType().Name);
-        Assert.Equal("FakeInventoryProvider", ai.Inventory(AiMode.Fake).GetType().Name);
+        Assert.Equal("ClaudePhotoPlanner", ai.PhotoPlanner(AiMode.Real).GetType().Name);
+        Assert.Equal("FalImageGenerator", ai.Images(AiMode.Real).GetType().Name);
+        Assert.Equal("FakePhotoPlanner", ai.PhotoPlanner(AiMode.Fake).GetType().Name);
         Assert.Equal(AiMode.Real, ai.Availability.Default);
     }
 
@@ -47,6 +44,6 @@ public class RealAiWiringTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var ai = scope.ServiceProvider.GetRequiredService<IAiProviders>();
 
         Assert.False(ai.Availability.RealAvailable);
-        Assert.Throws<InvalidOperationException>(() => ai.Inventory(AiMode.Real));
+        Assert.Throws<InvalidOperationException>(() => ai.PhotoPlanner(AiMode.Real));
     }
 }

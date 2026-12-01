@@ -22,30 +22,6 @@ internal sealed class AiProviders(IServiceProvider services, IOptions<AiOptions>
         options.Value.HasRealKeys);
 
     /// <inheritdoc/>
-    public IObjectInventoryProvider Inventory(AiMode mode)
-    {
-        return mode is AiMode.Fake
-            ? services.GetRequiredService<FakeInventoryProvider>()
-            : services.GetKeyedService<IObjectInventoryProvider>(Constants.Ai.RealKey) ?? throw NotSetUp();
-    }
-
-    /// <inheritdoc/>
-    public ISegmentationProvider Segmentation(AiMode mode)
-    {
-        return mode is AiMode.Fake
-            ? services.GetRequiredService<FakeSegmentationProvider>()
-            : services.GetKeyedService<ISegmentationProvider>(Constants.Ai.RealKey) ?? throw NotSetUp();
-    }
-
-    /// <summary>The error for a real analysis without keys (uploads are refused before this can happen).</summary>
-    /// <inheritdoc/>
-    public IObjectRemovalProvider Removal(AiMode mode)
-    {
-        return mode is AiMode.Fake
-            ? services.GetRequiredService<FakeObjectRemovalProvider>()
-            : services.GetKeyedService<IObjectRemovalProvider>(Constants.Ai.RealKey) ?? throw NotSetUp();
-    }
-
     public IRoomBuilderAi Builder(AiMode mode)
     {
         return mode is AiMode.Fake
@@ -61,6 +37,7 @@ internal sealed class AiProviders(IServiceProvider services, IOptions<AiOptions>
             : services.GetKeyedService<IPhotoPlanner>(Constants.Ai.RealKey) ?? throw NotSetUp();
     }
 
+    /// <inheritdoc/>
     public IImageGenerator Images(AiMode mode)
     {
         return mode is AiMode.Fake
@@ -68,6 +45,7 @@ internal sealed class AiProviders(IServiceProvider services, IOptions<AiOptions>
             : services.GetKeyedService<IImageGenerator>(Constants.Ai.RealKey) ?? throw NotSetUp();
     }
 
+    /// <summary>The error for the real AI without keys (choosing it is refused before this can happen).</summary>
     private static InvalidOperationException NotSetUp()
     {
         return new(Constants.Config.RealAiNotSetUp);

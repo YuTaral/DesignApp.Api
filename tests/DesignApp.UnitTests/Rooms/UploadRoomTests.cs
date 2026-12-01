@@ -2,6 +2,7 @@ using DesignApp.Application.Interfaces;
 using DesignApp.Application.Objects;
 using DesignApp.Application.UseCases;
 
+using static DesignApp.Domain.Constants;
 
 namespace DesignApp.UnitTests.Rooms;
 
@@ -13,12 +14,11 @@ public class UploadRoomTests
     private readonly FixedPhotoProcessor _photos = new();
     private readonly FakeStorage _storage = new();
     private readonly FakeRooms _rooms = new();
-    private readonly RecordingScheduler _scheduler = new();
 
     /// <summary>The use case wired to this test's fakes.</summary>
     private UploadRoom CreateHandler()
     {
-        return new(_photos, _storage, _rooms, new FixedUser("user-1"), new FixedClock(Now), _scheduler);
+        return new(_photos, _storage, _rooms, new FixedUser("user-1"), new FixedClock(Now));
     }
 
     [Fact]
@@ -37,11 +37,12 @@ public class UploadRoomTests
     }
 
     [Fact]
-    public async Task Schedules_the_analysis_once_the_room_is_saved()
+    public async Task The_room_keeps_the_ai_it_was_uploaded_with_for_its_later_steps()
     {
-        var result = await CreateHandler().HandleAsync(new MemoryStream([1, 2, 3]), CancellationToken.None);
+        var result = await CreateHandler().HandleAsync(new MemoryStream([1, 2, 3]), CancellationToken.None, AiMode.Real);
 
-        Assert.Equal(result.Value.Id, Assert.Single(_scheduler.Scheduled));
+        Assert.Equal(AiMode.Real, result.Value.AiMode);
+        Assert.Null(result.Value.PlanId);
     }
 
     [Fact]
@@ -54,7 +55,6 @@ public class UploadRoomTests
         Assert.Equal("This photo is too small.", result.Error);
         Assert.Empty(_storage.Files);
         Assert.Empty(_rooms.Saved);
-        Assert.Empty(_scheduler.Scheduled);
     }
 
     [Fact]
@@ -66,7 +66,6 @@ public class UploadRoomTests
             () => CreateHandler().HandleAsync(new MemoryStream([1, 2, 3]), CancellationToken.None));
 
         Assert.Empty(_storage.Files);
-        Assert.Empty(_scheduler.Scheduled);
     }
 
     /// <summary>Accepts every file as a 1600x1200 photo, unless <see cref="Refusal"/> is set.</summary>

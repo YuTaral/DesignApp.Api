@@ -8,8 +8,7 @@ namespace DesignApp.Api.Responses;
 /// <param name="ThumbnailUrl">Where a small copy of the photo is, for lists.</param>
 /// <param name="Width">Width of the photo, in pixels.</param>
 /// <param name="Height">Height of the photo, in pixels.</param>
-/// <param name="ObjectCount">How many objects are outlined in it.</param>
-internal sealed record LibraryLayoutResponse(string Id, string PhotoUrl, string ThumbnailUrl, int Width, int Height, int ObjectCount)
+internal sealed record LibraryLayoutResponse(string Id, string PhotoUrl, string ThumbnailUrl, int Width, int Height)
 {
     /// <summary>The response for a layout.</summary>
     /// <param name="designId">Its design's id.</param>
@@ -22,7 +21,6 @@ internal sealed record LibraryLayoutResponse(string Id, string PhotoUrl, string 
             Constants.Routes.LibraryLayoutPhotoUrl(designId, roomId, layout.Id),
             Constants.Routes.LibraryLayoutThumbnailUrl(designId, roomId, layout.Id),
             layout.Width,
-            layout.Height,
-            layout.Objects.Count);
+            layout.Height);
     }
 }

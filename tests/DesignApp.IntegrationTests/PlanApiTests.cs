@@ -234,12 +234,10 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task An_uploaded_rooms_photo_is_read_into_a_tidied_plan_its_owner_can_build_on()
     {
         using var content = new ByteArrayContent(TestImages.Create(800, 600));
-        using var notNow = new StringContent("false");
         using var stranger = factory.CreateDefaultClient(factory.ClientOptions.BaseAddress, new CookieContainerHandler(new CookieContainer()));
 
         content.Headers.ContentType = new MediaTypeHeaderValue(DesignApp.Application.Constants.ContentTypes.Jpeg);
-        // As Build a room uploads it: only to read into a plan, so its analysis isn't started.
-        using var form = new MultipartFormDataContent { { content, "photo", "room.jpg" }, { notNow, "analyze" } };
+        using var form = new MultipartFormDataContent { { content, "photo", "room.jpg" } };
         using var uploaded = await Client.PostAsync("/api/rooms", form);
         var room = await uploaded.Content.ReadFromJsonAsync<JsonElement>();
         var roomId = room.GetProperty("id").GetGuid();
@@ -259,7 +257,7 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         using var photo = await Client.GetAsync($"/api/rooms/{roomId}/photo");
 
-        Assert.Equal("Waiting", room.GetProperty("status").GetString());
+        Assert.False(room.TryGetProperty("status", out _));
         Assert.Equal(HttpStatusCode.Created, built.StatusCode);
         // The fake AI's living room, linked to the photo, with every object kept and the pendant it sees on the ceiling.
         Assert.Equal(("LivingRoom", roomId), (read.GetProperty("roomType").GetString(), read.GetProperty("fromRoomId").GetGuid()));
@@ -347,8 +345,7 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         Assert.Equal(HttpStatusCode.BadRequest, blank.StatusCode);
 
-        // A photo needs objects; with one, the fake AI's photo becomes a room that waits until the user starts its
-        // analysis (with the real AI it costs money), and is then analyzed like an upload.
+        // A photo needs objects; with one, the fake AI's photo becomes a room of the plan.
         Assert.Equal(HttpStatusCode.BadRequest, (await GenerateAsync(id)).StatusCode);
         using var saved = await Client.PutAsJsonAsync($"/api/plans/{id}", new
         {
@@ -375,22 +372,9 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var room = await generated.Content.ReadFromJsonAsync<JsonElement>();
         var roomId = room.GetProperty("id").GetGuid();
 
-        Assert.Equal("Waiting", room.GetProperty("status").GetString());
-        await Task.Delay(500);
-        Assert.Equal("Waiting", (await Client.GetFromJsonAsync<JsonElement>($"/api/rooms/{roomId}")).GetProperty("status").GetString());
-        using var started = await Client.PostAsync($"/api/rooms/{roomId}/analysis", null);
-
-        started.EnsureSuccessStatusCode();
-        using var again = await Client.PostAsync($"/api/rooms/{roomId}/analysis", null);
-
-        Assert.Equal(HttpStatusCode.BadRequest, again.StatusCode);
-        var deadline = DateTime.UtcNow.AddSeconds(30);
-
-        while ((await Client.GetFromJsonAsync<JsonElement>($"/api/rooms/{roomId}")).GetProperty("status").GetString() != "Ready")
-        {
-            Assert.True(DateTime.UtcNow < deadline, "The generated room wasn't analyzed in 30 seconds.");
-            await Task.Delay(100);
-        }
+        Assert.Equal(id, room.GetProperty("planId").GetGuid());
+        Assert.Equal(HttpStatusCode.OK, (await Client.GetAsync($"/api/rooms/{roomId}/photo")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Client.PostAsync($"/api/rooms/{roomId}/analysis", null)).StatusCode);
     }
 
     [Fact]

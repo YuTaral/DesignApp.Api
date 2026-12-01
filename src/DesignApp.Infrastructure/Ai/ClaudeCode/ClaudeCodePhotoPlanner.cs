@@ -17,7 +17,7 @@ internal sealed class ClaudeCodePhotoPlanner(ClaudeCodeAsker asker) : IPhotoPlan
     public async Task<Result<PhotoPlan>> PlanFromPhotoAsync(AnalysisImage image, IReadOnlyList<CatalogObject> catalog, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(image);
-        var message = ClaudeCodeInventoryProvider.Message(image, PhotoPlanJson.Message(catalog, image.Width, image.Height));
+        var message = ClaudeCodeWire.Message(image, PhotoPlanJson.Message(catalog, image.Width, image.Height));
         var answer = await asker.AskAsync(P.Model, P.System, message, PhotoPlanJson.Schema(catalog), "read a photo into a plan", cancellationToken);
 
         return PhotoPlanJson.Parse(answer);

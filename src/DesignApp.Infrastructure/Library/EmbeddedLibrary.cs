@@ -1,19 +1,17 @@
 using System.Collections.Concurrent;
-using System.IO.Compression;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using DesignApp.Application.Interfaces;
 using DesignApp.Application.Objects;
-using DesignApp.Infrastructure.Photos;
 using SkiaSharp;
 
 namespace DesignApp.Infrastructure.Library;
 
 /// <summary>
 /// The built-in library, read from the files embedded in this assembly (<c>Library/&lt;design&gt;/</c>): each design's
-/// <c>design.json</c>, and per layout of a room (<c>&lt;room&gt;/&lt;layout&gt;</c>) a photo, a label map and an objects
-/// file. The lists are read once; photos and label maps are opened from the assembly each time.
+/// <c>design.json</c>, and per layout of a room (<c>&lt;room&gt;/&lt;layout&gt;</c>) a photo. The lists (and each photo's
+/// size) are read once; photos are opened from the assembly each time.
 /// </summary>
 internal sealed class EmbeddedLibrary : ILibrary
 {
@@ -72,12 +70,6 @@ internal sealed class EmbeddedLibrary : ILibrary
     }
 
     /// <inheritdoc/>
-    public Stream OpenLabelMap(string designId, string roomId, string layoutId)
-    {
-        return Open(LayoutFile(designId, roomId, layoutId, Constants.Library.LabelMapSuffix));
-    }
-
-    /// <inheritdoc/>
     public byte[] Thumbnail(string designId, string roomId, string layoutId)
     {
         var path = LayoutFile(designId, roomId, layoutId, Constants.Library.PhotoSuffix);
@@ -96,31 +88,6 @@ internal sealed class EmbeddedLibrary : ILibrary
         var design = FindDesign(designId) ?? throw new KeyNotFoundException($"The library has no design {designId}.");
 
         return _covers.GetOrAdd(design.Id, _ => MakeCover(design));
-    }
-
-    /// <inheritdoc/>
-    public byte[] Pack(LibraryExport room)
-    {
-        ArgumentNullException.ThrowIfNull(room);
-        // Removed objects stay listed on the room (for undo) but have no pixels left: a library layout leaves them out.
-        var (labels, _, _) = SkiaRoomImaging.DecodeGrayPng(room.LabelMap);
-        var present = labels.Where(l => l > 0).ToHashSet();
-        // A part whose object is gone from the photo is kept as a whole object.
-        var objects = room.Objects.Where(o => present.Contains((byte)o.Index)).OrderBy(o => o.Index)
-            .Select(o => o.ParentIndex is int parent && !present.Contains((byte)parent) ? o with { ParentIndex = null } : o)
-            .Select(LibraryObjectFile.From).ToList();
-        var file = new LibraryRoomFile(room.Width, room.Height, objects);
-
-        using var zip = new MemoryStream();
-
-        using (var archive = new ZipArchive(zip, ZipArchiveMode.Create, leaveOpen: true))
-        {
-            Add(archive, room.RoomId + Constants.Library.PhotoSuffix, room.Photo);
-            Add(archive, room.RoomId + Constants.Library.LabelMapSuffix, room.LabelMap);
-            Add(archive, room.RoomId + Constants.Library.ObjectsSuffix, JsonSerializer.SerializeToUtf8Bytes(file, Options));
-        }
-
-        return zip.ToArray();
     }
 
     /// <summary>Reads one design's <c>design.json</c> and the objects files of its rooms' layouts.</summary>
@@ -159,30 +126,24 @@ internal sealed class EmbeddedLibrary : ILibrary
         return (new LibraryDesign(file.Id, file.Name, file.Style, file.Description, rooms), file.Order);
     }
 
-    /// <summary>Reads one layout's objects file, checking that its photo and label map are there too.</summary>
+    /// <summary>Reads one layout: its photo's size, from the photo's header, checking the photo is there.</summary>
     /// <param name="designId">The design's id.</param>
     /// <param name="roomId">The room's id.</param>
     /// <param name="layoutId">The layout's id.</param>
     private LibraryLayout ReadLayout(string designId, string roomId, string layoutId)
     {
         var name = $"{designId}/{roomId}/{layoutId}";
+        var path = LayoutFile(designId, roomId, layoutId, Constants.Library.PhotoSuffix);
 
-        foreach (var suffix in new[] { Constants.Library.PhotoSuffix, Constants.Library.LabelMapSuffix })
+        if (!_resources.ContainsKey(path))
         {
-            if (!_resources.ContainsKey(LayoutFile(designId, roomId, layoutId, suffix)))
-            {
-                throw new InvalidDataException($"Library layout {name} has no {suffix} file.");
-            }
+            throw new InvalidDataException($"Library layout {name} has no {Constants.Library.PhotoSuffix} file.");
         }
 
-        var layout = Read<LibraryRoomFile>(LayoutFile(designId, roomId, layoutId, Constants.Library.ObjectsSuffix));
+        using var stream = Open(path);
+        using var codec = SKCodec.Create(stream) ?? throw new InvalidDataException($"Library layout {name}'s photo can't be read.");
 
-        if (layout.Width <= 0 || layout.Height <= 0 || layout.Objects.Count == 0)
-        {
-            throw new InvalidDataException($"Library layout {name} needs a size and at least one object.");
-        }
-
-        return new LibraryLayout(layoutId, layout.Width, layout.Height, [.. layout.Objects.Select(o => o.ToDomain()).OrderBy(o => o.Index)]);
+        return new LibraryLayout(layoutId, codec.Info.Width, codec.Info.Height);
     }
 
     /// <summary>Scales one of the library's photos down to <see cref="Constants.Library.ThumbnailWidth"/> pixels wide.</summary>
@@ -271,14 +232,4 @@ internal sealed class EmbeddedLibrary : ILibrary
         return $"{designId}/{roomId}/{layoutId}{suffix}";
     }
 
-    /// <summary>Adds one file to the zip.</summary>
-    /// <param name="archive">The zip.</param>
-    /// <param name="name">The file's name.</param>
-    /// <param name="content">Its bytes.</param>
-    private static void Add(ZipArchive archive, string name, byte[] content)
-    {
-        using var entry = archive.CreateEntry(name, CompressionLevel.NoCompression).Open();
-
-        entry.Write(content);
-    }
 }

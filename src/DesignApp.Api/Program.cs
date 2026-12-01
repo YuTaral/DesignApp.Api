@@ -1,12 +1,9 @@
 using System.Text.Json.Serialization;
 using DesignApp.Api.Endpoints;
-using DesignApp.Api.Hubs;
 using DesignApp.Api.Middleware;
 using DesignApp.Api.Responses;
-using DesignApp.Api.Services;
 using DesignApp.Api.Setup;
 using DesignApp.Application;
-using DesignApp.Application.Interfaces;
 using DesignApp.Infrastructure;
 using Scalar.AspNetCore;
 
@@ -24,9 +21,6 @@ builder.AddServiceDefaults();
 builder.AddInfrastructure();
 builder.Services.AddApplication();
 builder.Services.AddDesignAppAccounts();
-builder.Services.AddSingleton<IRoomNotifier, SignalRRoomNotifier>();
-builder.Services.AddSignalR().AddJsonProtocol(options =>
-    options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
@@ -81,12 +75,5 @@ api.MapRoomEndpoints();
 api.MapLibraryEndpoints();
 api.MapPaletteEndpoints();
 api.MapPlanEndpoints();
-
-if (app.Environment.IsDevelopment())
-{
-    api.MapDevEndpoints();
-}
-
-app.MapHub<RoomHub>(DesignApp.Api.Constants.Hub.Path);
 
 app.Run();

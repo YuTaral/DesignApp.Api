@@ -4,13 +4,13 @@ namespace DesignApp.Infrastructure.Ai;
 public sealed class AiOptions
 {
     /// <summary>
-    /// Whether uploads that don't choose use the built-in fake providers instead of Claude and SAM 3
+    /// Whether runs that don't choose use the built-in fake providers instead of Claude and FLUX
     /// (free, offline and instant). On in Development.
     /// </summary>
     public bool UseFakes { get; set; }
 
     /// <summary>
-    /// Whether each upload may choose fake or real AI (the switch above the upload area). On in
+    /// Whether each photo or plan may choose fake or real AI (the switch above the upload area). On in
     /// Development only, so production always uses the real AI.
     /// </summary>
     public bool AllowAiSwitch { get; set; }
@@ -22,9 +22,10 @@ public sealed class AiOptions
     public bool HasRealKeys => !string.IsNullOrWhiteSpace(FalKey) && (UseClaudeSubscription || !string.IsNullOrWhiteSpace(AnthropicApiKey));
 
     /// <summary>
-    /// Development only: Claude's object listing runs through Claude Code on this PC (<c>claude -p</c>), signed
-    /// in with the developer's Claude subscription, instead of the API key, so local real-AI runs don't bill the
-    /// Console. Production refuses to start with it on. SAM 3 still uses <see cref="FalKey"/>.
+    /// Development only: Claude's calls (reading a photo into a plan, the room builder's text) run through Claude
+    /// Code on this PC (<c>claude -p</c>), signed in with the developer's Claude subscription, instead of the API key,
+    /// so local real-AI runs don't bill the Console. Production refuses to start with it on. FLUX still uses
+    /// <see cref="FalKey"/>.
     /// </summary>
     public bool UseClaudeSubscription { get; set; }
 
@@ -46,12 +47,4 @@ public sealed class AiOptions
     /// <summary>The fal.ai API key (user secrets locally). Required unless <see cref="UseFakes"/> is on.</summary>
     public string FalKey { get; set; } = "";
 
-    /// <summary>
-    /// When set (with the fakes off), real analyses of the sample photos are saved in this folder
-    /// as <c>name.sam3.json</c>, ready to become free fake data. Development use only.
-    /// </summary>
-    public string? RecordSamplesTo { get; set; }
-
-    /// <summary>How many rooms are analyzed at the same time.</summary>
-    public int MaxConcurrentAnalyses { get; set; } = Constants.Ai.DefaultMaxConcurrentAnalyses;
 }

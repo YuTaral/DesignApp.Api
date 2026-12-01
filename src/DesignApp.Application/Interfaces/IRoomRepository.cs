@@ -41,17 +41,6 @@ public interface IRoomRepository
     /// <param name="cancellationToken">Cancels the query.</param>
     Task<IReadOnlyList<Room>> ListByPlanAsync(Guid planId, string ownerId, CancellationToken cancellationToken);
 
-    /// <summary>Loads a room for background work, without checking who owns it. Never use this for a request.</summary>
-    /// <param name="id">The room's id.</param>
-    /// <param name="cancellationToken">Cancels the query.</param>
-    /// <returns>The room, or <c>null</c> when it does not exist.</returns>
-    Task<Room?> GetForAnalysisAsync(Guid id, CancellationToken cancellationToken);
-
-    /// <summary>Finds rooms whose analysis hasn't finished, such as ones cut off when the API stopped.</summary>
-    /// <param name="cancellationToken">Cancels the query.</param>
-    /// <returns>Their ids, oldest first.</returns>
-    Task<IReadOnlyList<Guid>> ListUnfinishedAsync(CancellationToken cancellationToken);
-
     /// <summary>Adds a photo of a room to choose from; saved with the next <see cref="SaveChangesAsync"/>.</summary>
     /// <param name="take">The photo.</param>
     void AddTake(PhotoTake take);

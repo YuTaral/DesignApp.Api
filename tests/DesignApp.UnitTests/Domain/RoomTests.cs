@@ -1,45 +1,31 @@
 using DesignApp.Domain.Entities;
 using DesignApp.Domain.Exceptions;
-using DesignApp.Domain.Objects;
 
 using static DesignApp.Domain.Constants;
 
 namespace DesignApp.UnitTests.Domain;
 
-/// <summary>The room's status steps and its validation rules.</summary>
+/// <summary>A room: a photo of the user's, with the plan, photos or panorama it has.</summary>
 public class RoomTests
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 3, 12, 0, 0, TimeSpan.Zero);
-    private const string LabelMapKey = "rooms/labels.png";
 
-    /// <summary>A valid detected sofa.</summary>
-    /// <param name="index">Its label-map index.</param>
-    internal static DetectedObject Sofa(int index = 1)
-    {
-        return new(index, "sofa", ObjectCategory.Furniture, new BoundingBox(0.1, 0.4, 0.5, 0.4), HexColor.Parse("#8a7f72"));
-    }
-
-    /// <summary>A room that has gone through every step to Ready, with two objects.</summary>
+    /// <summary>An uploaded room.</summary>
     /// <param name="ownerId">Who owns the room.</param>
-    internal static Room ReadyRoom(string ownerId = "user-1")
+    internal static Room UploadedRoom(string ownerId = "user-1")
     {
-        var room = Room.Upload(Guid.CreateVersion7(), ownerId, "rooms/photo.jpg", 1600, 1200, Now);
-
-        room.StartAnalysis();
-        room.StartSegmentation();
-        room.MarkReady([Sofa(1), Sofa(2) with { Label = "wall", Category = ObjectCategory.Wall }], LabelMapKey);
-
-        return room;
+        return Room.Upload(Guid.CreateVersion7(), ownerId, "rooms/photo.jpg", 1600, 1200, Now);
     }
 
     [Fact]
-    public void Upload_starts_in_uploaded_state()
+    public void An_upload_keeps_its_photo_and_its_ai()
     {
-        var room = Room.Upload(Guid.CreateVersion7(), "user-1", "rooms/photo.jpg", 1600, 1200, Now);
+        var room = Room.Upload(Guid.CreateVersion7(), "user-1", "rooms/photo.jpg", 1600, 1200, Now, AiMode.Real);
 
-        Assert.Equal(RoomStatus.Uploaded, room.Status);
-        Assert.Empty(room.Objects);
-        Assert.Equal(Now, room.CreatedAt);
+        Assert.Equal(("rooms/photo.jpg", 1600, 1200, Now, AiMode.Real), (room.PhotoKey, room.Width, room.Height, room.CreatedAt, room.AiMode));
+        Assert.Null(room.LibraryRoom);
+        Assert.Null(room.PlanId);
+        Assert.Null(room.ChosenTakeId);
     }
 
     [Fact]
@@ -48,131 +34,51 @@ public class RoomTests
         Assert.Throws<DomainException>(() => Room.Upload(Guid.Empty, "user-1", "rooms/photo.jpg", 1600, 1200, Now));
     }
 
-    [Fact]
-    public void Analysis_pipeline_moves_through_each_stage_to_ready()
-    {
-        var room = ReadyRoom();
-
-        Assert.Equal(RoomStatus.Ready, room.Status);
-        Assert.Equal([1, 2], room.Objects.Select(o => o.Index));
-        Assert.Equal(LabelMapKey, room.LabelMapKey);
-        Assert.Equal(1, room.AnalysisAttempts);
-    }
-
     [Theory]
-    [InlineData(0)]
-    [InlineData(256)]
-    public void Object_indexes_must_fit_the_label_map(int index)
+    [InlineData(0, 1200)]
+    [InlineData(1600, -1)]
+    public void Upload_rejects_a_photo_without_a_size(int width, int height)
     {
-        var room = Segmenting();
-
-        Assert.Throws<DomainException>(() => room.MarkReady([Sofa(index)], LabelMapKey));
+        Assert.Throws<DomainException>(() => Room.Upload(Guid.CreateVersion7(), "user-1", "rooms/photo.jpg", width, height, Now));
     }
 
     [Fact]
-    public void An_interrupted_analysis_can_restart()
+    public void A_library_room_is_a_photo_room_tagged_with_its_layout()
     {
-        var room = Segmenting();
+        var room = Room.FromLibrary(Guid.CreateVersion7(), "user-1", "rooms/photo.jpg", 1536, 1152, Now, "minimalist/kitchen/2", AiMode.Real);
 
-        room.RestartAnalysis();
-        room.StartAnalysis();
-
-        Assert.Equal(RoomStatus.Analyzing, room.Status);
-        Assert.Equal(2, room.AnalysisAttempts);
+        Assert.Equal(("minimalist/kitchen/2", AiMode.Real, 1536, 1152), (room.LibraryRoom, room.AiMode, room.Width, room.Height));
+        Assert.Null(room.PlanId);
     }
 
     [Fact]
-    public void Only_a_running_analysis_can_restart()
+    public void Choosing_a_photo_only_changes_the_photo()
     {
-        var room = Room.Upload(Guid.CreateVersion7(), "user-1", "rooms/photo.jpg", 1600, 1200, Now);
+        var room = UploadedRoom();
+        var take = PhotoTake.Create(Guid.CreateVersion7(Now), room.Id, "takes/a.jpg", 1024, 768, "", null, Now);
 
-        Assert.Throws<DomainException>(room.RestartAnalysis);
-        Assert.Throws<DomainException>(() => ReadyRoom().RestartAnalysis());
+        room.ChooseTake(take);
+
+        Assert.Equal((take.Id, 1024, 768), (room.ChosenTakeId, room.Width, room.Height));
+        Assert.NotNull(room.PhotoSetId);
+        Assert.Equal(("rooms/photo.jpg", Now, AiMode.Fake), (room.PhotoKey, room.CreatedAt, room.AiMode));
     }
 
     [Fact]
-    public void A_waiting_room_is_analyzed_only_once_the_user_starts_it()
+    public void A_photo_of_another_room_cannot_be_chosen()
     {
-        var room = Room.Upload(Guid.CreateVersion7(), "user-1", "rooms/photo.jpg", 1600, 1200, Now, waitForUser: true);
+        var room = UploadedRoom();
 
-        Assert.Equal(RoomStatus.Waiting, room.Status);
-        Assert.Throws<DomainException>(room.StartAnalysis);
-        room.QueueAnalysis();
-        Assert.Equal(RoomStatus.Uploaded, room.Status);
-        Assert.Throws<DomainException>(room.QueueAnalysis);
+        Assert.Throws<DomainException>(() => room.ChooseTake(PhotoTake.Create(Guid.NewGuid(), Guid.NewGuid(), "c.jpg", 10, 10, "", null, Now)));
     }
 
     [Fact]
-    public void Analysis_stops_after_the_maximum_attempts()
+    public void A_room_moves_to_the_account_its_guest_signs_in_to()
     {
-        var room = Room.Upload(Guid.CreateVersion7(), "user-1", "rooms/photo.jpg", 1600, 1200, Now);
+        var room = UploadedRoom("guest-1");
 
-        for (var i = 0; i < DesignApp.Domain.Constants.Rooms.MaxAnalysisAttempts; i++)
-        {
-            room.StartAnalysis();
-            room.RestartAnalysis();
-        }
+        room.TransferTo("user-1");
 
-        Assert.Throws<DomainException>(room.StartAnalysis);
-    }
-
-    /// <summary>A room part-way through the analysis.</summary>
-    private static Room Segmenting()
-    {
-        var room = Room.Upload(Guid.CreateVersion7(), "user-1", "rooms/photo.jpg", 1600, 1200, Now);
-
-        room.StartAnalysis();
-        room.StartSegmentation();
-
-        return room;
-    }
-
-    [Fact]
-    public void Cannot_skip_the_segmentation_stage()
-    {
-        var room = Room.Upload(Guid.CreateVersion7(), "user-1", "rooms/photo.jpg", 1600, 1200, Now);
-
-        room.StartAnalysis();
-
-        Assert.Throws<DomainException>(() => room.MarkReady([Sofa()], LabelMapKey));
-    }
-
-    [Fact]
-    public void Ready_requires_unique_object_indexes()
-    {
-        var room = Room.Upload(Guid.CreateVersion7(), "user-1", "rooms/photo.jpg", 1600, 1200, Now);
-
-        room.StartAnalysis();
-        room.StartSegmentation();
-
-        Assert.Throws<DomainException>(() => room.MarkReady([Sofa(1), Sofa(1)], LabelMapKey));
-    }
-
-    [Fact]
-    public void Failing_records_the_reason()
-    {
-        var room = Room.Upload(Guid.CreateVersion7(), "user-1", "rooms/photo.jpg", 1600, 1200, Now);
-
-        room.StartAnalysis();
-
-        room.MarkFailed("Segmentation provider timed out");
-
-        Assert.Equal(RoomStatus.Failed, room.Status);
-        Assert.Equal("Segmentation provider timed out", room.FailureReason);
-    }
-
-    [Fact]
-    public void A_ready_room_cannot_fail()
-    {
-        Assert.Throws<DomainException>(() => ReadyRoom().MarkFailed("late error"));
-    }
-
-    [Theory]
-    [InlineData(-0.1, 0, 0.5, 0.5)]
-    [InlineData(0, 0, 0, 0.5)]
-    [InlineData(0.6, 0, 0.5, 0.5)]
-    public void Bounding_box_must_fit_inside_the_image(double x, double y, double width, double height)
-    {
-        Assert.Throws<DomainException>(() => new BoundingBox(x, y, width, height));
+        Assert.Equal("user-1", room.OwnerId);
     }
 }

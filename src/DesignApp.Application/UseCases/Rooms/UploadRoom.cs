@@ -12,27 +12,17 @@ namespace DesignApp.Application.UseCases;
 /// <param name="rooms">The room database.</param>
 /// <param name="currentUser">Who will own the room.</param>
 /// <param name="clock">Supplies the upload time (replaceable in tests).</param>
-/// <param name="analysisScheduler">Starts the AI analysis once the room is saved.</param>
-public sealed class UploadRoom(
-    IPhotoProcessor photoProcessor,
-    IFileStorage storage,
-    IRoomRepository rooms,
-    ICurrentUser currentUser,
-    TimeProvider clock,
-    IAnalysisScheduler analysisScheduler)
+public sealed class UploadRoom(IPhotoProcessor photoProcessor, IFileStorage storage, IRoomRepository rooms, ICurrentUser currentUser, TimeProvider clock)
 {
     /// <summary>
-    /// Processes the photo, stores it, saves the room and queues its analysis (unless the user starts it later). Removes
-    /// the photo again if the save fails.
+    /// Processes the photo, stores it and saves the room, ready to be read into a plan (<see cref="BuildPlanFromRoom"/>).
+    /// Removes the photo again if the save fails.
     /// </summary>
     /// <param name="upload">The uploaded file's bytes.</param>
     /// <param name="cancellationToken">Cancels the upload.</param>
-    /// <param name="scope">Which objects the analysis should look for.</param>
-    /// <param name="aiMode">Which AI analyzes the photo (the caller checks that it's allowed).</param>
-    /// <param name="analyze">Queue the analysis now; otherwise the room waits for <see cref="StartRoomAnalysis"/>.</param>
+    /// <param name="aiMode">Which AI reads the photo (the caller checks that it's allowed).</param>
     /// <returns>The new room, or a failure saying why the photo can't be used.</returns>
-    public async Task<Result<Room>> HandleAsync(Stream upload, CancellationToken cancellationToken,
-        AnalysisScope scope = AnalysisScope.WholeRoom, AiMode aiMode = AiMode.Fake, bool analyze = true)
+    public async Task<Result<Room>> HandleAsync(Stream upload, CancellationToken cancellationToken, AiMode aiMode = AiMode.Fake)
     {
         var processed = photoProcessor.Process(upload);
 
@@ -46,7 +36,7 @@ public sealed class UploadRoom(
         var now = clock.GetUtcNow();
         var id = Guid.CreateVersion7(now);
         var photoKey = Constants.Rooms.PhotoKey(id);
-        var room = Room.Upload(id, currentUser.Id, photoKey, photo.Width, photo.Height, now, scope, aiMode, waitForUser: !analyze);
+        var room = Room.Upload(id, currentUser.Id, photoKey, photo.Width, photo.Height, now, aiMode);
 
         using (var content = new MemoryStream(photo.Content, writable: false))
             await storage.SaveAsync(photoKey, content, Constants.ContentTypes.Jpeg, cancellationToken);
@@ -71,11 +61,6 @@ public sealed class UploadRoom(
             }
 
             throw;
-        }
-
-        if (analyze)
-        {
-            analysisScheduler.Schedule(room.Id);
         }
 
         return room;

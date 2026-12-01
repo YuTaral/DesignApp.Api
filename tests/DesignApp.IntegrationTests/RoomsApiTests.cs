@@ -22,10 +22,9 @@ public class RoomsApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var room = await response.Content.ReadFromJsonAsync<RoomDto>();
 
         Assert.NotNull(room);
-        Assert.Equal("Uploaded", room.Status);
         Assert.Equal((1200, 800), (room.Width, room.Height));
         Assert.Equal(DesignApp.Api.Constants.Routes.RoomPhotoUrl(room.Id), room.PhotoUrl);
-        Assert.Empty(room.Objects);
+        Assert.Equal(("Fake", null), (room.AiMode, room.PlanId));
         Assert.Equal($"/api/rooms/{room.Id}", response.Headers.Location?.OriginalString);
     }
 
@@ -107,5 +106,5 @@ public class RoomsApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     /// <summary>The room JSON as a client reads it, kept separate from the API's own type.</summary>
-    private sealed record RoomDto(Guid Id, string Status, int Width, int Height, string PhotoUrl, DateTimeOffset CreatedAt, string? FailureReason, List<JsonElement> Objects);
+    private sealed record RoomDto(Guid Id, int Width, int Height, string PhotoUrl, DateTimeOffset CreatedAt, string AiMode, Guid? PlanId);
 }

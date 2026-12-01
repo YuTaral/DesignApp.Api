@@ -202,7 +202,7 @@ public class PanoramaTests
     /// <summary>The fake AI with the recording image model.</summary>
     private FixedAiProviders Ai()
     {
-        return new FixedAiProviders(new FakeInventoryProvider(NoDelay), new FakeSegmentationProvider(NoDelay), null, null, _images);
+        return new FixedAiProviders(null, _images);
     }
 
     /// <summary>The photo store over the fake storage and a real photo processor.</summary>

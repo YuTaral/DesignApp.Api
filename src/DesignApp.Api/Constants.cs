@@ -51,9 +51,6 @@ public static class Constants
         /// <summary>A room's photo.</summary>
         public const string RoomPhoto = "/{id:guid}/photo";
 
-        /// <summary>One version of a room's photo (1 and up: after objects were removed).</summary>
-        public const string RoomPhotoVersion = "/{id:guid}/photo/{version:int}";
-
         /// <summary>A room's photos to choose from.</summary>
         public const string RoomTakes = "/{id:guid}/takes";
 
@@ -71,33 +68,6 @@ public static class Constants
 
         /// <summary>Reads a room's photo into a new plan (relative to <see cref="Rooms"/>).</summary>
         public const string RoomPlan = "/{id:guid}/plan";
-
-        /// <summary>A room's current label map.</summary>
-        public const string RoomLabels = "/{id:guid}/labels";
-
-        /// <summary>One stored version of a room's label map.</summary>
-        public const string RoomLabelRevision = "/{id:guid}/labels/{revision:int}";
-
-        /// <summary>The brush-stroke outline fix of a room.</summary>
-        public const string RoomOutline = "/{id:guid}/outline";
-
-        /// <summary>The objects of a room, where a hand-marked object is added.</summary>
-        public const string RoomObjects = "/{id:guid}/objects";
-
-        /// <summary>Removing objects from a room's photo, one or several together.</summary>
-        public const string RoomRemovals = "/{id:guid}/removals";
-
-        /// <summary>Starting the analysis of a room that waits for it.</summary>
-        public const string RoomAnalysis = "/{id:guid}/analysis";
-
-        /// <summary>Merging a part back into the object it is a part of.</summary>
-        public const string RoomMerges = "/{id:guid}/merges";
-
-        /// <summary>Asking the AI for an object's parts.</summary>
-        public const string RoomParts = "/{id:guid}/parts";
-
-        /// <summary>The label map version a room uses.</summary>
-        public const string RoomCurrentLabels = "/{id:guid}/labels/current";
 
         /// <summary>The paint palettes, under <see cref="Api"/>.</summary>
         public const string Palettes = "/palettes";
@@ -132,17 +102,8 @@ public static class Constants
         /// <summary>A small copy of a layout's photo, for lists.</summary>
         public const string LibraryLayoutThumbnail = "/{designId}/{roomId}/{layoutId}/thumbnail";
 
-        /// <summary>Copying one layout of a library room into a room of the visitor.</summary>
-        public const string LibraryLayoutCopy = "/{designId}/{roomId}/{layoutId}/copy";
-
-        /// <summary>Copying a whole library design into a design of the account.</summary>
-        public const string LibraryDesignCopy = "/{designId}/copy";
-
-        /// <summary>Development-only tools.</summary>
-        public const string Dev = "/dev";
-
-        /// <summary>Packing a room as library files (development only).</summary>
-        public const string LibraryExport = "/library-export/{id:guid}";
+        /// <summary>Reading one layout of a library room into a room plan of the visitor.</summary>
+        public const string LibraryLayoutPlan = "/{designId}/{roomId}/{layoutId}/plan";
 
         /// <summary>The URL of the photo of a library room's layout.</summary>
         /// <param name="designId">The library design's id.</param>
@@ -198,15 +159,14 @@ public static class Constants
 
         /// <summary>
         /// The URL of a room's photo. A room with photos to choose from names its photo set in it: choosing a photo
-        /// gives the room a new photo (and new outlines) under the same paths, which browsers keep for good.
+        /// gives the room a new photo under the same path, which browsers keep for good.
         /// </summary>
         /// <param name="id">The room's id.</param>
-        /// <param name="version">The photo version: 0 is the uploaded (or chosen) photo.</param>
         /// <param name="set">The room's photo set (<c>Room.PhotoSetId</c>), if it has photos to choose from.</param>
         /// <returns>The path of the photo.</returns>
-        public static string RoomPhotoUrl(Guid id, int version = 0, Guid? set = null)
+        public static string RoomPhotoUrl(Guid id, Guid? set = null)
         {
-            return WithSet(version == 0 ? $"{RoomUrl(id)}/photo" : $"{RoomUrl(id)}/photo/{version}", set);
+            return WithSet($"{RoomUrl(id)}/photo", set);
         }
 
         /// <summary>The URL of a room's 360-degree photo.</summary>
@@ -236,30 +196,6 @@ public static class Constants
         /// <summary>The query parameter that names a room's photo set in its file paths.</summary>
         public const string PhotoSetQuery = "set";
 
-        /// <summary>The URL of one version of a room's label map.</summary>
-        /// <param name="id">The room's id.</param>
-        /// <param name="revision">The version.</param>
-        /// <param name="set">The room's photo set, if it has photos to choose from.</param>
-        /// <returns>The path of that label map.</returns>
-        public static string RoomLabelMapUrl(Guid id, int revision, Guid? set = null)
-        {
-            return WithSet($"{RoomUrl(id)}/labels/{revision}", set);
-        }
-    }
-
-    /// <summary>The SignalR hub that reports room changes.</summary>
-    public static class Hub
-    {
-        /// <summary>The hub's path.</summary>
-        public const string Path = "/api/hubs/rooms";
-
-        /// <summary>The group of the connections watching one room.</summary>
-        /// <param name="roomId">The room.</param>
-        /// <returns>The group name.</returns>
-        public static string Group(Guid roomId)
-        {
-            return $"rooms:{roomId}";
-        }
     }
 
     /// <summary>The cookies the API sets.</summary>
@@ -423,8 +359,6 @@ public static class Constants
         /// <summary>The library endpoints' tag.</summary>
         public const string LibraryTag = "Library";
 
-        /// <summary>The development-only endpoints' tag.</summary>
-        public const string DevTag = "Development";
     }
 
     /// <summary>Titles of problem responses.</summary>
@@ -470,38 +404,12 @@ public static class Constants
         /// <summary>The chosen AI isn't allowed here.</summary>
         public const string AiNotAvailable = "AI not available";
 
-        /// <summary>An unknown scope was chosen.</summary>
-        public const string InvalidScope = "Invalid scope";
-
-        /// <summary>A library export that can't be named.</summary>
-        public const string InvalidExport = "Invalid export";
-
         /// <summary>The photo is over the size limit.</summary>
         public const string PhotoTooLarge = "Photo too large";
 
         /// <summary>The photo couldn't be used.</summary>
         public const string InvalidPhoto = "Invalid photo";
 
-        /// <summary>An outline fix failed.</summary>
-        public const string OutlineFixFailed = "Can't fix the outline";
-
-        /// <summary>A hand-marked object couldn't be added.</summary>
-        public const string NewObjectFailed = "Can't add the object";
-
-        /// <summary>An object couldn't be removed from the photo.</summary>
-        public const string RemovalFailed = "Can't remove the object";
-
-        /// <summary>A room's analysis couldn't be started.</summary>
-        public const string AnalysisFailed = "Can't start the analysis";
-
-        /// <summary>A part couldn't be merged back into its object.</summary>
-        public const string MergeFailed = "Can't merge the part";
-
-        /// <summary>No parts could be found on an object.</summary>
-        public const string PartsFailed = "Can't find the parts";
-
-        /// <summary>An unknown label map version was chosen.</summary>
-        public const string UnknownOutlineVersion = "Unknown outline version";
     }
 
     /// <summary>Texts the API sends to people.</summary>
@@ -545,9 +453,6 @@ public static class Constants
         /// <summary>The photo is over the size limit.</summary>
         public static readonly string PhotoTooLarge = $"Photos can be up to {Application.Constants.Photos.MaxUploadMegabytes} MB.";
 
-        /// <summary>A library export without a usable room id to name its files.</summary>
-        public const string ExportName = "Give the layout's id as `name`: lowercase letters, digits and dashes, such as 2.";
-
         /// <summary>An unknown AI was chosen.</summary>
         /// <param name="ai">What was sent.</param>
         /// <returns>The message.</returns>
@@ -564,13 +469,5 @@ public static class Constants
             return $"This server only uses the {only.ToLowerInvariant()} AI.";
         }
 
-        /// <summary>An unknown scope was chosen.</summary>
-        /// <param name="scope">What was sent.</param>
-        /// <param name="known">The scopes that exist.</param>
-        /// <returns>The message.</returns>
-        public static string UnknownScope(string scope, IEnumerable<string> known)
-        {
-            return $"Unknown scope \"{scope}\". Use {string.Join(", ", known)}.";
-        }
     }
 }

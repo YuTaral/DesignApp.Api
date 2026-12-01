@@ -71,7 +71,7 @@ public sealed class PlanDesigns(IDesignRepository designs, IPlanRepository plans
 
         if (design is null)
         {
-            design = Design.Create(room, plan.OwnerId, plan.NewDesign?.Name ?? NameOf(plan), plan.NewDesign?.Description, [], now);
+            design = Design.Create(room, plan.OwnerId, plan.NewDesign?.Name ?? NameOf(plan), plan.NewDesign?.Description, now);
             designs.Add(design);
             plan.UseDesign(design.Id);
         }

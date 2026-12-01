@@ -1,4 +1,5 @@
 using DesignApp.Api.Helpers;
+using DesignApp.Api.Requests;
 using DesignApp.Api.Responses;
 using DesignApp.Application.Interfaces;
 using DesignApp.Application.UseCases;
@@ -8,8 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace DesignApp.Api.Endpoints;
 
 /// <summary>
-/// The <c>/api/library</c> endpoints: the built-in designs, analyzed ahead of time. Opening a room copies it into a
-/// room of the visitor, Ready at once, so Claude and SAM 3 never run for it.
+/// The <c>/api/library</c> endpoints: the built-in designs and their photos. Opening a layout reads its photo into a room
+/// plan of the visitor, as for an uploaded photo.
 /// </summary>
 internal static class LibraryEndpoints
 {
@@ -22,7 +23,7 @@ internal static class LibraryEndpoints
 
         library.MapGet(Constants.Routes.Root, (ILibrary designs) => TypedResults.Ok(designs.Designs.Select(LibraryDesignResponse.From).ToList()))
             .WithName("ListLibrary")
-            .WithSummary("Lists the built-in designs with their rooms, ready to restyle without an upload.");
+            .WithSummary("Lists the built-in designs with their rooms, ready to build in 3D without an upload.");
 
         library.MapGet(Constants.Routes.LibraryLayoutPhoto, GetPhoto)
             .WithName("GetLibraryLayoutPhoto")
@@ -36,19 +37,13 @@ internal static class LibraryEndpoints
             .WithName("GetLibraryLayoutThumbnail")
             .WithSummary($"Returns a small copy of a layout's photo ({DesignApp.Infrastructure.Constants.Library.ThumbnailWidth} px wide), for lists.");
 
-        library.MapPost(Constants.Routes.LibraryLayoutCopy, CopyRoomAsync)
-            .WithName("CopyLibraryRoom")
-            .WithSummary("Copies one layout of a library room into a new room of the visitor, already analyzed.")
-            .WithDescription("No AI runs. Like an upload, the copy is deleted unless it is added to a design. " +
-                "An optional `ai` query (`Fake` or `Real`, where `GET /api/ai` allows it) sets the AI that removing objects uses.")
-            .RequireRateLimiting(Constants.RateLimits.UploadsPolicy);
-
-        library.MapPost(Constants.Routes.LibraryDesignCopy, CopyDesignAsync)
-            .WithName("CopyLibraryDesign")
-            .WithSummary("Copies every room of a library design, in its first layout, into a new design of the account.")
-            .WithDescription("No AI runs. An optional `ai` query works as for a single room.")
-            .RequireAuthorization()
-            .RequireRateLimiting(Constants.RateLimits.UploadsPolicy);
+        library.MapPost(Constants.Routes.LibraryLayoutPlan, BuildPlanAsync)
+            .WithName("BuildPlanFromLibrary")
+            .WithSummary("Reads one layout's photo into a new room plan of the visitor, to change in the room builder and photograph again.")
+            .WithDescription("The photo is copied into a room of the visitor (deleted, like an upload, unless its photos go into a design) and read as by " +
+                "`POST /api/rooms/{id}/plan`, with the same optional body. An optional `ai` query (`Fake` or `Real`, where `GET /api/ai` allows it) " +
+                "chooses the AI; with the real AI it is one Claude call.")
+            .RequireRateLimiting(Constants.RateLimits.RemovalsPolicy);
 
         return api;
     }
@@ -120,57 +115,34 @@ internal static class LibraryEndpoints
         return true;
     }
 
-    /// <summary><c>POST /api/library/{designId}/{roomId}/{layoutId}/copy</c>.</summary>
+    /// <summary><c>POST /api/library/{designId}/{roomId}/{layoutId}/plan</c>.</summary>
     /// <param name="designId">The library design's id.</param>
     /// <param name="roomId">The room's id inside it.</param>
     /// <param name="layoutId">The layout's id inside the room.</param>
     /// <param name="ai">The optional <c>ai</c> query.</param>
-    /// <param name="copyRoom">The use case.</param>
+    /// <param name="request">The optional body: the design the plan's photos go into, or a new one.</param>
+    /// <param name="build">The use case.</param>
     /// <param name="aiProviders">Says which AI modes may be used.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>201 with the new room, 400 for an AI that can't be used, or 404 for an unknown layout.</returns>
-    private static async Task<Results<Created<RoomResponse>, ProblemHttpResult, NotFound>> CopyRoomAsync(
-        string designId, string roomId, string layoutId, [FromQuery] string? ai, CopyLibraryRoom copyRoom, IAiProviders aiProviders,
-        CancellationToken cancellationToken)
+    /// <returns>201 with the plan, 400 for an AI that can't be used or a photo it couldn't read, or 404 for an unknown layout.</returns>
+    private static async Task<Results<Created<PhotoPlanResponse>, ProblemHttpResult, NotFound>> BuildPlanAsync(
+        string designId, string roomId, string layoutId, [FromQuery] string? ai, BuildPlanRequest? request, BuildPlanFromLibrary build,
+        IAiProviders aiProviders, CancellationToken cancellationToken)
     {
         if (AiModeChoice.TryResolve(ai, aiProviders.Availability, out var aiMode) is { } problem)
         {
             return problem;
         }
 
-        var room = await copyRoom.HandleAsync(designId, roomId, layoutId, aiMode, cancellationToken);
+        var outcome = await build.HandleAsync(designId, roomId, layoutId, aiMode, request?.DesignId, request?.NewDesign?.ToDomain(), cancellationToken);
 
-        if (room is null)
+        if (outcome is null)
         {
             return TypedResults.NotFound();
         }
 
-        return TypedResults.Created(Constants.Routes.RoomUrl(room.Id), RoomResponse.From(room));
-    }
-
-    /// <summary><c>POST /api/library/{designId}/copy</c>.</summary>
-    /// <param name="designId">The library design's id.</param>
-    /// <param name="ai">The optional <c>ai</c> query.</param>
-    /// <param name="copyDesign">The use case.</param>
-    /// <param name="aiProviders">Says which AI modes may be used.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>201 with the new design, 400 for an AI that can't be used, or 404 for an unknown library design.</returns>
-    private static async Task<Results<Created<DesignResponse>, ProblemHttpResult, NotFound>> CopyDesignAsync(
-        string designId, [FromQuery] string? ai, CopyLibraryDesign copyDesign, IAiProviders aiProviders,
-        CancellationToken cancellationToken)
-    {
-        if (AiModeChoice.TryResolve(ai, aiProviders.Availability, out var aiMode) is { } problem)
-        {
-            return problem;
-        }
-
-        var design = await copyDesign.HandleAsync(designId, aiMode, cancellationToken);
-
-        if (design is null)
-        {
-            return TypedResults.NotFound();
-        }
-
-        return TypedResults.Created(Constants.Routes.DesignUrl(design.Id), DesignResponse.From(design, new Dictionary<Guid, Domain.Entities.Room>()));
+        return outcome.Succeeded
+            ? TypedResults.Created(Constants.Routes.PlanUrl(outcome.Value.Plan.Id), PhotoPlanResponse.From(outcome.Value))
+            : Problems.BadRequest(outcome.Error, Constants.Titles.PhotoPlanFailed);
     }
 }

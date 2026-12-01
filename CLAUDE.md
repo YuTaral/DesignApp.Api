@@ -8,11 +8,10 @@ picture; this file is the working agreement.
 
 ```bash
 dotnet build DesignApp.slnx                     # warnings are errors; every public member needs an XML doc
-dotnet test DesignApp.slnx                      # 374 unit + 68 API tests; Docker must run (Testcontainers)
+dotnet test DesignApp.slnx                      # 190 unit + 48 API tests; Docker must run (Testcontainers)
 dotnet ef migrations add <Name> --project src/DesignApp.Infrastructure --startup-project src/DesignApp.Infrastructure --output-dir Database/Migrations
 cd tools/docs && npm install && npm run docs    # regenerate both Word files in the parent DesignApp folder
-dotnet run --project tools/AiLab -- record <photo> <folder>   # PAID (ask first): record one real AI run
-dotnet run --project tools/AiLab -- replay <folder>           # free: replay it after changing mask picking/cleanup
+dotnet run --project tools/AiLab -- photo-plan <folder> <photo>... --yes   # PAID (ask first): Build in 3D on photos
 ```
 
 While the user's Visual Studio F5 run is active its `bin` folders are locked: build and test with
@@ -29,7 +28,7 @@ While the user's Visual Studio F5 run is active its `bin` folders are locked: bu
   passes (`npm run e2e` in DesignApp.Web) and check Visual Studio didn't pause.
 - **Secrets:** API keys live only in user secrets (`dotnet user-secrets --project src/DesignApp.Api`). Never
   print their values, never commit them; check presence by key name only.
-- **Paid AI:** real Claude / SAM 3 runs cost money; get the user's OK first. Development uses the fakes.
+- **Paid AI:** real Claude / FLUX runs cost money; get the user's OK first. Development uses the fakes.
 
 ## Code conventions
 
@@ -55,9 +54,9 @@ While the user's Visual Studio F5 run is active its `bin` folders are locked: bu
   - Application: `Interfaces/` (every port), `UseCases/` (one sealed class per use case, in `Designs/`,
     `Plans/` or `Rooms/` by the entity it changes), `Objects/` (records, `StoredFile`, `Result`), `Helpers/` (shared pieces that aren't
     use cases, such as `RoomRemover`).
-  - Api: `Endpoints/`, `Requests/`, `Responses/`, `Hubs/`, `Interfaces/`, `Services/`, `Middleware/`, `Setup/`, `Helpers/`.
+  - Api: `Endpoints/`, `Requests/`, `Responses/`, `Services/`, `Middleware/`, `Setup/`, `Helpers/`.
   - `Constants`, `DependencyInjection` and `Program` stay at the project roots. A new class goes in the folder of its kind.
-- **Infrastructure is grouped by technology:** `Ai/`, `Analysis/`, `Background/` (the hosted services), `Builder/` (the room builder's catalog), `Database/`
+- **Infrastructure is grouped by technology:** `Ai/`, `Background/` (the hosted services), `Builder/` (the room builder's catalog), `Database/`
   (with `Configurations/`, `Objects/`, `Repository/`, `Migrations/`), `FileStorage/`, `Identity/` and `Photos/`; inside
   them, interfaces go in `Interfaces/` and records and static helpers in `Objects/`.
 - **Namespaces:** a top-level folder is a namespace (`DesignApp.Application.UseCases`, `DesignApp.Infrastructure.Database`).

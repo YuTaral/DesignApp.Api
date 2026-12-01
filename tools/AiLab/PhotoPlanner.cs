@@ -1,4 +1,4 @@
-// AiLab photo-plan: the app's "Build in 3D" on photos without uploading them (an upload also runs the paid analysis):
+// AiLab photo-plan: the app's "Build in 3D" on photos without uploading them:
 // the same Claude reader (ClaudePhotoPlanner) and the same checks and cleanup (PhotoPlanReader), to measure them.
 //
 //   dotnet run --project tools/AiLab -- photo-plan <folder> <photo>... [--yes | --replay]
@@ -108,8 +108,8 @@ internal static class PhotoPlanner
             });
             var finish = new
             {
-                ready.Finish.Walls, ready.Finish.AccentWall, AccentColor = ready.Finish.AccentColor.Value, ready.Finish.AccentFinish,
-                CeilingColor = ready.Finish.CeilingColor.Value, TrimColor = ready.Finish.TrimColor.Value, ready.Finish.CeilingLight, ready.Finish.TimeOfDay,
+                ready.Finish.Walls, CeilingColor = ready.Finish.CeilingColor.Value, TrimColor = ready.Finish.TrimColor.Value, ready.Finish.TimeOfDay,
+                ready.Finish.Tone, ready.Finish.FloorMaterial, ready.Finish.WallSheen,
             };
             var plan = new
             {

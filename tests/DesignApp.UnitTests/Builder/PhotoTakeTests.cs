@@ -40,7 +40,7 @@ public class PhotoTakeTests
         var room = first!.Value;
         var firstTake = Assert.Single(_rooms.Takes);
 
-        Assert.Equal((plan.Id, firstTake.Id, RoomStatus.Waiting), (room.PlanId!.Value, room.ChosenTakeId!.Value, room.Status));
+        Assert.Equal((plan.Id, firstTake.Id), (room.PlanId!.Value, room.ChosenTakeId!.Value));
         Assert.Equal("Back wall, from the middle", firstTake.Note);
         Assert.True(_storage.Files.ContainsKey(firstTake.Key));
         Assert.Equal(_storage.Files[firstTake.Key].Content, _storage.Files[room.PhotoKey].Content);
@@ -154,70 +154,23 @@ public class PhotoTakeTests
 
         await generate.HandleAsync(plan.Id, wide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(room.Id, "two"), CancellationToken.None);
         var second = _rooms.Takes[1];
-        var choose = new ChooseRoomTake(_rooms, _designs, new FixedUser("user-1"), Takes(), _storage, _clock, NullLogger<ChooseRoomTake>.Instance);
+        var choose = new ChooseRoomTake(_rooms, new FixedUser("user-1"), Takes());
+        var set = room.PhotoSetId;
 
         var chosen = await choose.HandleAsync(room.Id, second.Id, CancellationToken.None);
 
         Assert.True(chosen!.Succeeded, chosen.Error);
         Assert.Equal((second.Id, second.Width, second.Height), (room.ChosenTakeId!.Value, room.Width, room.Height));
         Assert.Equal(_storage.Files[second.Key].Content, _storage.Files[room.PhotoKey].Content);
-
-        // While its photo is being analyzed, the room keeps it.
-        room.QueueAnalysis();
-        Assert.Equal(Messages.CannotChooseTake(RoomStatus.Uploaded), (await choose.HandleAsync(room.Id, _rooms.Takes[0].Id, CancellationToken.None))!.Error);
-        Assert.Null(await choose.HandleAsync(room.Id, Guid.NewGuid(), CancellationToken.None));
-    }
-
-    [Fact]
-    public async Task A_photo_whose_analysis_failed_can_be_chosen_again_and_analyzed_afresh()
-    {
-        var plan = Plan("user-1");
-        var room = (await Generator("user-1").HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "one"), CancellationToken.None))!.Value;
-        var take = Assert.Single(_rooms.Takes);
-        var choose = new ChooseRoomTake(_rooms, _designs, new FixedUser("user-1"), Takes(), _storage, _clock, NullLogger<ChooseRoomTake>.Instance);
-
-        room.QueueAnalysis();
-        room.StartAnalysis();
-        room.MarkFailed("The AI was down.");
-        var set = room.PhotoSetId;
-
-        var again = await choose.HandleAsync(room.Id, take.Id, CancellationToken.None);
-
-        Assert.True(again!.Succeeded, again.Error);
-        Assert.Equal((RoomStatus.Waiting, take.Id), (room.Status, room.ChosenTakeId!.Value));
-        Assert.Null(room.FailureReason);
         Assert.NotEqual(set, room.PhotoSetId);
-    }
+        Assert.Equal((plan.Id, AiMode.Fake), (room.PlanId!.Value, room.AiMode));
 
-    [Fact]
-    public void An_analyzed_room_waits_for_its_analysis_again_with_another_photo()
-    {
-        var roomId = Guid.CreateVersion7(Now);
-        var first = PhotoTake.Create(Guid.CreateVersion7(Now), roomId, "a.jpg", 800, 600, "one", null, Now);
-        var second = PhotoTake.Create(Guid.CreateVersion7(Now.AddSeconds(1)), roomId, "b.jpg", 1024, 768, "two", null, Now);
-        var room = Room.FromPlan(roomId, "user-1", "photo.jpg", first, Now, AiMode.Fake, Guid.NewGuid());
-
-        room.QueueAnalysis();
-        room.StartAnalysis();
-        room.StartSegmentation();
-        room.MarkReady([new DetectedObject(1, "sofa", ObjectCategory.Furniture, new BoundingBox(0.1, 0.1, 0.5, 0.5), HexColor.Parse("#808080"))], "labels.png");
-        room.AddLabelMapRevision(0, r => $"labels-{r}.png");
-
-        var firstSet = room.PhotoSetId;
-
-        room.ChooseTake(second);
-
-        Assert.Equal((RoomStatus.Waiting, 1024, 768, 0, 0), (room.Status, room.Width, room.Height, room.LatestLabelMapRevision, room.AnalysisAttempts));
-        // Every choice gives the room's files new addresses, even of a photo chosen before (its new outlines differ).
-        var secondSet = room.PhotoSetId;
-
-        room.ChooseTake(first);
-        Assert.Equal(3, new[] { firstSet, secondSet, room.PhotoSetId }.Distinct().Count());
-        Assert.NotNull(firstSet);
-        Assert.Empty(room.Objects);
-        Assert.Null(room.LabelMapKey);
-        Assert.Throws<DomainException>(() => room.ChooseTake(PhotoTake.Create(Guid.NewGuid(), Guid.NewGuid(), "c.jpg", 10, 10, "", null, Now)));
-        Assert.Throws<DomainException>(() => PhotoTake.Create(Guid.NewGuid(), roomId, " ", 10, 10, "", null, Now));
+        // Choosing it again changes nothing; an unknown photo or another user's room is not found.
+        set = room.PhotoSetId;
+        Assert.True((await choose.HandleAsync(room.Id, second.Id, CancellationToken.None))!.Succeeded);
+        Assert.Equal(set, room.PhotoSetId);
+        Assert.Null(await choose.HandleAsync(room.Id, Guid.NewGuid(), CancellationToken.None));
+        Assert.Null(await new ChooseRoomTake(_rooms, new FixedUser("user-2"), Takes()).HandleAsync(room.Id, second.Id, CancellationToken.None));
     }
 
     /// <summary>A plan with a sofa, owned by a user.</summary>
@@ -237,7 +190,7 @@ public class PhotoTakeTests
     /// <param name="images">The image model, if not the fake one.</param>
     private static FixedAiProviders Ai(Application.Interfaces.IImageGenerator? images = null)
     {
-        return new FixedAiProviders(new FakeInventoryProvider(NoDelay), new FakeSegmentationProvider(NoDelay), null, null, images ?? new FakeImageGenerator(NoDelay));
+        return new FixedAiProviders(null, images ?? new FakeImageGenerator(NoDelay));
     }
 
     /// <summary>The photo store over the fake storage and a real photo processor.</summary>

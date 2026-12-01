@@ -7,7 +7,7 @@ namespace DesignApp.Infrastructure.Ai;
 
 /// <summary>
 /// Reads the <c>ai_settings</c> row on every call. The AI providers are singletons, so each read
-/// opens its own database scope; it is one small query per analysis step.
+/// opens its own database scope; it is one small query per AI call.
 /// </summary>
 /// <param name="scopes">Opens a scope for the database session.</param>
 /// <param name="logger">Warns when the row is missing.</param>

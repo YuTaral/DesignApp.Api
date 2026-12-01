@@ -15,14 +15,9 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<UploadRoom>();
         services.AddScoped<GetRoom>();
-        services.AddScoped<AnalyzeRoom>();
-        services.AddScoped<FixRoomOutline>();
-        services.AddScoped<AddRoomObject>();
-        services.AddScoped<MergeRoomPart>();
-        services.AddScoped<StartRoomAnalysis>();
-        services.AddScoped<FindRoomParts>();
         services.AddScoped<CreatePlan>();
         services.AddScoped<BuildPlanFromRoom>();
+        services.AddScoped<BuildPlanFromLibrary>();
         services.AddScoped<GetPlan>();
         services.AddScoped<SavePlan>();
         services.AddScoped<GetPlans>();
@@ -38,22 +33,15 @@ public static class DependencyInjection
         services.AddScoped<SaveRoomToPlanDesign>();
         services.AddScoped<TakeStore>();
         services.AddScoped<PlanDesigns>();
-        services.AddScoped<RemoveRoomObject>();
         services.AddScoped<SaveGuestRooms>();
         services.AddScoped<CreateDesign>();
         services.AddScoped<EditDesignDetails>();
         services.AddScoped<AddRoomToDesign>();
-        services.AddScoped<SaveRoomColors>();
         services.AddScoped<RemoveRoomFromDesign>();
         services.AddScoped<GetDesigns>();
         services.AddScoped<DeleteDesign>();
         services.AddScoped<RoomRemover>();
-        services.AddScoped<EditChecks>();
         services.AddScoped<DeleteUnsavedRooms>();
-        services.AddScoped<LibraryCopier>();
-        services.AddScoped<CopyLibraryRoom>();
-        services.AddScoped<CopyLibraryDesign>();
-        services.AddScoped<ExportLibraryRoom>();
 
         return services;
     }

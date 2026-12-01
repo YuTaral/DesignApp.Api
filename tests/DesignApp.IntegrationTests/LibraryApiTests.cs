@@ -5,8 +5,8 @@ using System.Text.Json;
 namespace DesignApp.IntegrationTests;
 
 /// <summary>
-/// The built-in library over HTTP: the designs are listed with their layouts' photos, a layout is copied Ready at once (no
-/// analysis), a whole house becomes a design for an account only, and the export tool exists in Development only.
+/// The built-in library over HTTP: the designs are listed with their layouts' photos, and a layout's photo is read into
+/// a room plan of the visitor, guest or not, as an upload's would be.
 /// </summary>
 /// <param name="factory">The API running against test containers.</param>
 public class LibraryApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
@@ -28,7 +28,7 @@ public class LibraryApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var room = Assert.IsType<LibraryRoomDto>(design.Rooms[0]);
         var layout = Assert.IsType<LibraryLayoutDto>(room.Layouts[0]);
 
-        Assert.True(layout.ObjectCount > 0);
+        Assert.True(layout.Width > 0 && layout.Height > 0);
         using var photo = await browser.GetAsync(layout.PhotoUrl);
 
         Assert.Equal(HttpStatusCode.OK, photo.StatusCode);
@@ -43,31 +43,48 @@ public class LibraryApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task A_guest_copies_a_layout_that_is_ready_at_once_with_its_outlines()
+    public async Task A_guest_reads_a_layout_into_a_plan_linked_to_a_room_of_their_own()
     {
         using var guest = factory.CreateClient();
         var design = await FirstDesignAsync(guest);
         var source = design.Rooms[0];
         var layout = source.Layouts[^1];
 
-        using var copied = await guest.PostAsync($"/api/library/{design.Id}/{source.Id}/{layout.Id}/copy", null);
+        using var built = await guest.PostAsync($"/api/library/{design.Id}/{source.Id}/{layout.Id}/plan", null);
 
-        Assert.Equal(HttpStatusCode.Created, copied.StatusCode);
-        var room = await copied.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(HttpStatusCode.Created, built.StatusCode);
+        var plan = (await built.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("plan");
+        var roomId = plan.GetProperty("fromRoomId").GetGuid();
+        var room = await guest.GetFromJsonAsync<JsonElement>($"/api/rooms/{roomId}");
 
-        Assert.Equal("Ready", room.GetProperty("status").GetString());
+        Assert.NotEmpty(plan.GetProperty("items").EnumerateArray());
         Assert.Equal($"{design.Id}/{source.Id}/{layout.Id}", room.GetProperty("libraryRoom").GetString());
-        Assert.Equal(layout.ObjectCount, room.GetProperty("objects").GetArrayLength());
-        Assert.Equal(layout.Width, room.GetProperty("width").GetInt32());
-
-        // The copy is the guest's own room: its files are served like an upload's.
-        var id = room.GetProperty("id").GetGuid();
-
+        Assert.Equal((layout.Width, layout.Height), (room.GetProperty("width").GetInt32(), room.GetProperty("height").GetInt32()));
         Assert.Equal(HttpStatusCode.OK, (await guest.GetAsync(room.GetProperty("photoUrl").GetString())).StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await guest.GetAsync(room.GetProperty("labelMapUrl").GetString())).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await guest.GetAsync($"/api/plans/{plan.GetProperty("id").GetGuid()}")).StatusCode);
+
+        // The room and the plan are the guest's own.
         using var other = factory.CreateClient();
 
-        Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/api/rooms/{id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/api/rooms/{roomId}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_layout_read_for_a_new_design_puts_the_plan_in_it()
+    {
+        using var account = factory.CreateClient();
+
+        (await account.PostAsJsonAsync("/api/account/sign-up", new { email = $"library-{Guid.NewGuid():N}@example.com", password = Password })).EnsureSuccessStatusCode();
+        var design = await FirstDesignAsync(account);
+        var source = design.Rooms[0];
+
+        using var built = await account.PostAsJsonAsync($"/api/library/{design.Id}/{source.Id}/{source.Layouts[0].Id}/plan",
+            new { newDesign = new { name = "From the library", description = "" } });
+
+        Assert.Equal(HttpStatusCode.Created, built.StatusCode);
+        var plan = (await built.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("plan");
+
+        Assert.Equal(JsonValueKind.Null, plan.GetProperty("designId").ValueKind); // made with its first photo
     }
 
     [Fact]
@@ -77,9 +94,9 @@ public class LibraryApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var design = await FirstDesignAsync(browser);
         var room = design.Rooms[0];
 
-        Assert.Equal(HttpStatusCode.NotFound, (await browser.PostAsync($"/api/library/{design.Id}/{room.Id}/no-such-layout/copy", null)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await browser.PostAsync($"/api/library/{design.Id}/no-such-room/1/copy", null)).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await browser.PostAsync("/api/library/no-such-design/kitchen/1/copy", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.PostAsync($"/api/library/{design.Id}/{room.Id}/no-such-layout/plan", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.PostAsync($"/api/library/{design.Id}/no-such-room/1/plan", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.PostAsync("/api/library/no-such-design/kitchen/1/plan", null)).StatusCode);
     }
 
     [Fact]
@@ -88,55 +105,20 @@ public class LibraryApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var browser = factory.CreateClient();
         var design = await FirstDesignAsync(browser);
 
-        using var refused = await browser.PostAsync($"/api/library/{design.Id}/{design.Rooms[0].Id}/{design.Rooms[0].Layouts[0].Id}/copy?ai=Magic", null);
+        using var refused = await browser.PostAsync($"/api/library/{design.Id}/{design.Rooms[0].Id}/{design.Rooms[0].Layouts[0].Id}/plan?ai=Magic", null);
 
         Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
     }
 
     [Fact]
-    public async Task A_whole_house_becomes_a_design_for_an_account_only()
-    {
-        using var guest = factory.CreateClient();
-        var design = await FirstDesignAsync(guest);
-
-        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.PostAsync($"/api/library/{design.Id}/copy", null)).StatusCode);
-
-        using var account = factory.CreateClient();
-
-        (await account.PostAsJsonAsync("/api/account/sign-up", new { email = $"library-{Guid.NewGuid():N}@example.com", password = Password })).EnsureSuccessStatusCode();
-        using var copied = await account.PostAsync($"/api/library/{design.Id}/copy", null);
-
-        Assert.Equal(HttpStatusCode.Created, copied.StatusCode);
-        var saved = await copied.Content.ReadFromJsonAsync<JsonElement>();
-
-        Assert.Equal(design.Name, saved.GetProperty("name").GetString());
-        var rooms = saved.GetProperty("rooms").EnumerateArray().Select(r => r.GetProperty("roomId").GetGuid()).ToList();
-
-        Assert.Equal(design.Rooms.Count, rooms.Count);
-
-        foreach (var (id, source) in rooms.Zip(design.Rooms))
-        {
-            var room = await account.GetFromJsonAsync<JsonElement>($"/api/rooms/{id}");
-
-            Assert.Equal("Ready", room.GetProperty("status").GetString());
-            // A whole house uses each room's first layout.
-            Assert.Equal($"{design.Id}/{source.Id}/{source.Layouts[0].Id}", room.GetProperty("libraryRoom").GetString());
-        }
-
-        var designs = await account.GetFromJsonAsync<JsonElement>("/api/designs");
-
-        Assert.Equal(1, designs.GetArrayLength());
-    }
-
-    [Fact]
-    public async Task The_export_tool_is_not_there_outside_development()
+    public async Task The_old_copy_routes_are_gone()
     {
         using var browser = factory.CreateClient();
         var design = await FirstDesignAsync(browser);
-        using var copied = await browser.PostAsync($"/api/library/{design.Id}/{design.Rooms[0].Id}/{design.Rooms[0].Layouts[0].Id}/copy", null);
-        var id = (await copied.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var room = design.Rooms[0];
 
-        Assert.Equal(HttpStatusCode.NotFound, (await browser.GetAsync($"/api/dev/library-export/{id}?name=kitchen")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.PostAsync($"/api/library/{design.Id}/{room.Id}/{room.Layouts[0].Id}/copy", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await browser.PostAsync($"/api/library/{design.Id}/copy", null)).StatusCode);
     }
 
     /// <summary>The first library design, which every test uses.</summary>
@@ -157,5 +139,5 @@ public class LibraryApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     private sealed record LibraryRoomDto(string Id, string Title, List<LibraryLayoutDto> Layouts);
 
     /// <summary>A layout of a library room as a client reads it.</summary>
-    private sealed record LibraryLayoutDto(string Id, string PhotoUrl, string ThumbnailUrl, int Width, int Height, int ObjectCount);
+    private sealed record LibraryLayoutDto(string Id, string PhotoUrl, string ThumbnailUrl, int Width, int Height);
 }

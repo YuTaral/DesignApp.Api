@@ -22,13 +22,6 @@ public interface ILibrary
     /// <exception cref="KeyNotFoundException">The library has no such layout.</exception>
     Stream OpenPhoto(string designId, string roomId, string layoutId);
 
-    /// <summary>Opens the label map of a library room's layout (a PNG).</summary>
-    /// <param name="designId">The design's id.</param>
-    /// <param name="roomId">The room's id inside the design.</param>
-    /// <param name="layoutId">The layout's id inside the room.</param>
-    /// <exception cref="KeyNotFoundException">The library has no such layout.</exception>
-    Stream OpenLabelMap(string designId, string roomId, string layoutId);
-
     /// <summary>A small copy of a layout's photo for lists (a JPEG), made once and then kept in memory.</summary>
     /// <param name="designId">The design's id.</param>
     /// <param name="roomId">The room's id inside the design.</param>
@@ -44,8 +37,4 @@ public interface ILibrary
     /// <exception cref="KeyNotFoundException">The library has no such design.</exception>
     byte[] Cover(string designId);
 
-    /// <summary>Packs a room as the files of one library layout, in a zip (development only).</summary>
-    /// <param name="room">The room's photo, label map and objects.</param>
-    /// <returns>The zip's bytes.</returns>
-    byte[] Pack(LibraryExport room);
 }

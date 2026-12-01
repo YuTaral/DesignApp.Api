@@ -47,7 +47,7 @@ internal sealed partial class ClaudeCodeAsker(IClaudeCodeRunner runner, ILogger<
             var started = Stopwatch.GetTimestamp();
             var printed = await runner.RunAsync(arguments, message, cancellationToken);
             var seconds = Stopwatch.GetElapsedTime(started).TotalSeconds;
-            var result = ClaudeCodeInventoryProvider.Read(printed);
+            var result = ClaudeCodeWire.Read(printed);
 
             LogUsage(task, result.Model, result.InputTokens + result.CacheReadTokens + result.CacheWriteTokens, result.OutputTokens, seconds);
 
