@@ -67,6 +67,11 @@ internal static class RoomEndpoints
             .WithName("ChooseRoomTake")
             .WithSummary("Makes one of the room's photos the room's photo, the one its designs and lists show.");
 
+        rooms.MapDelete(Constants.Routes.RoomTake, DeleteTakeAsync)
+            .WithName("DeleteRoomTake")
+            .WithSummary("Deletes one of the room's photos, with its file; when it is the room's photo, the next one becomes the room's photo.")
+            .WithDescription("A room keeps at least one photo: deleting the last one is refused (remove the room from its design instead).");
+
         rooms.MapPost(Constants.Routes.RoomPlan, BuildPlanAsync)
             .WithName("BuildPlanFromRoom")
             .WithSummary("Reads the room's photo into a new room plan, to change in the room builder and photograph again.")
@@ -276,6 +281,20 @@ internal static class RoomEndpoints
         var outcome = await chooseTake.HandleAsync(id, takeId, cancellationToken);
 
         return ToResponse(outcome, Constants.Titles.ChooseFailed);
+    }
+
+    /// <summary><c>DELETE /api/rooms/{id}/takes/{takeId}</c>: deletes one of the room's photos.</summary>
+    /// <param name="id">The room's id.</param>
+    /// <param name="takeId">The photo.</param>
+    /// <param name="deleteTake">The use case.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
+    /// <returns>200 with the room, 400 for its last photo, or 404.</returns>
+    private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> DeleteTakeAsync(
+        Guid id, Guid takeId, DeleteRoomTake deleteTake, CancellationToken cancellationToken)
+    {
+        var outcome = await deleteTake.HandleAsync(id, takeId, cancellationToken);
+
+        return ToResponse(outcome, Constants.Titles.DeleteTakeFailed);
     }
 
     /// <summary><c>POST /api/rooms/{id}/plan-design</c>: puts a room of a plan's photos into the plan's design.</summary>

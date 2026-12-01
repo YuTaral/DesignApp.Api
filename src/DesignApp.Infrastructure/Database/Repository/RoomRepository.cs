@@ -62,6 +62,12 @@ internal sealed class RoomRepository(AppDbContext db) : IRoomRepository
     }
 
     /// <inheritdoc/>
+    public void RemoveTake(PhotoTake take)
+    {
+        db.PhotoTakes.Remove(take);
+    }
+
+    /// <inheritdoc/>
     public async Task<IReadOnlyList<PhotoTake>> ListTakesAsync(Guid roomId, CancellationToken cancellationToken)
     {
         return await db.PhotoTakes.Where(t => t.RoomId == roomId).OrderBy(t => t.CreatedAt).ThenBy(t => t.Id).ToListAsync(cancellationToken);

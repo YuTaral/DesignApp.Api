@@ -5,8 +5,8 @@ using Microsoft.Extensions.Logging;
 namespace DesignApp.Application.Helpers;
 
 /// <summary>
-/// Deletes rooms completely: the database rows first, then their files (the photo and every
-/// version of the label map). A file that can't be deleted is logged and left behind rather than
+/// Deletes rooms completely: the database rows first, then their files (the photo, the 360-degree photo
+/// and the photos to choose from). A file that can't be deleted is logged and left behind rather than
 /// failing the request; the room is gone either way.
 /// </summary>
 /// <param name="rooms">Deletes the rows.</param>

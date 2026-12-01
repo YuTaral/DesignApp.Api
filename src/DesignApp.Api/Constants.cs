@@ -63,6 +63,9 @@ public static class Constants
         /// <summary>Making one of a room's photos the room's photo.</summary>
         public const string RoomTakeChoice = "/{id:guid}/takes/{takeId:guid}/choose";
 
+        /// <summary>One of a room's photos, to delete.</summary>
+        public const string RoomTake = "/{id:guid}/takes/{takeId:guid}";
+
         /// <summary>Saving a room of a plan's photos into the plan's design.</summary>
         public const string RoomPlanDesign = "/{id:guid}/plan-design";
 
@@ -388,6 +391,9 @@ public static class Constants
 
         /// <summary>A photo couldn't be made the room's.</summary>
         public const string ChooseFailed = "Can't use this photo";
+
+        /// <summary>A photo couldn't be deleted.</summary>
+        public const string DeleteTakeFailed = "Can't delete the photo";
 
         /// <summary>A room couldn't be saved into its plan's design.</summary>
         public const string PlanDesignFailed = "Can't save to the design";

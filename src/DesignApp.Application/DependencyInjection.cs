@@ -18,6 +18,7 @@ public static class DependencyInjection
         services.AddScoped<CreatePlan>();
         services.AddScoped<BuildPlanFromRoom>();
         services.AddScoped<BuildPlanFromLibrary>();
+        services.AddScoped<DeleteRoomTake>();
         services.AddScoped<GetPlan>();
         services.AddScoped<SavePlan>();
         services.AddScoped<GetPlans>();

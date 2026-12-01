@@ -145,6 +145,34 @@ public class PhotoTakeTests
     }
 
     [Fact]
+    public async Task Deleting_a_photo_removes_its_file_and_the_rooms_own_photo_passes_to_the_next()
+    {
+        var plan = Plan("user-1");
+        var generate = Generator("user-1");
+        var room = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "one"), CancellationToken.None))!.Value;
+
+        await generate.HandleAsync(plan.Id, TestImages.Create(1600, 900), null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(room.Id, "two"), CancellationToken.None);
+        var (first, second) = (_rooms.Takes[0], _rooms.Takes[1]);
+        var delete = new DeleteRoomTake(_rooms, new FixedUser("user-1"), Takes(), _storage, NullLogger<DeleteRoomTake>.Instance);
+
+        // The room's own photo (the first): the second becomes the room's photo, and the first's file goes.
+        var deleted = await delete.HandleAsync(room.Id, first.Id, CancellationToken.None);
+
+        Assert.True(deleted!.Succeeded, deleted.Error);
+        Assert.Equal([second.Id], _rooms.Takes.Select(t => t.Id));
+        Assert.Equal((second.Id, 1600, 900), (room.ChosenTakeId!.Value, room.Width, room.Height));
+        Assert.False(_storage.Files.ContainsKey(first.Key));
+        Assert.Equal(_storage.Files[second.Key].Content, _storage.Files[room.PhotoKey].Content);
+
+        // The last photo stays; another user's room, or an unknown photo, isn't found.
+        Assert.Equal(DesignApp.Application.Constants.Messages.LastTake, (await delete.HandleAsync(room.Id, second.Id, CancellationToken.None))!.Error);
+        Assert.Null(await delete.HandleAsync(room.Id, Guid.NewGuid(), CancellationToken.None));
+        Assert.Null(await new DeleteRoomTake(_rooms, new FixedUser("user-2"), Takes(), _storage, NullLogger<DeleteRoomTake>.Instance)
+            .HandleAsync(room.Id, second.Id, CancellationToken.None));
+        Assert.Single(_rooms.Takes);
+    }
+
+    [Fact]
     public async Task Choosing_another_photo_makes_it_the_rooms_photo()
     {
         var plan = Plan("user-1");

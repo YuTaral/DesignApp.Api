@@ -65,6 +65,11 @@ internal sealed class FakeRooms : IRoomRepository
         Takes.Add(take);
     }
 
+    public void RemoveTake(PhotoTake take)
+    {
+        Takes.Remove(take);
+    }
+
     public Task<IReadOnlyList<PhotoTake>> ListTakesAsync(Guid roomId, CancellationToken cancellationToken)
     {
         return Task.FromResult<IReadOnlyList<PhotoTake>>([.. Takes.Where(t => t.RoomId == roomId).OrderBy(t => t.CreatedAt).ThenBy(t => t.Id)]);

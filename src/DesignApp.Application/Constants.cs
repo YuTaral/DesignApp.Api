@@ -1391,6 +1391,9 @@ public static class Constants
         /// <summary>A photo asked for a built room without objects.</summary>
         public const string EmptyPlan = "Put at least one object in the room first.";
 
+        /// <summary>Deleting a room's only photo.</summary>
+        public const string LastTake = "A room keeps at least one photo. To remove it, remove the room from its design.";
+
         /// <summary>A room that is in a design already (a room belongs to one design).</summary>
         public const string RoomInADesign = "This room is already in a design.";
     }

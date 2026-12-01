@@ -45,6 +45,10 @@ public interface IRoomRepository
     /// <param name="take">The photo.</param>
     void AddTake(PhotoTake take);
 
+    /// <summary>Deletes one of a room's photos when changes are saved.</summary>
+    /// <param name="take">The photo.</param>
+    void RemoveTake(PhotoTake take);
+
     /// <summary>A room's photos to choose from, in the order they were made.</summary>
     /// <param name="roomId">The room.</param>
     /// <param name="cancellationToken">Cancels the query.</param>
