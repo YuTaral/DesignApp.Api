@@ -168,6 +168,18 @@ public class FinishAndDressingTests
     }
 
     [Fact]
+    public void A_furnished_room_keeps_each_objects_form_from_the_catalog()
+    {
+        var office = StarterLayout.For(RoomType.HomeOffice, 4, 5, 2.6, _catalog.ForRoom(RoomType.HomeOffice));
+        var catalog = _catalog.ForRoom(RoomType.HomeOffice).Concat(_catalog.ForRoom(RoomType.Bathroom)).ToList();
+        var bathroom = StarterLayout.For(RoomType.Bathroom, 4, 5, 2.6, _catalog.ForRoom(RoomType.Bathroom));
+        var placed = office.Concat(bathroom).Where(i => catalog.Any(o => o.Label == i.Label)).ToList();
+
+        Assert.Contains(office, i => i.Shape == ItemShape.Chair && i.Form == ItemForm.Swivel);
+        Assert.All(placed, i => Assert.Equal(catalog.First(o => o.Label == i.Label).Form, i.Form));
+    }
+
+    [Fact]
     public void Hung_things_keep_clear_of_windows_doors_each_other_furniture_and_the_ceiling()
     {
         foreach (var type in Enum.GetValues<RoomType>())

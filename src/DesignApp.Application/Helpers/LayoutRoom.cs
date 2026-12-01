@@ -71,7 +71,7 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
         var along = SL.DoorMargin + door.Width / 2;
         var (from, to) = (Length - SL.DoorMargin - door.Width, Length - SL.DoorMargin);
 
-        Items.Add(new PlanItem(door.Label, door.Shape, along, 0, door.Width, door.Depth, height, 0, door.Color, (int)PlanWall.Left, material: door.Material));
+        Items.Add(new PlanItem(door.Label, door.Shape, along, 0, door.Width, door.Depth, height, 0, door.Color, (int)PlanWall.Left, form: door.Form, material: door.Material));
         _openings.Add((PlanWall.Left, from, to, 0, height));
         _taken.Add((0, from, door.Width, to, height));
         FreeAlongLeft = from - SL.SideGap;
@@ -143,7 +143,7 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
     private void AddWindow(CatalogObject window, PlanWall wall, double along, double width, double height, double sill, WindowCovering dressing)
     {
         Items.Add(new PlanItem(window.Label, window.Shape, Math.Round(along), 0, width, window.Depth, Math.Round(height), 0, window.Color, (int)wall, sill,
-            material: window.Material, covering: dressing));
+            form: window.Form, material: window.Material, covering: dressing));
         _openings.Add((wall, along - width / 2, along + width / 2, sill, sill + height));
     }
 
@@ -184,7 +184,7 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
         var w = Math.Round(width ?? o.Width);
         var bottom = Math.Round(Math.Min(elevation ?? o.Elevation, Height - o.Height - SL.CeilingGap));
         var item = new PlanItem(o.Label, o.Shape, Math.Round(Along(wall, at)), 0, w, o.Depth, o.Height, 0, o.Color, (int)wall, bottom,
-            decorations: Dress(o), material: o.Material);
+            form: o.Form, decorations: Dress(o), material: o.Material);
 
         return HangItem(item);
     }
@@ -480,7 +480,7 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
 
         var (w, d) = (Math.Round(width ?? o.Width), Math.Round(depth ?? o.Depth));
         var h = Math.Min(o.Height, Height - 5);
-        var item = new PlanItem(label ?? o.Label, o.Shape, Math.Round(x), Math.Round(y), w, d, h, rotation, o.Color, decorations: Dress(o), material: o.Material,
+        var item = new PlanItem(label ?? o.Label, o.Shape, Math.Round(x), Math.Round(y), w, d, h, rotation, o.Color, form: o.Form, decorations: Dress(o), material: o.Material,
             worktop: StartingWorktop(o));
 
         return Add(item);
@@ -524,7 +524,7 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
 
         // Spotlights spread over a room too small for a margin are one spotlight.
         return new PlanItem(o.Label, o.Shape, Math.Round(x), Math.Round(y), Math.Max(min, Math.Round(width ?? o.Width)), Math.Max(min, Math.Round(depth ?? o.Depth)), drop, 0, o.Color,
-            material: o.Material);
+            form: o.Form, material: o.Material);
     }
 
     /// <summary>
