@@ -7,7 +7,9 @@ The React frontend lives in the separate `DesignApp.Web` repository.
 ## How the AI works
 
 1. **Build or read a room.** A room is built on a floor plan (walls, floor, windows, doors and furniture from a catalog),
-   or read from a photo: Claude (vision) reads the room's type, size, surfaces and objects into a plan, which is tidied
+   or read from a photo: Claude (vision) reads the room's type, size, surfaces and objects, and its finish (ceiling and
+   trim colors, floor material, paint sheen, light), architecture (ceiling style, mouldings, wainscot, casings) and kitchen
+   and bathroom fittings (fronts, handles, hardware, sink, tap, basin, tile pattern) into a plan, which is tidied
    (overlaps moved apart, wall-side furniture pushed back) and opens in the builder beside the photo. Sample houses
    work the same way: their photos are read like uploads.
 2. **Describe objects.** Claude Haiku turns a description ("a black floor lamp") into an object to place.

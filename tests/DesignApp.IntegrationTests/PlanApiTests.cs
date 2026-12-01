@@ -262,6 +262,11 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         // The fake AI's living room, linked to the photo, with every object kept and the pendant it sees on the ceiling.
         Assert.Equal(("LivingRoom", roomId), (read.GetProperty("roomType").GetString(), read.GetProperty("fromRoomId").GetGuid()));
         Assert.Equal(9, read.GetProperty("items").GetArrayLength());
+        // The finish the photo shows: the fake's oak floor, eggshell walls and crown moulding.
+        var finish = read.GetProperty("finish");
+
+        Assert.Equal(("oak", "Eggshell", "Crown"), (finish.GetProperty("floorMaterial").GetString(), finish.GetProperty("wallSheen").GetString(),
+            finish.GetProperty("details").GetProperty("mouldings")[0].GetString()));
         Assert.Contains(read.GetProperty("items").EnumerateArray(), i => i.GetProperty("shape").GetString() == "PendantLight");
         Assert.Equal(0, answer.GetProperty("leftOut").GetArrayLength());
         // Seen from where the photo was taken, kept with the plan.

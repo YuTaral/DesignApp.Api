@@ -109,7 +109,8 @@ internal static class PhotoPlanner
             var finish = new
             {
                 ready.Finish.Walls, CeilingColor = ready.Finish.CeilingColor.Value, TrimColor = ready.Finish.TrimColor.Value, ready.Finish.TimeOfDay,
-                ready.Finish.Tone, ready.Finish.FloorMaterial, ready.Finish.WallSheen,
+                ready.Finish.Tone, ready.Finish.FloorMaterial, ready.Finish.WallSheen, ready.Finish.Details.Ceiling, ready.Finish.Details.Mouldings,
+                ready.Finish.Details.Wainscot, ready.Finish.Details.Casing, ready.Finish.Fittings,
             };
             var plan = new
             {

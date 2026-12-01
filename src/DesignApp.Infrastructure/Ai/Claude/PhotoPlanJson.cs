@@ -24,7 +24,12 @@ internal static class PhotoPlanJson
     private static readonly string[] ObjectFields =
         [F.Key, F.Variant, F.X, F.Y, F.Rotation, F.Width, F.Depth, F.Height, F.Color, F.Material, F.Wall, F.Along, F.Elevation];
     private static readonly string[] PlanFields =
-        [F.RoomType, F.RoomWidth, F.RoomLength, F.RoomHeight, F.WallColor, F.Walls, F.FloorColor, F.FloorType, F.CeilingLight, F.CameraX, F.CameraY, F.Objects];
+        [F.RoomType, F.RoomWidth, F.RoomLength, F.RoomHeight, F.WallColor, F.Walls, F.FloorColor, F.FloorType, F.CeilingLight, F.CameraX, F.CameraY, F.Objects,
+            F.Finish, F.Architecture, F.Fittings];
+    private static readonly string[] FinishFields = [F.CeilingColor, F.TrimColor, F.WallSheen, F.FloorMaterial, F.LightTone, F.TimeOfDay];
+    private static readonly string[] ArchitectureFields = [F.Ceiling, F.BeamColor, F.Mouldings, F.Wainscot, F.Casing];
+    private static readonly string[] FittingFields =
+        [F.CabinetFronts, F.GlassUpperCabinets, F.Handles, F.Hardware, F.KitchenSink, F.KitchenTap, F.Basin, F.TilePattern];
 
     /// <summary>The message: the photo's size, the plan's rules and the catalog.</summary>
     /// <param name="catalog">The objects to pick from.</param>
@@ -46,7 +51,12 @@ internal static class PhotoPlanJson
             text.AppendLine(P.CatalogLine(o.Key, variants, o.Materials ?? []));
         }
 
-        return text.AppendLine(P.Surfaces).ToString();
+        foreach (var line in P.Surfaces)
+        {
+            text.AppendLine(line);
+        }
+
+        return text.AppendLine(P.FloorMaterials(Plans.FloorMaterials)).ToString();
     }
 
     /// <summary>The answer's JSON schema.</summary>
@@ -98,8 +108,44 @@ internal static class PhotoPlanJson
                 [F.CameraX] = number,
                 [F.CameraY] = number,
                 [F.Objects] = new { type = "array", items = item },
+                [F.Finish] = Group(FinishFields, new Dictionary<string, object>
+                {
+                    [F.CeilingColor] = text,
+                    [F.TrimColor] = text,
+                    [F.WallSheen] = Choice<PaintSheen>(),
+                    [F.FloorMaterial] = new { type = "string", @enum = Plans.FloorMaterials.Values.SelectMany(m => m).Distinct().Prepend("").ToArray() },
+                    [F.LightTone] = Choice<LightTone>(),
+                    [F.TimeOfDay] = Choice<TimeOfDay>(),
+                }),
+                [F.Architecture] = Group(ArchitectureFields, new Dictionary<string, object>
+                {
+                    [F.Ceiling] = Choice<CeilingStyle>(),
+                    [F.BeamColor] = text,
+                    [F.Mouldings] = new { type = "array", items = Choice<Moulding>() },
+                    [F.Wainscot] = Choice<Wainscot>(),
+                    [F.Casing] = Choice<Casing>(),
+                }),
+                [F.Fittings] = Group(FittingFields, new Dictionary<string, object>
+                {
+                    [F.CabinetFronts] = Choice<CabinetFronts>(),
+                    [F.GlassUpperCabinets] = new { type = "boolean" },
+                    [F.Handles] = Choice<HandleStyle>(),
+                    [F.Hardware] = Choice<Hardware>(),
+                    [F.KitchenSink] = Choice<KitchenSink>(),
+                    [F.KitchenTap] = Choice<KitchenTap>(),
+                    [F.Basin] = Choice<Basin>(),
+                    [F.TilePattern] = Choice<TilePattern>(),
+                }),
             }),
         };
+    }
+
+    /// <summary>A group of fields in the schema, every one required.</summary>
+    /// <param name="required">Its fields.</param>
+    /// <param name="properties">Each field's schema.</param>
+    private static object Group(string[] required, Dictionary<string, object> properties)
+    {
+        return new { type = "object", additionalProperties = false, required, properties };
     }
 
     /// <summary>Reads the answer.</summary>
@@ -121,8 +167,14 @@ internal static class PhotoPlanJson
                     Enum.TryParse<PlanWall>(o.Wall, out var wall) && o.Wall != P.OnFloor ? wall : null, o.Along, o.Elevation))
                 .ToList();
 
+            var finish = answer.Finish is { } f && answer.Architecture is { } a && answer.Fittings is { } k
+                ? new PhotoPlanFinish(f.CeilingColor ?? "", f.TrimColor ?? "", a.Ceiling, a.BeamColor ?? "", a.Mouldings ?? [], a.Wainscot, a.Casing, f.FloorMaterial ?? "",
+                    f.WallSheen, f.LightTone, f.TimeOfDay,
+                    new RoomFittings(k.CabinetFronts, k.GlassUpperCabinets, k.Handles, k.Hardware, k.KitchenSink, k.KitchenTap, k.Basin, k.TilePattern))
+                : null;
+
             return new PhotoPlan(answer.RoomType, answer.WidthMetres, answer.LengthMetres, answer.HeightMetres, answer.WallColor ?? "", answer.Walls, answer.FloorColor ?? "",
-                answer.FloorType, answer.CeilingLight, new OutlinePoint(answer.CameraX, answer.CameraY), objects);
+                answer.FloorType, answer.CeilingLight, new OutlinePoint(answer.CameraX, answer.CameraY), objects, finish);
         }
         catch (JsonException)
         {
@@ -140,7 +192,18 @@ internal static class PhotoPlanJson
 
     /// <summary>The answer as Claude gives it.</summary>
     private sealed record Answer(RoomType RoomType, double WidthMetres, double LengthMetres, double HeightMetres, string? WallColor, WallFinish Walls, string? FloorColor,
-        FloorType FloorType, CeilingLight CeilingLight, double CameraX, double CameraY, List<AnswerObject>? Objects);
+        FloorType FloorType, CeilingLight CeilingLight, double CameraX, double CameraY, List<AnswerObject>? Objects, AnswerFinish? Finish,
+        AnswerArchitecture? Architecture, AnswerFittings? Fittings);
+
+    /// <summary>The answer's finish.</summary>
+    private sealed record AnswerFinish(string? CeilingColor, string? TrimColor, PaintSheen WallSheen, string? FloorMaterial, LightTone LightTone, TimeOfDay TimeOfDay);
+
+    /// <summary>The answer's architecture.</summary>
+    private sealed record AnswerArchitecture(CeilingStyle Ceiling, string? BeamColor, List<Moulding>? Mouldings, Wainscot Wainscot, Casing Casing);
+
+    /// <summary>The answer's fittings.</summary>
+    private sealed record AnswerFittings(CabinetFronts CabinetFronts, bool GlassUpperCabinets, HandleStyle Handles, Hardware Hardware, KitchenSink KitchenSink,
+        KitchenTap KitchenTap, Basin Basin, TilePattern TilePattern);
 
     /// <summary>One object of the answer.</summary>
     private sealed record AnswerObject(string? Key, string? Variant, double X, double Y, int Rotation, double Width, double Depth, double Height, string? Color,

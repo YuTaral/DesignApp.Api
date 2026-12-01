@@ -355,8 +355,29 @@ public static class Constants
                     return $"  {key}: {string.Join(" | ", variants)}{made}";
                 }
 
-                /// <summary>The last line: the room's surfaces.</summary>
-                public const string Surfaces = "- Also the walls' color and finish, the floor's color and type, and the ceiling light.";
+                /// <summary>The last lines: the room's surfaces, its finish, architecture and fittings.</summary>
+                public static readonly string[] Surfaces =
+                [
+                    "- Also the walls' color and finish, the floor's color and type, and the ceiling light.",
+                    "- finish: the ceiling's and the trim's (skirting boards, door and window frames, mouldings) colors as #RRGGBB; the painted " +
+                    "walls' sheen; the floor's material, one of its type's below, or empty when unsure; the lamps' light tone; and the time of " +
+                    "day the light looks like.",
+                    "- architecture: the ceiling (Flat; Beams, with the beams' color; Coffered; or Tray), the mouldings along the walls (Crown at " +
+                    "the ceiling, PictureRail, DadoRail; an empty list when there are none), the wainscot (panelling on the lower walls; None " +
+                    "when there is none) and the door and window casing (Plain, Simple, Wide or Ornate).",
+                    "- fittings, as the kitchen's and bathroom's cabinets, sink, taps and tiles show them: the cabinet fronts, glass doors on the " +
+                    "upper cabinets, the handles, the metal finish of the handles and taps, the kitchen sink and tap, the bathroom basin, and how " +
+                    "the wall or floor tiles are laid. A room without them, or a detail the photo doesn't show, keeps Slab, no glass, Bar, " +
+                    "BrushedSteel, Undermount, Gooseneck, Integrated and Grid.",
+                    "- Only what the photo clearly shows: when unsure, keep the plain choice (Flat, no mouldings, None, Simple, Matte, Warm, Midday).",
+                ];
+
+                /// <summary>The floor materials, for the finish's line.</summary>
+                /// <param name="materials">Each floor type's materials.</param>
+                public static string FloorMaterials(IEnumerable<KeyValuePair<Domain.Constants.FloorType, IReadOnlyList<string>>> materials)
+                {
+                    return "  Floor materials: " + string.Join("; ", materials.Select(m => $"{m.Key}: {string.Join(", ", m.Value)}"));
+                }
 
                 /// <summary>The value for an object on the floor, in an answer's <c>wall</c>.</summary>
                 public const string OnFloor = "None";
@@ -414,6 +435,50 @@ public static class Constants
                     public const string Along = "along";
                     /// <summary>An object's bottom above the floor.</summary>
                     public const string Elevation = "elevation";
+                    /// <summary>The room's finish.</summary>
+                    public const string Finish = "finish";
+                    /// <summary>The ceiling's color.</summary>
+                    public const string CeilingColor = "ceilingColor";
+                    /// <summary>The trim's color.</summary>
+                    public const string TrimColor = "trimColor";
+                    /// <summary>The painted walls' sheen.</summary>
+                    public const string WallSheen = "wallSheen";
+                    /// <summary>The floor's material.</summary>
+                    public const string FloorMaterial = "floorMaterial";
+                    /// <summary>The lamps' light tone.</summary>
+                    public const string LightTone = "lightTone";
+                    /// <summary>The time of day.</summary>
+                    public const string TimeOfDay = "timeOfDay";
+                    /// <summary>The room's architecture.</summary>
+                    public const string Architecture = "architecture";
+                    /// <summary>The ceiling's shape.</summary>
+                    public const string Ceiling = "ceiling";
+                    /// <summary>The beams' color.</summary>
+                    public const string BeamColor = "beamColor";
+                    /// <summary>The mouldings.</summary>
+                    public const string Mouldings = "mouldings";
+                    /// <summary>The wainscot.</summary>
+                    public const string Wainscot = "wainscot";
+                    /// <summary>The casing.</summary>
+                    public const string Casing = "casing";
+                    /// <summary>The fittings.</summary>
+                    public const string Fittings = "fittings";
+                    /// <summary>The cabinet fronts.</summary>
+                    public const string CabinetFronts = "cabinetFronts";
+                    /// <summary>Glass doors on the upper cabinets.</summary>
+                    public const string GlassUpperCabinets = "glassUpperCabinets";
+                    /// <summary>The handles.</summary>
+                    public const string Handles = "handles";
+                    /// <summary>The metal finish.</summary>
+                    public const string Hardware = "hardware";
+                    /// <summary>The kitchen sink.</summary>
+                    public const string KitchenSink = "kitchenSink";
+                    /// <summary>The kitchen tap.</summary>
+                    public const string KitchenTap = "kitchenTap";
+                    /// <summary>The basin.</summary>
+                    public const string Basin = "basin";
+                    /// <summary>How the tiles are laid.</summary>
+                    public const string TilePattern = "tilePattern";
                 }
             }
         }

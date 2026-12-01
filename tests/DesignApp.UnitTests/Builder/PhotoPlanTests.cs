@@ -1,4 +1,5 @@
 using DesignApp.Application.Helpers;
+using DesignApp.Application.Objects;
 using DesignApp.Application.UseCases;
 using DesignApp.Domain.Entities;
 using DesignApp.Domain.Extensions;
@@ -218,6 +219,65 @@ public class PhotoPlanTests
         Assert.Equal((4.2, 4.6, 2.6), (read.Value.Width, read.Value.Length, read.Value.Height));
         Assert.Null(read.Value.Objects[0].Wall);
         Assert.Equal(PlanWall.Right, read.Value.Objects[1].Wall);
+        Assert.Null(read.Value.Finish); // an answer without them keeps the plain finish
         Assert.False(broken.Succeeded);
+    }
+
+    [Fact]
+    public void Claudes_finish_architecture_and_fittings_are_read()
+    {
+        const string json = """
+            {"roomType":"Kitchen","widthMetres":3.6,"lengthMetres":4.2,"heightMetres":2.7,"wallColor":"#E9E4DA","walls":"Paint","floorColor":"#8A6A4A",
+             "floorType":"Parquet","ceilingLight":"Pendant","cameraX":180,"cameraY":400,"objects":[],
+             "finish":{"ceilingColor":"#F8F6F2","trimColor":"#FFFFFF","wallSheen":"Eggshell","floorMaterial":"smoked oak","lightTone":"Neutral",
+              "timeOfDay":"GoldenHour"},
+             "architecture":{"ceiling":"Beams","beamColor":"#5A4030","mouldings":["Crown","DadoRail"],"wainscot":"ShakerPanels","casing":"Wide"},
+             "fittings":{"cabinetFronts":"Shaker","glassUpperCabinets":true,"handles":"CupPull","hardware":"BrushedBrass","kitchenSink":"Farmhouse",
+              "kitchenTap":"Bridge","basin":"Integrated","tilePattern":"Herringbone"}}
+            """;
+
+        var read = PhotoPlanJson.Parse(json).Value.Finish!;
+
+        Assert.Equal(("#F8F6F2", "#FFFFFF", PaintSheen.Eggshell, "smoked oak", LightTone.Neutral, TimeOfDay.GoldenHour),
+            (read.CeilingColor, read.TrimColor, read.WallSheen, read.FloorMaterial, read.Tone, read.TimeOfDay));
+        Assert.Equal((CeilingStyle.Beams, "#5A4030", Wainscot.ShakerPanels, Casing.Wide), (read.Ceiling, read.BeamColor, read.Wainscot, read.Casing));
+        Assert.Equal([Moulding.Crown, Moulding.DadoRail], read.Mouldings);
+        Assert.Equal(new RoomFittings(CabinetFronts.Shaker, true, HandleStyle.CupPull, Hardware.BrushedBrass, KitchenSink.Farmhouse, KitchenTap.Bridge, Basin.Integrated,
+            TilePattern.Herringbone), read.Fittings);
+    }
+
+    [Fact]
+    public async Task A_photos_finish_goes_into_the_plan_and_what_doesnt_fit_keeps_the_plain_rooms()
+    {
+        var room = await UploadedAsync();
+        var fittings = new RoomFittings(CabinetFronts.Fluted, false, HandleStyle.Knob, Hardware.MatteBlack, KitchenSink.Inset, KitchenTap.PullDown, Basin.Vessel,
+            TilePattern.Subway);
+        var shown = new PhotoPlanFinish("#F1EEE8", "#FAFAF7", CeilingStyle.Coffered, "#4A3A2C", [Moulding.Crown, Moulding.Crown], Wainscot.Beadboard, Casing.Ornate,
+            "Walnut", PaintSheen.Satin, LightTone.Cool, TimeOfDay.Evening, fittings);
+        // Colors that aren't #RRGGBB, a choice that isn't one, and a stone material for a wood floor.
+        var muddled = shown with { CeilingColor = "off-white", TrimColor = "", Ceiling = (CeilingStyle)99, FloorMaterial = "travertine" };
+        var plan = await PlanWith(room, shown);
+        var plain = await PlanWith(await UploadedAsync(), muddled);
+
+        Assert.Equal(("#F1EEE8", "#FAFAF7", "walnut", PaintSheen.Satin, LightTone.Cool, TimeOfDay.Evening),
+            (plan.Finish.CeilingColor.Value, plan.Finish.TrimColor.Value, plan.Finish.FloorMaterial, plan.Finish.WallSheen, plan.Finish.Tone, plan.Finish.TimeOfDay));
+        Assert.Equal((CeilingStyle.Coffered, Wainscot.Beadboard, Casing.Ornate), (plan.Finish.Details.Ceiling, plan.Finish.Details.Wainscot, plan.Finish.Details.Casing));
+        Assert.Equal([Moulding.Crown], plan.Finish.Details.Mouldings);
+        Assert.Equal(fittings, plan.Finish.Fittings);
+        Assert.Equal((RoomFinish.Default.CeilingColor, RoomFinish.Default.TrimColor, RoomDetails.Default.Ceiling, ""),
+            (plain.Finish.CeilingColor, plain.Finish.TrimColor, plain.Finish.Details.Ceiling, plain.Finish.FloorMaterial));
+        Assert.Equal(Wainscot.Beadboard, plain.Finish.Details.Wainscot); // the rest of it is kept
+    }
+
+    /// <summary>A plan read from a room's photo by an AI that answers the fake's room with this finish.</summary>
+    /// <param name="room">The room.</param>
+    /// <param name="finish">The finish the AI reads.</param>
+    private async Task<RoomPlan> PlanWith(Room room, PhotoPlanFinish finish)
+    {
+        var answer = new Application.Objects.PhotoPlan(RoomType.LivingRoom, 4, 5, 2.6, "#E8E2D6", WallFinish.Paint, "#B89B7A", FloorType.Wood, CeilingLight.Pendant,
+            new OutlinePoint(200, 470), [], finish);
+        var outcome = await Build(planner: new FixedPhotoPlanner(answer)).HandleAsync(room.Id, null, null, CancellationToken.None);
+
+        return outcome!.Value.Plan;
     }
 }

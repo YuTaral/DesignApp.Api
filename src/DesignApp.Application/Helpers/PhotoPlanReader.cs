@@ -44,7 +44,7 @@ public static class PhotoPlanReader
         var (tidied, unplaced) = PhotoLayout.Tidy(width, length, height, items, camera);
         var wallColor = HexColor.TryParse(answer.WallColor, out var walls) ? walls : HexColor.Parse(Plans.DefaultWallColor);
         var floorColor = HexColor.TryParse(answer.FloorColor, out var floor) ? floor : HexColor.Parse(Plans.DefaultFloorColor);
-        var finish = new RoomFinish(answer.Walls, [], plain.CeilingColor, plain.TrimColor, plain.TimeOfDay);
+        var finish = answer.Finish is { } read ? FinishFrom(answer, read) : new RoomFinish(answer.Walls, [], plain.CeilingColor, plain.TrimColor, plain.TimeOfDay);
         // The ceiling light the photo shows, in the room's middle (spotlights spread over it); it takes no floor, so it isn't tidied.
         var light = SL.CeilingLightKeys.TryGetValue(answer.CeilingLight, out var key) && byKey.TryGetValue(key, out var lamp)
             ? LayoutRoom.LightFrom(lamp, width * 50, length * 50, height * 100,
@@ -53,6 +53,47 @@ public static class PhotoPlanReader
         List<PlanItem> lights = light is null ? [] : [light];
 
         return new TidiedPhotoPlan(width, length, height, wallColor, floorColor, finish, camera, [.. tidied.Take(Plans.MaxItems - lights.Count), .. lights], [.. leftOut, .. unplaced]);
+    }
+
+    /// <summary>
+    /// The room's finish as the photo shows it, each part checked: a color that isn't #RRGGBB, a choice that isn't one of
+    /// the builder's, or a floor material that isn't one of its floor type's keeps the plain room's.
+    /// </summary>
+    /// <param name="answer">The plan as the AI read it.</param>
+    /// <param name="read">Its finish.</param>
+    private static RoomFinish FinishFrom(PhotoPlan answer, PhotoPlanFinish read)
+    {
+        var plain = RoomFinish.Default;
+        var basic = RoomDetails.Default;
+        var fitted = RoomFittings.Default;
+        var given = read.Fittings ?? fitted;
+        var details = new RoomDetails(Known(read.Ceiling, basic.Ceiling), ColorOr(read.BeamColor, basic.BeamColor),
+            [.. (read.Mouldings ?? []).Where(Enum.IsDefined).Distinct()], Known(read.Wainscot, basic.Wainscot), Known(read.Casing, basic.Casing));
+        var fittings = new RoomFittings(Known(given.Fronts, fitted.Fronts), given.GlassUppers, Known(given.Handles, fitted.Handles), Known(given.Hardware, fitted.Hardware),
+            Known(given.Sink, fitted.Sink), Known(given.Tap, fitted.Tap), Known(given.Basin, fitted.Basin), Known(given.Tiles, fitted.Tiles));
+        var materials = Plans.FloorMaterials.GetValueOrDefault(answer.FloorType) ?? [];
+        var material = materials.FirstOrDefault(m => string.Equals(m, (read.FloorMaterial ?? "").Trim(), StringComparison.OrdinalIgnoreCase)) ?? "";
+
+        return new RoomFinish(answer.Walls, [], ColorOr(read.CeilingColor, plain.CeilingColor), ColorOr(read.TrimColor, plain.TrimColor), Known(read.TimeOfDay, plain.TimeOfDay),
+            Known(read.Tone, plain.Tone), plain.North, details, fittings, material, Known(read.WallSheen, plain.WallSheen));
+    }
+
+    /// <summary>A color as read, or another when it isn't #RRGGBB.</summary>
+    /// <param name="hex">The color as read.</param>
+    /// <param name="otherwise">The color to keep instead.</param>
+    private static HexColor ColorOr(string? hex, HexColor otherwise)
+    {
+        return HexColor.TryParse(hex, out var color) ? color : otherwise;
+    }
+
+    /// <summary>A choice as read, or another when it isn't one of the list's.</summary>
+    /// <typeparam name="T">The list.</typeparam>
+    /// <param name="value">The choice as read.</param>
+    /// <param name="otherwise">The choice to keep instead.</param>
+    private static T Known<T>(T value, T otherwise)
+        where T : struct, Enum
+    {
+        return Enum.IsDefined(value) ? value : otherwise;
     }
 
     /// <summary>A place on the plan kept between two ends (a value that isn't a number is taken as the far one).</summary>

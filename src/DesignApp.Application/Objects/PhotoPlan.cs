@@ -19,5 +19,6 @@ namespace DesignApp.Application.Objects;
 /// <param name="CeilingLight">The light on the ceiling.</param>
 /// <param name="Camera">Where the photo was taken from on the plan, in centimetres (it may be outside the room).</param>
 /// <param name="Objects">The objects.</param>
+/// <param name="Finish">The rest of the room's finish (architecture, fittings, materials, light); <c>null</c> for the defaults.</param>
 public sealed record PhotoPlan(RoomType RoomType, double Width, double Length, double Height, string WallColor, WallFinish Walls, string FloorColor,
-    FloorType FloorType, CeilingLight CeilingLight, OutlinePoint Camera, IReadOnlyList<PhotoPlanItem> Objects);
+    FloorType FloorType, CeilingLight CeilingLight, OutlinePoint Camera, IReadOnlyList<PhotoPlanItem> Objects, PhotoPlanFinish? Finish = null);
