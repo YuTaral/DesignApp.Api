@@ -625,6 +625,16 @@ public static class Constants
 
         /// <summary>A blurred weight below this doesn't count.</summary>
         public const double MinWeight = 0.001;
+
+        /// <summary>
+        /// The most pixels the correction works on: a larger photo (a 360-degree one, 4096 by 2048) is measured on a copy
+        /// scaled down to this, and the shifts found are scaled up and added to the photo. The pixel sizes above are
+        /// tuned for photos this size, and the full 360-degree photo took about 20 seconds.
+        /// </summary>
+        public const int MaxPixels = 2048 * 1024;
+
+        /// <summary>Where a scaled-up shift's zero is, in its 8-bit channels: shifts from -128 to 127 fit.</summary>
+        public const int ShiftZero = 128;
     }
 
     /// <summary>The database mapping.</summary>

@@ -12,7 +12,8 @@ namespace DesignApp.Infrastructure.Photos;
 /// region per planned color by which of them its 3D view's pixel is nearest in hue and colorfulness. Every region is
 /// measured first (<see cref="RegionShift.Measure"/>); when the photo keeps its light, the light is how far the photo's
 /// surfaces are from the 3D view's on average, and every region is moved to its 3D view's color in that light. The
-/// regions' shifts are added up, and where regions blend at an edge they are averaged.
+/// regions' shifts are added up, and where regions blend at an edge they are averaged. A photo larger than
+/// <see cref="CC.MaxPixels"/> is corrected on a scaled-down copy, and the copy's change is scaled up and added to it.
 /// </summary>
 /// <param name="logger">Logs a picture that can't be read.</param>
 internal sealed partial class SkiaPhotoColors(ILogger<SkiaPhotoColors> logger) : IPhotoColors
@@ -22,7 +23,6 @@ internal sealed partial class SkiaPhotoColors(ILogger<SkiaPhotoColors> logger) :
     {
         ArgumentNullException.ThrowIfNull(regions);
 
-        var shifted = false;
         using var picture = Decode(photo);
 
         if (picture is null)
@@ -32,6 +32,41 @@ internal sealed partial class SkiaPhotoColors(ILogger<SkiaPhotoColors> logger) :
             return photo;
         }
 
+        var scale = Math.Min(1.0, Math.Sqrt((double)CC.MaxPixels / ((double)picture.Width * picture.Height)));
+
+        if (scale >= 1)
+        {
+            var shifted = Shift(picture, guidePng, masksPng, regions);
+
+            return shifted ? Jpeg(picture) : photo;
+        }
+
+        var size = new SKImageInfo((int)(picture.Width * scale), (int)(picture.Height * scale), SKColorType.Rgba8888, SKAlphaType.Unpremul);
+        using var small = picture.Resize(size, new SKSamplingOptions(SKFilterMode.Linear));
+        using var before = small.Copy();
+        var smallShifted = Shift(small, guidePng, masksPng, regions);
+
+        if (!smallShifted)
+        {
+            return photo;
+        }
+
+        AddChange(picture, before, small);
+
+        return Jpeg(picture);
+    }
+
+    /// <summary>
+    /// Corrects a picture's colors in place, measured against the 3D view and its masks scaled to it.
+    /// </summary>
+    /// <param name="picture">The photo (RGBA), changed in place.</param>
+    /// <param name="guidePng">The 3D view.</param>
+    /// <param name="masksPng">Which object or surface each pixel of the 3D view shows.</param>
+    /// <param name="regions">The objects and surfaces to correct.</param>
+    /// <returns>Whether anything was shifted.</returns>
+    private bool Shift(SKBitmap picture, byte[] guidePng, byte[] masksPng, PhotoRegions regions)
+    {
+        var shifted = false;
         var (width, height) = (picture.Width, picture.Height);
         using var guide = Decode(guidePng, width, height, SKFilterMode.Linear);
         using var masks = Decode(masksPng, width, height, SKFilterMode.Nearest);
@@ -40,7 +75,7 @@ internal sealed partial class SkiaPhotoColors(ILogger<SkiaPhotoColors> logger) :
         {
             LogUnreadable(guide is null ? "3D view" : "object masks");
 
-            return photo;
+            return false;
         }
 
         var pixels = new PhotoPixels(width, height, [], Lab(picture), Lab(guide));
@@ -57,7 +92,44 @@ internal sealed partial class SkiaPhotoColors(ILogger<SkiaPhotoColors> logger) :
             shifted |= RegionShift.Apply(colors, light, labelled, shift, weight);
         }
 
-        return shifted ? Encode(picture, labelled.Photo, shift, weight) : photo;
+        if (shifted)
+        {
+            ApplyShifts(picture, labelled.Photo, shift, weight);
+        }
+
+        return shifted;
+    }
+
+    /// <summary>
+    /// Adds a scaled-down copy's change (its corrected pixels less its pixels before) to the full photo: the change is
+    /// scaled up smoothly, so the full photo keeps its own detail.
+    /// </summary>
+    /// <param name="picture">The full photo (RGBA), changed in place.</param>
+    /// <param name="before">The scaled-down copy before its correction.</param>
+    /// <param name="after">The same copy after it.</param>
+    private static void AddChange(SKBitmap picture, SKBitmap before, SKBitmap after)
+    {
+        using var change = new SKBitmap(new SKImageInfo(after.Width, after.Height, SKColorType.Rgba8888, SKAlphaType.Unpremul));
+        var from = before.GetPixelSpan();
+        var to = after.GetPixelSpan();
+        var delta = change.GetPixelSpan();
+
+        for (var i = 0; i < delta.Length; i++)
+        {
+            delta[i] = (i & 3) == 3 ? byte.MaxValue : (byte)Math.Clamp(to[i] - from[i] + CC.ShiftZero, 0, byte.MaxValue);
+        }
+
+        using var scaled = change.Resize(picture.Info, new SKSamplingOptions(SKFilterMode.Linear));
+        var rgba = picture.GetPixelSpan();
+        var up = scaled.GetPixelSpan();
+
+        for (var i = 0; i < rgba.Length; i++)
+        {
+            if ((i & 3) != 3)
+            {
+                rgba[i] = (byte)Math.Clamp(rgba[i] + up[i] - CC.ShiftZero, 0, byte.MaxValue);
+            }
+        }
     }
 
     /// <summary>
@@ -202,12 +274,12 @@ internal sealed partial class SkiaPhotoColors(ILogger<SkiaPhotoColors> logger) :
         return nearest;
     }
 
-    /// <summary>The photo with each pixel's averaged shift applied, as a JPEG.</summary>
+    /// <summary>Applies each pixel's averaged shift to the photo.</summary>
     /// <param name="picture">The photo (RGBA), changed in place.</param>
     /// <param name="lab">Its pixels in Lab.</param>
     /// <param name="shift">Each pixel's summed shift.</param>
     /// <param name="weight">Each pixel's summed weight: a sum above 1 (where regions blend) averages their shifts.</param>
-    private static byte[] Encode(SKBitmap picture, float[] lab, float[] shift, float[] weight)
+    private static void ApplyShifts(SKBitmap picture, float[] lab, float[] shift, float[] weight)
     {
         var rgba = picture.GetPixelSpan();
 
@@ -223,7 +295,12 @@ internal sealed partial class SkiaPhotoColors(ILogger<SkiaPhotoColors> logger) :
             (rgba[i * 4], rgba[i * 4 + 1], rgba[i * 4 + 2]) = LabColor.ToRgb(
                 lab[i * 3] + shift[i * 3] * share, lab[i * 3 + 1] + shift[i * 3 + 1] * share, lab[i * 3 + 2] + shift[i * 3 + 2] * share);
         }
+    }
 
+    /// <summary>A picture as a JPEG.</summary>
+    /// <param name="picture">The picture.</param>
+    private static byte[] Jpeg(SKBitmap picture)
+    {
         using var image = SKImage.FromBitmap(picture);
         using var data = image.Encode(SKEncodedImageFormat.Jpeg, Application.Constants.Photos.JpegQuality);
 

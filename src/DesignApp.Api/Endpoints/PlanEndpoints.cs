@@ -62,7 +62,8 @@ internal static class PlanEndpoints
             .WithName("GeneratePlanPanorama")
             .WithSummary("Makes one 360-degree photo of the built room from its 360-degree 3D view (multipart field `guide`, a PNG twice as wide as it is tall) and returns the new room made from it.")
             .WithDescription("Form fields: `spotX` and `spotY` (where the camera stands, in cm on the plan), and optionally `startYaw` (which way its views start), `boxes` (each object's box in the 3D view), " +
-                "`style`, `instructions` and `replaces` (an older room of the plan the new room replaces). The room's photo is the view straight ahead, cut from " +
+                "`style`, `instructions`, `replaces` (an older room of the plan the new room replaces) and a `masks` file (each pixel's object, as for Generate photo, " +
+                "which brings the photo's colors back to the room as planned). The room's photo is the view straight ahead, cut from " +
                 "the 360-degree photo; more views are saved from it without AI. With the real AI this is paid (a 4K photo), so it is rate-limited.")
             .DisableAntiforgery() // the cookies are SameSite=Lax, so another site's form posts arrive without them
             .RequireRateLimiting(Constants.RateLimits.RemovalsPolicy);
@@ -229,7 +230,7 @@ internal static class PlanEndpoints
     /// </param>
     /// <param name="generate">The use case.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the room (waiting for its analysis), 400 when no photo could be made, or 404.</returns>
+    /// <returns>200 with the room, 400 when no photo could be made, or 404.</returns>
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> GenerateAsync(
         Guid id, IFormFile guide, IFormFile? masks, [FromForm] string? style, [FromForm] string? instructions, [FromForm] int? seed, [FromForm] string? boxes,
         [FromForm] int? view, [FromForm] string? corner, [FromForm] Guid? roomId, [FromForm] string? note, [FromForm] Guid? replaces, [FromForm] string? referenceBoxes,
@@ -281,6 +282,10 @@ internal static class PlanEndpoints
     /// <summary><c>POST /api/plans/{id}/panorama</c>: a 360-degree photo of the built room, as a new room.</summary>
     /// <param name="id">The plan's id.</param>
     /// <param name="guide">The room's 360-degree 3D view (PNG).</param>
+    /// <param name="masks">
+    /// The optional <c>masks</c> file: which object or surface each pixel of the 360-degree view shows (PNG, the id in its
+    /// red channel), to bring the photo's colors back to the room as planned, as for a Generate run's photos.
+    /// </param>
     /// <param name="spotX">The <c>spotX</c> form field: where the camera stands, across the plan in cm.</param>
     /// <param name="spotY">The <c>spotY</c> form field: where the camera stands, down the plan in cm.</param>
     /// <param name="startYaw">The optional <c>startYaw</c> form field: which way its views start, in degrees from its middle (0 when missing).</param>
@@ -292,7 +297,7 @@ internal static class PlanEndpoints
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
     /// <returns>200 with the room, 400 when no photo could be made, or 404.</returns>
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> GeneratePanoramaAsync(
-        Guid id, IFormFile guide, [FromForm] double spotX, [FromForm] double spotY, [FromForm] double? startYaw, [FromForm] string? style, [FromForm] string? instructions,
+        Guid id, IFormFile guide, IFormFile? masks, [FromForm] double spotX, [FromForm] double spotY, [FromForm] double? startYaw, [FromForm] string? style, [FromForm] string? instructions,
         [FromForm] string? boxes, [FromForm] Guid? replaces, GeneratePlanPanorama generate, CancellationToken cancellationToken)
     {
         var spot = new OutlinePoint(spotX, spotY);
@@ -307,13 +312,19 @@ internal static class PlanEndpoints
             return Problems.BadRequest(Application.Constants.Messages.PanoramaGuide, Constants.Titles.GenerateFailed);
         }
 
+        if (masks?.Length > Application.Constants.Builder.MaxMasksBytes)
+        {
+            return Problems.BadRequest(Application.Constants.Messages.PhotoMasks, Constants.Titles.GenerateFailed);
+        }
+
         if (!TryReadBoxes(boxes, out var layout))
         {
             return Problems.BadRequest(Application.Constants.Messages.PhotoBoxes, Constants.Titles.GenerateFailed);
         }
 
         var bytes = await ReadAllAsync(guide, cancellationToken);
-        var outcome = await generate.HandleAsync(id, bytes, photoStyle, instructions, layout, spot, startYaw ?? 0, replaces, cancellationToken);
+        var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
+        var outcome = await generate.HandleAsync(id, bytes, masksBytes, photoStyle, instructions, layout, spot, startYaw ?? 0, replaces, cancellationToken);
 
         return ToRoomResult(outcome);
     }

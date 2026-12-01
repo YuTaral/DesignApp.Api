@@ -32,6 +32,7 @@ public class PanoramaTests
     private readonly FixedClock _clock = new(Now);
     private readonly RecordingImageGenerator _images = new();
     private readonly SkiaPanoramaImaging _imaging = new();
+    private readonly RecordingPhotoColors _colors = new();
     private readonly byte[] _guide = TestImages.Create(512, 256, SKEncodedImageFormat.Png);
 
     [Fact]
@@ -47,11 +48,31 @@ public class PanoramaTests
     }
 
     [Fact]
+    public async Task With_the_views_masks_the_photos_colors_are_brought_back_to_the_plan_as_for_the_angle_photos()
+    {
+        var plan = Plan();
+        var masks = TestImages.Create(512, 256, SKEncodedImageFormat.Png);
+        var spot = new OutlinePoint(200, 300);
+
+        var withMasks = await Generator().HandleAsync(plan.Id, _guide, masks, PhotoStyle.AsBuilt, null, null, spot, 0, null, CancellationToken.None);
+        var call = Assert.Single(_colors.Calls);
+        var without = await Generator().HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, spot, 0, null, CancellationToken.None);
+        var tooLarge = await Generator().HandleAsync(plan.Id, _guide, new byte[DesignApp.Application.Constants.Builder.MaxMasksBytes + 1], PhotoStyle.AsBuilt, null,
+            null, spot, 0, null, CancellationToken.None);
+
+        Assert.True(withMasks!.Succeeded, withMasks.Error);
+        Assert.Equal((_guide, masks), call);
+        Assert.True(without!.Succeeded, without.Error);
+        Assert.Single(_colors.Calls); // none without masks
+        Assert.Equal(DesignApp.Application.Constants.Messages.PhotoMasks, tooLarge!.Error);
+    }
+
+    [Fact]
     public async Task A_panorama_makes_a_room_whose_photo_is_the_view_straight_ahead()
     {
         var plan = Plan();
 
-        var made = await Generator().HandleAsync(plan.Id, _guide, PhotoStyle.AsBuilt, null, [new ItemBox(0, 0.4, 0.5, 0.6, 0.7)], new OutlinePoint(200, 300), 0, null,
+        var made = await Generator().HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, [new ItemBox(0, 0.4, 0.5, 0.6, 0.7)], new OutlinePoint(200, 300), 0, null,
             CancellationToken.None);
         var room = made!.Value;
         var take = Assert.Single(_rooms.Takes);
@@ -78,24 +99,24 @@ public class PanoramaTests
         var jpeg = TestImages.Create(512, 256);
 
         Assert.Equal(DesignApp.Application.Constants.Messages.PanoramaGuide,
-            (await generate.HandleAsync(plan.Id, square, PhotoStyle.AsBuilt, null, null, spot, 0, null, CancellationToken.None))!.Error);
+            (await generate.HandleAsync(plan.Id, square, null, PhotoStyle.AsBuilt, null, null, spot, 0, null, CancellationToken.None))!.Error);
         Assert.Equal(DesignApp.Application.Constants.Messages.PanoramaGuide,
-            (await generate.HandleAsync(plan.Id, jpeg, PhotoStyle.AsBuilt, null, null, spot, 0, null, CancellationToken.None))!.Error);
+            (await generate.HandleAsync(plan.Id, jpeg, null, PhotoStyle.AsBuilt, null, null, spot, 0, null, CancellationToken.None))!.Error);
         Assert.Equal(DesignApp.Application.Constants.Messages.PanoramaSpot,
-            (await generate.HandleAsync(plan.Id, _guide, PhotoStyle.AsBuilt, null, null, new OutlinePoint(-20, 300), 0, null, CancellationToken.None))!.Error);
+            (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, new OutlinePoint(-20, 300), 0, null, CancellationToken.None))!.Error);
         Assert.Equal(DesignApp.Application.Constants.Messages.PhotoBoxes,
-            (await generate.HandleAsync(plan.Id, _guide, PhotoStyle.AsBuilt, null, [new ItemBox(5, 0.1, 0.1, 0.2, 0.2)], spot, 0, null, CancellationToken.None))!.Error);
+            (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, [new ItemBox(5, 0.1, 0.1, 0.2, 0.2)], spot, 0, null, CancellationToken.None))!.Error);
         Assert.Equal(DesignApp.Application.Constants.Messages.ReplacedRoomMissing,
-            (await generate.HandleAsync(plan.Id, _guide, PhotoStyle.AsBuilt, null, null, spot, 0, Guid.NewGuid(), CancellationToken.None))!.Error);
+            (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, spot, 0, Guid.NewGuid(), CancellationToken.None))!.Error);
         Assert.Empty(_images.Calls);
-        Assert.Null(await Generator("someone-else").HandleAsync(plan.Id, _guide, PhotoStyle.AsBuilt, null, null, spot, 0, null, CancellationToken.None));
+        Assert.Null(await Generator("someone-else").HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, spot, 0, null, CancellationToken.None));
     }
 
     [Fact]
     public async Task A_saved_view_is_cut_from_the_panorama_and_a_room_without_one_is_refused()
     {
         var plan = Plan();
-        var room = (await Generator().HandleAsync(plan.Id, _guide, PhotoStyle.AsBuilt, null, null, new OutlinePoint(200, 300), 0, null, CancellationToken.None))!.Value;
+        var room = (await Generator().HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, new OutlinePoint(200, 300), 0, null, CancellationToken.None))!.Value;
         var save = new SaveRoomPanoramaView(_rooms, new FixedUser("user-1"), _storage, _imaging, Takes());
 
         var saved = await save.HandleAsync(room.Id, new PanoramaView(40, -5, 60), CancellationToken.None);
@@ -125,19 +146,19 @@ public class PanoramaTests
         var plan = Plan();
         var generate = Generator();
 
-        var room = (await generate.HandleAsync(plan.Id, _guide, PhotoStyle.AsBuilt, null, null, new OutlinePoint(200, 300), 45, null, CancellationToken.None))!.Value;
+        var room = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, new OutlinePoint(200, 300), 45, null, CancellationToken.None))!.Value;
 
         Assert.Equal(45, room.Panorama!.StartYaw);
         Assert.Equal("360° view, 45° right", Assert.Single(_rooms.Takes).Note);
         Assert.Equal(DesignApp.Application.Constants.Messages.PanoramaStart,
-            (await generate.HandleAsync(plan.Id, _guide, PhotoStyle.AsBuilt, null, null, new OutlinePoint(200, 300), 150, null, CancellationToken.None))!.Error);
+            (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, new OutlinePoint(200, 300), 150, null, CancellationToken.None))!.Error);
     }
 
     [Fact]
     public async Task Deleting_a_room_deletes_its_panorama_too()
     {
         var plan = Plan();
-        var room = (await Generator().HandleAsync(plan.Id, _guide, PhotoStyle.AsBuilt, null, null, new OutlinePoint(200, 300), 0, null, CancellationToken.None))!.Value;
+        var room = (await Generator().HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, new OutlinePoint(200, 300), 0, null, CancellationToken.None))!.Value;
         var key = room.Panorama!.Key;
 
         Assert.True(_storage.Files.ContainsKey(key));
@@ -222,6 +243,6 @@ public class PanoramaTests
     /// <param name="user">The current user.</param>
     private GeneratePlanPanorama Generator(string user = "user-1")
     {
-        return new GeneratePlanPanorama(_plans, _rooms, new FixedUser(user), Ai(), _imaging, _storage, Takes(), Photos(user), _clock);
+        return new GeneratePlanPanorama(_plans, _rooms, new FixedUser(user), Ai(), _imaging, _storage, Takes(), Photos(user), _colors, _clock);
     }
 }

@@ -12,8 +12,10 @@ namespace DesignApp.Application.UseCases;
 /// <summary>
 /// Turns a built room into one 360-degree photo from one spot: the browser's 360-degree 3D view and each object's box in
 /// it go to the image model with the room in words (<see cref="PanoramaPrompt"/>). The photo is stored with the new room,
-/// whose own photo is the view straight ahead cut out of it, so every view saved later shows exactly the same room. The
-/// room goes into the plan's design, or a replaced room's place, as a Generate run's room does.
+/// whose own photo is the view straight ahead cut out of it, so every view saved later shows exactly the same room. With
+/// the 360-degree view's object masks, the photo's colors are brought back to the room as planned first, as a Generate
+/// run's photos are (<see cref="IPhotoColors"/>), so its walls match theirs. The room goes into the plan's design, or a
+/// replaced room's place, as a Generate run's room does.
 /// </summary>
 /// <param name="plans">Where plans are stored.</param>
 /// <param name="rooms">Where rooms and their photos are stored.</param>
@@ -23,14 +25,19 @@ namespace DesignApp.Application.UseCases;
 /// <param name="storage">Stores the photo.</param>
 /// <param name="takes">Stores the first view.</param>
 /// <param name="planPhotos">Checks the request, and puts the room into the plan's design or a replaced room's place.</param>
+/// <param name="colors">Brings the photo's colors back to the room as planned.</param>
 /// <param name="clock">When the room is made.</param>
 public sealed class GeneratePlanPanorama(
     IPlanRepository plans, IRoomRepository rooms, ICurrentUser currentUser, IAiProviders ai, IPanoramaImaging imaging, IFileStorage storage, TakeStore takes,
-    PlanPhotos planPhotos, TimeProvider clock)
+    PlanPhotos planPhotos, IPhotoColors colors, TimeProvider clock)
 {
     /// <summary>Generates the 360-degree photo and the room.</summary>
     /// <param name="planId">The plan.</param>
     /// <param name="guidePng">The room's 360-degree 3D view as the browser drew it (a PNG twice as wide as it is tall).</param>
+    /// <param name="masksPng">
+    /// Which object or surface each pixel of the 360-degree view shows (see <see cref="IPhotoColors.Correct"/>), to correct
+    /// the photo's colors; <c>null</c> to keep them as the AI made them.
+    /// </param>
     /// <param name="style">The interior style of the photo.</param>
     /// <param name="instructions">The user's own extra instructions for the AI, if any.</param>
     /// <param name="boxes">Where each object is in the 3D view; <c>null</c> to send none.</param>
@@ -38,9 +45,9 @@ public sealed class GeneratePlanPanorama(
     /// <param name="startYaw">Which way its views start, in degrees from its middle: towards most of the room.</param>
     /// <param name="replaces">An older room of the plan the new room replaces; <c>null</c> to add one.</param>
     /// <param name="cancellationToken">Cancels the work.</param>
-    /// <returns>The room (waiting for its analysis), a failure the user can read, or <c>null</c> when the user has no such plan.</returns>
+    /// <returns>The room, a failure the user can read, or <c>null</c> when the user has no such plan.</returns>
     public async Task<Result<Room>?> HandleAsync(
-        Guid planId, byte[] guidePng, PhotoStyle style, string? instructions, IReadOnlyList<ItemBox>? boxes, OutlinePoint spot, double startYaw,
+        Guid planId, byte[] guidePng, byte[]? masksPng, PhotoStyle style, string? instructions, IReadOnlyList<ItemBox>? boxes, OutlinePoint spot, double startYaw,
         Guid? replaces, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(guidePng);
@@ -70,6 +77,11 @@ public sealed class GeneratePlanPanorama(
             return Result.Failure<Room>(Constants.Messages.PanoramaGuide);
         }
 
+        if (masksPng?.Length > Constants.Builder.MaxMasksBytes)
+        {
+            return Result.Failure<Room>(Constants.Messages.PhotoMasks);
+        }
+
         if (!PlanPhotos.FitAll(boxes, plan.Items.Count))
         {
             return Result.Failure<Room>(Constants.Messages.PhotoBoxes);
@@ -95,7 +107,8 @@ public sealed class GeneratePlanPanorama(
             return Result.Failure<Room>(photo.Error);
         }
 
-        var picture = imaging.Prepare(photo.Value, size.Width, size.Height);
+        var colored = masksPng is null ? photo.Value : colors.Correct(photo.Value, guidePng, masksPng, PhotoRegionsOf.Plan(plan));
+        var picture = imaging.Prepare(colored, size.Width, size.Height);
 
         if (!picture.Succeeded)
         {

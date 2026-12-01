@@ -28,15 +28,17 @@ public class SkiaPhotoColorsTests
     /// <param name="right">The wall's color.</param>
     /// <param name="texture">How far each pixel strays from its color, in steps of a checker pattern.</param>
     /// <param name="patch">A square the AI added on the object, in its own color; <c>null</c> for none.</param>
-    private static byte[] Picture(SKColor left, SKColor right, int texture = 0, SKColor? patch = null)
+    /// <param name="width">The picture's width.</param>
+    /// <param name="height">Its height.</param>
+    private static byte[] Picture(SKColor left, SKColor right, int texture = 0, SKColor? patch = null, int width = Width, int height = Height)
     {
-        using var bitmap = new SKBitmap(Width, Height);
+        using var bitmap = new SKBitmap(width, height);
 
-        for (var y = 0; y < Height; y++)
+        for (var y = 0; y < height; y++)
         {
-            for (var x = 0; x < Width; x++)
+            for (var x = 0; x < width; x++)
             {
-                var color = x < Width / 2 ? left : right;
+                var color = x < width / 2 ? left : right;
                 var grain = ((x / 3 + y / 3) % 3 - 1) * texture;
                 var added = patch is not null && x is >= 20 and < 34 && y is >= 30 and < 44;
 
@@ -136,6 +138,27 @@ public class SkiaPhotoColorsTests
         // The texture stays: the grain varies about as much as before.
         Assert.InRange(tableGrain, photoGrain * 0.6, photoGrain * 1.6);
         Assert.True(wallGrain > 1, $"the wall's grain is gone ({wallGrain:0.0})");
+    }
+
+    [Fact]
+    public void A_photo_larger_than_the_limit_is_corrected_on_a_smaller_copy_and_keeps_its_size_and_texture()
+    {
+        const int width = 2400;
+        const int height = 1200;
+        var guide = Picture(Mustard, PaleWall, width: width / 4, height: height / 4);
+        var masks = Picture(new SKColor(1, 1, 1), new SKColor(Ids.Wall, Ids.Wall, Ids.Wall), width: width / 4, height: height / 4);
+        var photo = Picture(new SKColor(150, 118, 88), new SKColor(184, 176, 166), texture: 12, width: width, height: height);
+
+        var fixedPhoto = _colors.Correct(photo, guide, masks, Regions("#DED8CE"));
+        using var fixedBitmap = SKBitmap.Decode(fixedPhoto);
+        var (table, tableGrain) = Area(fixedPhoto, 300, 300, 120);
+        var (wall, _) = Area(fixedPhoto, 1700, 300, 120);
+        var (_, photoGrain) = Area(photo, 300, 300, 120);
+
+        Assert.Equal((width, height), (fixedBitmap.Width, fixedBitmap.Height));
+        Assert.InRange(Distance(table, At(guide, 150, 75)), 0, 3);
+        Assert.InRange(Distance(wall, At(guide, 450, 75)), 0, 3);
+        Assert.InRange(tableGrain, photoGrain * 0.6, photoGrain * 1.6);
     }
 
     [Fact]

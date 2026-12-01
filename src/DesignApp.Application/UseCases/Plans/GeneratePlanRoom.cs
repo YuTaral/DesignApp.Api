@@ -50,7 +50,7 @@ public sealed class GeneratePlanRoom(
     /// </param>
     /// <param name="run">The Generate run it belongs to, what it is, and the room it replaces, if any.</param>
     /// <param name="cancellationToken">Cancels the work.</param>
-    /// <returns>The room (waiting for its analysis), a failure the user can read, or <c>null</c> when the user has no such plan.</returns>
+    /// <returns>The room, a failure the user can read, or <c>null</c> when the user has no such plan.</returns>
     public async Task<Result<Room>?> HandleAsync(
         Guid planId, byte[] guidePng, byte[]? masksPng, PhotoStyle style, string? instructions, int? seed, IReadOnlyList<ItemBox>? boxes,
         PlanShot? shot, PhotoRun run, CancellationToken cancellationToken)
