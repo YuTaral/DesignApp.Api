@@ -660,6 +660,22 @@ public static class Constants
         Spot,
     }
 
+    /// <summary>How a built room's photo is made from its 3D view.</summary>
+    public enum PhotoLook
+    {
+        /// <summary>
+        /// The 3D view turned into a photo: every object exactly where, as big and in the color it is drawn, the colors
+        /// named to the hex code.
+        /// </summary>
+        Exact,
+        /// <summary>
+        /// A real photograph of the room as planned: the 3D view (a flat sketch) gives only where things stand, and the
+        /// prompt describes the room in words, so the image model paints real materials and light instead of copying the
+        /// render's look.
+        /// </summary>
+        Realistic,
+    }
+
     /// <summary>The interior style a built room's photo is made in: its materials and finishes, not its layout.</summary>
     public enum PhotoStyle
     {

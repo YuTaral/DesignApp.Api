@@ -72,6 +72,35 @@ public sealed partial class PlanPhotos(IRoomRepository rooms, ICurrentUser curre
         return new LayoutBox($"{Constants.Builder.BoxLabel}{box.Item + 1}", PlanPrompt.Describe(item), box.Left, box.Top, box.Right, box.Bottom, from);
     }
 
+    /// <summary>
+    /// The first photo of a room (the photo of a run's first view), which a run's later views and its 360-degree photo copy
+    /// every object's look from; <c>null</c> without a room or photo.
+    /// </summary>
+    /// <param name="room">The room, if any.</param>
+    /// <param name="takes">Reads the photo.</param>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    public async Task<byte[]?> ReferenceAsync(Room? room, TakeStore takes, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(takes);
+
+        if (room is null)
+        {
+            return null;
+        }
+
+        var all = await rooms.ListTakesAsync(room.Id, cancellationToken);
+        var first = all.FirstOrDefault(t => t.ChangedFrom is null);
+
+        if (first is null)
+        {
+            return null;
+        }
+
+        var picture = await takes.ReadAsync(first, cancellationToken);
+
+        return picture;
+    }
+
     /// <summary>The room of the plan a new room replaces (Edit in 3D on a design's page).</summary>
     /// <param name="plan">The plan.</param>
     /// <param name="replaces">The room asked for; none when missing.</param>

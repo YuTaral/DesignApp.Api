@@ -254,6 +254,55 @@ public static class Constants
                 "each resting on or hanging at the one object it is named with and on no other object: keep the rest of the " +
                 "room empty, with bare walls and a bare floor.";
 
+            /// <summary>
+            /// The intro of a Realistic photo (<see cref="PhotoLook.Realistic"/>): a real photograph, with the 3D view only
+            /// a layout sketch of where things stand. Told to turn a render into a photo, the image model kept the render's
+            /// look; described as a photograph with the sketch for the layout alone, it painted real materials and light
+            /// (December 2026 test).
+            /// </summary>
+            /// <param name="room">The room type in words.</param>
+            public static string RealisticIntro(string room)
+            {
+                return $"Photorealistic real-estate interior photograph of a {room}, shot on a full-frame camera with a 24 mm lens, " +
+                    "with level vertical lines. The image is only a layout sketch of this photo: keep its camera position, angle " +
+                    "and framing, and each object's place, size and outline exactly as in it, but none of its look; every " +
+                    "material, surface, light and shadow looks like a real photograph. Do not zoom out or show more of the room.";
+            }
+
+            /// <summary>
+            /// The intro of a Realistic run's later photo: the first image is this view's layout sketch, the second the run's
+            /// first photo, whose look every object keeps, each copied from its box there into its box here.
+            /// </summary>
+            /// <param name="room">The room type in words.</param>
+            public static string RealisticIntroWithReference(string room)
+            {
+                return $"Photorealistic real-estate interior photograph of the same {room}, from exactly the camera position, angle " +
+                    "and framing of the first image, with level vertical lines; do not zoom out or show more of the room. The first " +
+                    "image is only a layout sketch of this view: keep each object's place, size and outline from it, but none of " +
+                    "its look. The second image is a photograph of this same room taken from another camera position: every object, " +
+                    "its materials, colors, patterns and decorations, and the walls, floor and light look exactly as they do in the " +
+                    "second image, now seen from the first image's camera. Take only their look from the second image, never its " +
+                    "camera or framing. Each object is copied from its box in the second image into its box in this view. " +
+                    "Full-frame camera, 24 mm lens.";
+            }
+
+            /// <summary>
+            /// What a Realistic photo holds, instead of <see cref="Undecorated"/> or <see cref="WithDecorations"/>: the room as
+            /// described, with nothing added, said without "the render".
+            /// </summary>
+            public const string RealisticContents =
+                "The room holds only what is described below, with the decorations named with their objects, each resting on or " +
+                "hanging at its own object; nothing else is in the room. No people, no text, no logos, no watermark.";
+
+            /// <summary>Said last in a Realistic photo's prompt, instead of <see cref="KeepColors"/>.</summary>
+            public const string RealisticKeepColors = "Every object keeps the color and material described for it.";
+
+            /// <summary>
+            /// A color's hex code after its name, " (#8A9A84)", which a Realistic prompt leaves out: the colors' names say
+            /// enough, and the codes read as a spec sheet rather than a photograph.
+            /// </summary>
+            public const string HexCode = @"\s*\(#[0-9A-Fa-f]{6}\)";
+
             /// <summary>An object's decorations, after its description.</summary>
             /// <param name="names">Their names, such as "cushions and throw blanket".</param>
             public static string Decorated(string names)
@@ -1168,6 +1217,36 @@ public static class Constants
                     "its place, outline, size and exactly the color it has in the render.";
             }
 
+            /// <summary>
+            /// A Realistic 360-degree photo's intro (see <see cref="PhotoLook.Realistic"/>): a real panoramic photograph,
+            /// with the render only a layout sketch of where every wall and object stands.
+            /// </summary>
+            /// <param name="room">The room type in words.</param>
+            public static string RealisticIntro(string room)
+            {
+                return $"A photorealistic 360-degree equirectangular panoramic photograph of a {room}, taken from where a person " +
+                    "stands in the room at eye height. The image is only a layout sketch of this panorama: keep its projection, " +
+                    "the full 360-degree horizontal and 180-degree vertical sweep, and every wall, window, door and object exactly " +
+                    "where it is in it, but none of its look; every material, surface, light and shadow looks like a real " +
+                    "photograph, with seamless left and right edges.";
+            }
+
+            /// <summary>
+            /// A Realistic 360-degree photo's intro with the run's first photo: the second image is that photo, whose look
+            /// every object keeps, each copied from its box there into its box in the panorama.
+            /// </summary>
+            /// <param name="room">The room type in words.</param>
+            public static string RealisticIntroWithReference(string room)
+            {
+                return $"A photorealistic 360-degree equirectangular panoramic photograph of the same {room}, taken from where a " +
+                    "person stands in the room at eye height. The first image is only a layout sketch of this panorama: keep its " +
+                    "projection, the full 360-degree horizontal and 180-degree vertical sweep, and every wall, window, door and " +
+                    "object exactly where it is in it, but none of its look. The second image is a photograph of this same room " +
+                    "from one view: every object, its materials, colors, patterns and decorations, and the walls, floor and light " +
+                    "look exactly as they do in the second image, each copied from its box there into its box in the panorama. " +
+                    "Take only their look from the second image, never its camera or framing. Seamless left and right edges.";
+            }
+
             /// <summary>The room's size.</summary>
             /// <param name="width">Its width, in cm.</param>
             /// <param name="length">Its length, in cm.</param>
@@ -1372,6 +1451,9 @@ public static class Constants
 
         /// <summary>A photo style that isn't one of the choices.</summary>
         public const string UnknownPhotoStyle = "Choose one of the styles.";
+
+        /// <summary>A photo's look (exact or realistic) that doesn't exist.</summary>
+        public const string UnknownPhotoLook = "Choose the exact layout or a realistic photo.";
 
         /// <summary>A 3D view for a photo that is missing or too large.</summary>
         public const string GuideImage = "The 3D view of the room didn't arrive. Try again.";

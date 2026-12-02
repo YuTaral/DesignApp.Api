@@ -107,9 +107,8 @@ public sealed class GeneratePlanRoom(
         }
 
         // A later photo of the run takes the run's first photo (the room's first) as its reference.
-        var first = room is null ? null : (await rooms.ListTakesAsync(room.Id, cancellationToken)).FirstOrDefault(t => t.ChangedFrom is null);
-        var reference = first is null ? null : await takes.ReadAsync(first, cancellationToken);
-        var prompt = PlanPrompt.Write(plan, style, instructions, shot, reference is not null);
+        var reference = await planPhotos.ReferenceAsync(room, takes, cancellationToken);
+        var prompt = PlanPrompt.Write(plan, style, instructions, shot, reference is not null, run.Look);
         var layout = boxes?.Select(box => PlanPhotos.Layout(plan, box, run.ReferenceBoxes)).ToList();
         var photo = await ai.Images(plan.AiMode).GenerateAsync(guidePng, reference, prompt, seed, layout, null, cancellationToken);
 

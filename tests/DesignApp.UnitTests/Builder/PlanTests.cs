@@ -426,6 +426,36 @@ public class PlanTests
             [here], null, new PhotoRun(first.Id, "bad", null, [new ItemBox(3, 0.1, 0.1, 0.2, 0.2)]), CancellationToken.None))!.Error);
     }
 
+    [Fact]
+    public async Task A_realistic_run_is_described_as_a_photograph_without_hex_codes_or_render_wording()
+    {
+        var plan = NewPlan();
+        var images = new RecordingImageGenerator();
+        var here = new ItemBox(0, 0.1, 0.4, 0.6, 0.9);
+
+        _plans.Add(plan);
+        plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [Sofa()], Now);
+        var exact = PlanPrompt.Write(plan);
+        var realistic = PlanPrompt.Write(plan, look: PhotoLook.Realistic);
+        var first = (await Generator(images: images).HandleAsync(plan.Id, TestImages.Create(1280, 960), null, PhotoStyle.AsBuilt, null, null, [here], null,
+            new PhotoRun(null, "back", Look: PhotoLook.Realistic), CancellationToken.None))!.Value;
+        var second = await Generator(images: images).HandleAsync(plan.Id, TestImages.Create(1024, 768), null, PhotoStyle.AsBuilt, null, null, [here],
+            new PlanShot((int)PlanWall.Front, ViewCorner.None), new PhotoRun(first.Id, "front", null, [here], PhotoLook.Realistic), CancellationToken.None);
+
+        // The colors are named without their codes, and the 3D view is only a layout sketch, never "the render".
+        Assert.Contains("(#", exact, StringComparison.Ordinal);
+        Assert.DoesNotContain("(#", realistic, StringComparison.Ordinal);
+        Assert.DoesNotContain("render", realistic, StringComparison.OrdinalIgnoreCase);
+        Assert.StartsWith("Photorealistic real-estate interior photograph", realistic, StringComparison.Ordinal);
+        Assert.Contains("sofa", realistic, StringComparison.Ordinal);
+        Assert.Equal(realistic, images.Calls[0].Prompt);
+        // The run's later photo copies every object from the first, as an Exact run's does.
+        Assert.True(second!.Succeeded, second.Error);
+        Assert.NotNull(images.References[1]);
+        Assert.Contains("The second image is a photograph of this same room taken from another camera position", images.Calls[1].Prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("(#", images.Calls[1].Prompt, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(2.4, 3.0)]
     [InlineData(3.0, 3.5)]

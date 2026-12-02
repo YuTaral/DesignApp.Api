@@ -1,3 +1,5 @@
+using static DesignApp.Domain.Constants;
+
 namespace DesignApp.Application.Objects;
 
 /// <summary>Where a photo made from a room plan goes: which Generate run it belongs to, and what it is.</summary>
@@ -11,4 +13,5 @@ namespace DesignApp.Application.Objects;
 /// For the run's later photos: where each object is in the run's first photo, so the image model copies the objects it
 /// shows from there (the same furniture, materials and decorations in every view); <c>null</c> for none.
 /// </param>
-public sealed record PhotoRun(Guid? RoomId, string? Note, Guid? Replaces = null, IReadOnlyList<ItemBox>? ReferenceBoxes = null);
+/// <param name="Look">Exact, or Realistic (see <see cref="PhotoLook"/>); every photo of a run has the same.</param>
+public sealed record PhotoRun(Guid? RoomId, string? Note, Guid? Replaces = null, IReadOnlyList<ItemBox>? ReferenceBoxes = null, PhotoLook Look = PhotoLook.Exact);

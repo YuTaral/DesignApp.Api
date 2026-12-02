@@ -6,6 +6,7 @@ using DesignApp.Domain.Objects;
 
 using static DesignApp.Domain.Constants;
 
+using B = DesignApp.Application.Constants.Builder;
 using P = DesignApp.Application.Constants.Panoramas.Prompt;
 
 namespace DesignApp.Application.Helpers;
@@ -21,13 +22,17 @@ public static class PanoramaPrompt
     /// <param name="plan">The room.</param>
     /// <param name="style">The interior style of the photo.</param>
     /// <param name="instructions">The user's own extra instructions, if any.</param>
+    /// <param name="look">Exact, or Realistic: a photograph with the render only a layout sketch, colors in words only (see <see cref="PhotoLook"/>).</param>
+    /// <param name="referenced">Whether a photo of the same room is sent too, whose look every object keeps (a Realistic run's first photo).</param>
     /// <returns>The prompt.</returns>
-    public static string Write(RoomPlan plan, PhotoStyle style = PhotoStyle.AsBuilt, string? instructions = null)
+    public static string Write(RoomPlan plan, PhotoStyle style = PhotoStyle.AsBuilt, string? instructions = null, PhotoLook look = PhotoLook.Exact, bool referenced = false)
     {
         ArgumentNullException.ThrowIfNull(plan);
 
         var culture = CultureInfo.InvariantCulture;
-        var text = new StringBuilder(P.Intro(PlanPrompt.Words(plan.RoomType.ToString())));
+        var realistic = look == PhotoLook.Realistic;
+        var room = PlanPrompt.Words(plan.RoomType.ToString());
+        var text = new StringBuilder(realistic ? (referenced ? P.RealisticIntroWithReference(room) : P.RealisticIntro(room)) : P.Intro(room));
         var objects = plan.Items
             .Where(i => !i.Shape.IsZone())
             .Select((item, n) => $"{n + 1}. {PlanPrompt.Describe(item, P.Wide(PlanPrompt.Cm(item.Width)))}{PlanPrompt.Switch(item, plan)}");
@@ -46,14 +51,15 @@ public static class PanoramaPrompt
 
         text.Append(culture, $" {P.Room(PlanPrompt.Cm(plan.Width * 100), PlanPrompt.Cm(plan.Length * 100), PlanPrompt.Cm(plan.Height * 100))}");
         text.Append(culture, $" {PlanPrompt.Surfaces(plan, wall => P.OwnWall(plan.Outline.Walls[wall].Side))} {PlanPrompt.Light(plan)}");
-        text.Append(culture, $" {P.Contents} {P.Objects(string.Join("; ", objects))}");
+        text.Append(culture, $" {(realistic ? B.Prompt.RealisticContents : P.Contents)} {P.Objects(string.Join("; ", objects))}");
 
         if (areas.Count > 0)
         {
             text.Append(culture, $" {P.Areas(string.Join("; ", areas))}");
         }
 
-        return text.ToString();
+        // A realistic photo names its colors in words only.
+        return realistic ? PlanPrompt.HexCode().Replace(text.ToString(), "") : text.ToString();
     }
 
     /// <summary>An area of the floor or a wall in its own material, in words: what it is, its material and color, and its size.</summary>

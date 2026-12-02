@@ -62,7 +62,7 @@ internal static class PlanEndpoints
             .WithName("GeneratePlanPanorama")
             .WithSummary("Makes one 360-degree photo of the built room from its 360-degree 3D view (multipart field `guide`, a PNG twice as wide as it is tall) and returns the new room made from it.")
             .WithDescription("Form fields: `spotX` and `spotY` (where the camera stands, in cm on the plan), and optionally `startYaw` (which way its views start), `boxes` (each object's box in the 3D view), " +
-                "`style`, `instructions`, `replaces` (an older room of the plan the new room replaces) and a `masks` file (each pixel's object, as for Generate photo, " +
+                "`style`, `look` (`Exact` or `Realistic`), `instructions`, `replaces` (an older room of the plan the new room replaces), `roomId` and `referenceBoxes` (a run's room, which the photo goes into, every object copied from its first photo by its box there, to match the run's views) and a `masks` file (each pixel's object, as for Generate photo, " +
                 "which brings the photo's colors back to the room as planned). The room's photo is the view straight ahead, cut from " +
                 "the 360-degree photo; more views are saved from it without AI. With the real AI this is paid (a 4K photo), so it is rate-limited.")
             .DisableAntiforgery() // the cookies are SameSite=Lax, so another site's form posts arrive without them
@@ -228,20 +228,25 @@ internal static class PlanEndpoints
     /// The optional <c>referenceBoxes</c> form field, with the run's later photos: a JSON list of each object's box in the
     /// run's first photo (<see cref="ItemBoxRequest"/>), from which those objects are copied.
     /// </param>
+    /// <param name="look">The optional <c>look</c> form field: <c>Exact</c> (when missing) or <c>Realistic</c> (see <see cref="PhotoLook"/>).</param>
     /// <param name="generate">The use case.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
     /// <returns>200 with the room, 400 when no photo could be made, or 404.</returns>
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> GenerateAsync(
         Guid id, IFormFile guide, IFormFile? masks, [FromForm] string? style, [FromForm] string? instructions, [FromForm] int? seed, [FromForm] string? boxes,
         [FromForm] int? view, [FromForm] string? corner, [FromForm] Guid? roomId, [FromForm] string? note, [FromForm] Guid? replaces, [FromForm] string? referenceBoxes,
-        GeneratePlanRoom generate,
-        CancellationToken cancellationToken)
+        [FromForm] string? look, GeneratePlanRoom generate, CancellationToken cancellationToken)
     {
         PlanShot? shot = null;
 
-        if (!TryReadStyle(style, out var photoStyle))
+        if (!TryReadChoice(style, PhotoStyle.AsBuilt, out var photoStyle))
         {
             return Problems.BadRequest(Application.Constants.Messages.UnknownPhotoStyle, Constants.Titles.GenerateFailed);
+        }
+
+        if (!TryReadChoice(look, PhotoLook.Exact, out var photoLook))
+        {
+            return Problems.BadRequest(Application.Constants.Messages.UnknownPhotoLook, Constants.Titles.GenerateFailed);
         }
 
         if (guide.Length > Application.Constants.Builder.MaxGuideBytes)
@@ -273,7 +278,7 @@ internal static class PlanEndpoints
 
         var bytes = await ReadAllAsync(guide, cancellationToken);
         var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
-        var run = new PhotoRun(roomId, note, replaces, inReference);
+        var run = new PhotoRun(roomId, note, replaces, inReference, photoLook);
         var outcome = await generate.HandleAsync(id, bytes, masksBytes, photoStyle, instructions, seed, layout, shot, run, cancellationToken);
 
         return ToRoomResult(outcome);
@@ -293,18 +298,33 @@ internal static class PlanEndpoints
     /// <param name="instructions">The optional <c>instructions</c> form field: the user's own words for the AI.</param>
     /// <param name="boxes">The optional <c>boxes</c> form field: a JSON list of each object's box in the 3D view (<see cref="ItemBoxRequest"/>).</param>
     /// <param name="replaces">The optional <c>replaces</c> form field: an older room of the plan which the new room replaces.</param>
+    /// <param name="look">The optional <c>look</c> form field: <c>Exact</c> (when missing) or <c>Realistic</c> (see <see cref="PhotoLook"/>).</param>
+    /// <param name="roomId">
+    /// The optional <c>roomId</c> form field: the room of a run's views, which the 360-degree photo goes into, every object
+    /// copied from the room's first photo so it matches the views.
+    /// </param>
+    /// <param name="referenceBoxes">
+    /// The optional <c>referenceBoxes</c> form field, with <c>roomId</c>: a JSON list of each object's box in that room's
+    /// first photo (<see cref="ItemBoxRequest"/>).
+    /// </param>
     /// <param name="generate">The use case.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
     /// <returns>200 with the room, 400 when no photo could be made, or 404.</returns>
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> GeneratePanoramaAsync(
         Guid id, IFormFile guide, IFormFile? masks, [FromForm] double spotX, [FromForm] double spotY, [FromForm] double? startYaw, [FromForm] string? style, [FromForm] string? instructions,
-        [FromForm] string? boxes, [FromForm] Guid? replaces, GeneratePlanPanorama generate, CancellationToken cancellationToken)
+        [FromForm] string? boxes, [FromForm] Guid? replaces, [FromForm] string? look, [FromForm] Guid? roomId, [FromForm] string? referenceBoxes, GeneratePlanPanorama generate,
+        CancellationToken cancellationToken)
     {
         var spot = new OutlinePoint(spotX, spotY);
 
-        if (!TryReadStyle(style, out var photoStyle))
+        if (!TryReadChoice(style, PhotoStyle.AsBuilt, out var photoStyle))
         {
             return Problems.BadRequest(Application.Constants.Messages.UnknownPhotoStyle, Constants.Titles.GenerateFailed);
+        }
+
+        if (!TryReadChoice(look, PhotoLook.Exact, out var photoLook))
+        {
+            return Problems.BadRequest(Application.Constants.Messages.UnknownPhotoLook, Constants.Titles.GenerateFailed);
         }
 
         if (guide.Length > Application.Constants.Panoramas.MaxGuideBytes)
@@ -317,27 +337,31 @@ internal static class PlanEndpoints
             return Problems.BadRequest(Application.Constants.Messages.PhotoMasks, Constants.Titles.GenerateFailed);
         }
 
-        if (!TryReadBoxes(boxes, out var layout))
+        if (!TryReadBoxes(boxes, out var layout) || !TryReadBoxes(referenceBoxes, out var inReference))
         {
             return Problems.BadRequest(Application.Constants.Messages.PhotoBoxes, Constants.Titles.GenerateFailed);
         }
 
         var bytes = await ReadAllAsync(guide, cancellationToken);
         var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
-        var outcome = await generate.HandleAsync(id, bytes, masksBytes, photoStyle, instructions, layout, spot, startYaw ?? 0, replaces, cancellationToken);
+        var run = new PanoramaRun(replaces, photoLook, roomId, inReference);
+        var outcome = await generate.HandleAsync(id, bytes, masksBytes, photoStyle, instructions, layout, spot, startYaw ?? 0, run, cancellationToken);
 
         return ToRoomResult(outcome);
     }
 
-    /// <summary>Reads the optional <c>style</c> form field.</summary>
-    /// <param name="style">The field; empty or missing for the room as planned.</param>
-    /// <param name="photoStyle">The style.</param>
-    /// <returns>Whether the field was empty or a known style.</returns>
-    private static bool TryReadStyle(string? style, out PhotoStyle photoStyle)
+    /// <summary>Reads an optional form field holding one of an enum's names, such as <c>style</c> or <c>look</c>.</summary>
+    /// <typeparam name="T">The enum.</typeparam>
+    /// <param name="field">The field; empty or missing for <paramref name="fallback"/>.</param>
+    /// <param name="fallback">The value when the field is empty or missing.</param>
+    /// <param name="choice">The value.</param>
+    /// <returns>Whether the field was empty or a known name.</returns>
+    private static bool TryReadChoice<T>(string? field, T fallback, out T choice)
+        where T : struct, Enum
     {
-        photoStyle = PhotoStyle.AsBuilt;
+        choice = fallback;
 
-        return string.IsNullOrWhiteSpace(style) || (Enum.TryParse(style, ignoreCase: true, out photoStyle) && Enum.IsDefined(photoStyle));
+        return string.IsNullOrWhiteSpace(field) || (Enum.TryParse(field, ignoreCase: true, out choice) && Enum.IsDefined(choice));
     }
 
     /// <summary>An uploaded file's bytes.</summary>

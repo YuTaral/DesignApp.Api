@@ -35,8 +35,13 @@ public static partial class PlanPrompt
     /// <param name="instructions">The user's own extra instructions, if any.</param>
     /// <param name="shot">The view the photo is made from; the room's own (<see cref="RoomPlan.View"/> and <see cref="RoomPlan.Corner"/>) when missing.</param>
     /// <param name="referenced">Whether a photo of the same room from another view is sent with the render, for every object to keep its look.</param>
+    /// <param name="look">
+    /// Exact: the render turned into a photo, colors named to the hex code. Realistic: a photograph with the render only a
+    /// layout sketch, said without "the render" and without hex codes (see <see cref="PhotoLook.Realistic"/>).
+    /// </param>
     /// <returns>The prompt.</returns>
-    public static string Write(RoomPlan plan, PhotoStyle style = PhotoStyle.AsBuilt, string? instructions = null, PlanShot? shot = null, bool referenced = false)
+    public static string Write(
+        RoomPlan plan, PhotoStyle style = PhotoStyle.AsBuilt, string? instructions = null, PlanShot? shot = null, bool referenced = false, PhotoLook look = PhotoLook.Exact)
     {
         ArgumentNullException.ThrowIfNull(plan);
         var culture = CultureInfo.InvariantCulture;
@@ -66,8 +71,16 @@ public static partial class PlanPrompt
             .ToList();
         // Decorations are drawn only on objects the photo shows, so only those decide the sentence.
         var decorated = standing.Concat(openings).Concat(mounted).Any(seen => !seen.Item.Decorations.IsEmpty);
+        var realistic = look == PhotoLook.Realistic;
+        var room = Words(plan.RoomType.ToString());
 
-        text.Append(referenced ? B.Prompt.IntroWithReference(Words(plan.RoomType.ToString())) : B.Prompt.Intro(Words(plan.RoomType.ToString())));
+        text.Append((realistic, referenced) switch
+        {
+            (true, true) => B.Prompt.RealisticIntroWithReference(room),
+            (true, false) => B.Prompt.RealisticIntro(room),
+            (false, true) => B.Prompt.IntroWithReference(room),
+            _ => B.Prompt.Intro(room),
+        });
 
         // The style and the user's own words come early: at the end of a long prompt the image model ignored them.
         if (B.Prompt.Style(style) is { Length: > 0 } styled)
@@ -91,7 +104,7 @@ public static partial class PlanPrompt
         text.Append(culture, $" {Surfaces(plan, frame)} {Light(plan)}");
         text.Append(Zones(plan, frame, camera));
         text.Append(culture, $" {frame.CameraPlace.Sentence(frame.Pose)}");
-        text.Append(culture, $" {(decorated ? B.Prompt.WithDecorations : B.Prompt.Undecorated)}");
+        text.Append(culture, $" {(realistic ? B.Prompt.RealisticContents : decorated ? B.Prompt.WithDecorations : B.Prompt.Undecorated)}");
 
         if (standing.Count > 0)
         {
@@ -117,10 +130,11 @@ public static partial class PlanPrompt
 
         if (standing.Count > 0 || mounted.Count > 0)
         {
-            text.Append(culture, $" {B.Prompt.KeepColors}");
+            text.Append(culture, $" {(realistic ? B.Prompt.RealisticKeepColors : B.Prompt.KeepColors)}");
         }
 
-        return text.ToString();
+        // A realistic photo names its colors in words only.
+        return realistic ? HexCode().Replace(text.ToString(), "") : text.ToString();
     }
 
     /// <summary>
@@ -710,6 +724,10 @@ public static partial class PlanPrompt
 
     [GeneratedRegex("([A-Z])")]
     private static partial Regex CapitalLetter();
+
+    /// <summary>A color's hex code after its name (see <see cref="B.Prompt.HexCode"/>).</summary>
+    [GeneratedRegex(B.Prompt.HexCode)]
+    internal static partial Regex HexCode();
 
     /// <summary>How much of a thing the photo shows.</summary>
     /// <param name="Edges">The picture's edges that cut it (none when it is all in view), or null when it is out of view.</param>

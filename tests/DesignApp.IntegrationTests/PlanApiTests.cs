@@ -308,6 +308,33 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task A_realistic_360_photo_matches_the_runs_first_view_and_an_unknown_look_is_refused()
+    {
+        using var created = await Client.PostAsJsonAsync("/api/plans",
+            new { roomType = "LivingRoom", width = 4.0, length = 5.0, height = 2.6, wallColor = "#E8E2D6", floorColor = "#B89B7A" });
+        var plan = await created.Content.ReadFromJsonAsync<JsonElement>();
+        var planId = plan.GetProperty("id").GetGuid();
+        using var first = await GenerateAsync(planId, look: "Realistic");
+        var room = await first.Content.ReadFromJsonAsync<JsonElement>();
+        using var unknown = await GenerateAsync(planId, look: "Glossy");
+        using var matched = await PanoramaAsync(planId, "Realistic", room.GetProperty("id").GetGuid());
+        var joined = await matched.Content.ReadFromJsonAsync<JsonElement>();
+        using var strange = await PanoramaAsync(planId, "Glossy", null);
+        using var missing = await PanoramaAsync(planId, "Realistic", Guid.NewGuid());
+        var refused = await unknown.Content.ReadFromJsonAsync<JsonElement>();
+
+        // The run's first view, then the 360-degree photo in its room, copying its objects from it; any other look or room is refused.
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, matched.StatusCode);
+        Assert.Equal(room.GetProperty("id").GetGuid(), joined.GetProperty("id").GetGuid());
+        Assert.Equal(JsonValueKind.Object, joined.GetProperty("panorama").ValueKind);
+        Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
+        Assert.Equal(DesignApp.Application.Constants.Messages.UnknownPhotoLook, refused.GetProperty("detail").GetString());
+        Assert.Equal(HttpStatusCode.BadRequest, strange.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, missing.StatusCode);
+    }
+
+    [Fact]
     public async Task A_room_built_for_a_new_design_makes_it_with_its_first_photo()
     {
         using var signedUp = await Client.PostAsJsonAsync("/api/account/sign-up", new { email = $"new-design-{Guid.NewGuid():N}@example.com", password = "correct horse battery" });
@@ -474,8 +501,10 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     /// <param name="corner">Where the camera stands, with <paramref name="view"/>.</param>
     /// <param name="roomId">The room of the run's earlier photos, if any.</param>
     /// <param name="note">What the photo is, if anything.</param>
+    /// <param name="look">The photo's look, if any.</param>
     private async Task<HttpResponseMessage> GenerateAsync(
-        Guid id, string? style = null, string? instructions = null, string? view = null, string? corner = null, Guid? roomId = null, string? note = null)
+        Guid id, string? style = null, string? instructions = null, string? view = null, string? corner = null, Guid? roomId = null, string? note = null,
+        string? look = null)
     {
         using var guide = new ByteArrayContent(TestImages.Create(1280, 960));
 
@@ -512,6 +541,34 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
             form.Add(new StringContent(note), "note");
         }
 
+        if (look is not null)
+        {
+            form.Add(new StringContent(look), "look");
+        }
+
         return await Client.PostAsync($"/api/plans/{id}/generate", form);
+    }
+
+    /// <summary>Asks for a 360-degree photo of a plan, from its middle, with a look and a room to copy its objects from.</summary>
+    /// <param name="id">The plan.</param>
+    /// <param name="look">The photo's look.</param>
+    /// <param name="roomId">The room whose first photo the objects are copied from, if any.</param>
+    private async Task<HttpResponseMessage> PanoramaAsync(Guid id, string look, Guid? roomId)
+    {
+        using var guide = new ByteArrayContent(TestImages.Create(512, 256, SkiaSharp.SKEncodedImageFormat.Png));
+
+        guide.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        using var form = new MultipartFormDataContent
+        {
+            { guide, "guide", "guide.png" }, { new StringContent("200"), "spotX" }, { new StringContent("250"), "spotY" }, { new StringContent(look), "look" },
+            { new StringContent("[{\"item\":0,\"left\":0.1,\"top\":0.2,\"right\":0.5,\"bottom\":0.8}]"), "referenceBoxes" },
+        };
+
+        if (roomId is not null)
+        {
+            form.Add(new StringContent(roomId.Value.ToString()), "roomId");
+        }
+
+        return await Client.PostAsync($"/api/plans/{id}/panorama", form);
     }
 }
