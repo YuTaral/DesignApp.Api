@@ -67,6 +67,12 @@ public static class Constants
             public const double CeilingGap = 30;
             /// <summary>How far in front of the near wall the camera stands.</summary>
             public const double Inset = 5;
+            /// <summary>
+            /// How near the camera an object can stand and still be in the photo: one nearer (a sideboard against the wall
+            /// the camera stands by) is left out, as a photographer would stand clear of it, rather than filling the picture.
+            /// The browser leaves it out of the 3D view the same way (BUILDER.scene.cameraClearance).
+            /// </summary>
+            public const double Clearance = 30;
             /// <summary>The least distance to the far wall used to fit the lens.</summary>
             public const double MinFitDistance = 50;
             /// <summary>
@@ -136,9 +142,11 @@ public static class Constants
             public const string BedroomAccent = "#8A9A84";
             /// <summary>The color of the wall beside a furnished kids' room's bed: a pale sky blue.</summary>
             public const string KidsAccent = "#BFD5E3";
+            /// <summary>A walk-in closet's walkway between its wardrobes, narrower than a room's.</summary>
+            public const double ClosetAisle = 80;
             /// <summary>A window's height above the floor in a living room, bedroom, dining room, office or kids' room.</summary>
             public const double Sill = 90;
-            /// <summary>A window's height above the floor in a kitchen or bathroom (above the worktop and the bath).</summary>
+            /// <summary>A window's height above the floor over a worktop or bath: a kitchen, bathroom, laundry, open-plan room or studio.</summary>
             public const double WetSill = 110;
             /// <summary>The usual daylight rule: window glass of a tenth of the floor area.</summary>
             public const double GlassShare = 0.10;
@@ -194,6 +202,24 @@ public static class Constants
             ("green", "#5B9A5B"), ("teal", "#3E7C7B"), ("light blue", "#9DB4C0"), ("blue", "#4A78A8"), ("slate blue", "#4A6274"),
             ("navy", "#2E4057"), ("lavender", "#B8A9C9"), ("plum", "#6E5A7E"),
         ];
+
+        /// <summary>
+        /// A room type's name in the prompt (after "a"), where its enum name in words doesn't say it well; the others are
+        /// their enum names in words ("living room").
+        /// </summary>
+        public static readonly IReadOnlyDictionary<RoomType, string> RoomWords = new Dictionary<RoomType, string>
+        {
+            [RoomType.OpenPlan] = "kitchen, dining and living room in one open space",
+            [RoomType.Laundry] = "laundry room",
+            [RoomType.WalkInCloset] = "walk-in closet",
+            [RoomType.Studio] = "studio apartment",
+        };
+
+        /// <summary>A new design's name for a room type, where its words (see <see cref="RoomWords"/>) are too long for one.</summary>
+        public static readonly IReadOnlyDictionary<RoomType, string> DesignNames = new Dictionary<RoomType, string>
+        {
+            [RoomType.OpenPlan] = "Open-plan living",
+        };
 
         /// <summary>The wording of the photo prompt (see <c>Helpers/PlanPrompt</c>).</summary>
         public static class Prompt
@@ -282,7 +308,9 @@ public static class Constants
                     "its look. The second image is a photograph of this same room taken from another camera position: every object, " +
                     "its materials, colors, patterns and decorations, and the walls, floor and light look exactly as they do in the " +
                     "second image, now seen from the first image's camera. Take only their look from the second image, never its " +
-                    "camera or framing. Each object is copied from its box in the second image into its box in this view. " +
+                    "camera or framing. Each object is copied from its box in the second image into its box in this view, and only there: " +
+                    "where the first image shows bare floor or wall, this view shows bare floor or wall, even if the second image has an " +
+                    "object at that place in its own frame. " +
                     "Full-frame camera, 24 mm lens.";
             }
 
@@ -946,6 +974,26 @@ public static class Constants
 
             /// <summary>An object whose front faces the camera.</summary>
             public const string FacingCamera = "facing the camera";
+            /// <summary>Said of an object in a box when the photo sees it from its side.</summary>
+            public const string SeenSideOn = "seen side-on";
+            /// <summary>Said of a thing in a box hung on a side wall, which the photo sees at an angle.</summary>
+            public const string SeenAtAngle = "seen at an angle";
+            /// <summary>Said of a thing in a box hung on the far wall.</summary>
+            public const string FacingOnFarWall = "on the far wall, facing the camera";
+
+            /// <summary>
+            /// An object's size and how the photo sees it, in its box's description: the box gives where it is, these its
+            /// real size and angle, so the image model doesn't fill a box seen at an angle with an object facing it.
+            /// </summary>
+            /// <param name="width">Its width.</param>
+            /// <param name="depth">Its depth, for something standing on the floor; <c>null</c> for a thing on a wall.</param>
+            /// <param name="seen">How the photo sees it, such as "facing left, seen side-on"; empty for nothing to say.</param>
+            public static string InBox(string width, string? depth, string seen)
+            {
+                var size = depth is null ? $"{width} cm wide" : $"{width} by {depth} cm";
+
+                return seen.Length == 0 ? $", {size}" : $", {size}, {seen}";
+            }
             /// <summary>An object whose front faces the far wall.</summary>
             public const string FacingAway = "facing the far wall";
             /// <summary>An object whose front faces right.</summary>

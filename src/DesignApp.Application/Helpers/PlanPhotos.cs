@@ -60,7 +60,8 @@ public sealed partial class PlanPhotos(IRoomRepository rooms, ICurrentUser curre
     /// <param name="plan">The room.</param>
     /// <param name="box">One object's box.</param>
     /// <param name="references">Where the objects are in the reference photo, if any.</param>
-    public static LayoutBox Layout(RoomPlan plan, ItemBox box, IReadOnlyList<ItemBox>? references)
+    /// <param name="shot">The view the box is in, to say the object's size and angle there; <c>null</c> for a 360-degree photo.</param>
+    public static LayoutBox Layout(RoomPlan plan, ItemBox box, IReadOnlyList<ItemBox>? references, PlanShot? shot = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(box);
@@ -68,8 +69,10 @@ public sealed partial class PlanPhotos(IRoomRepository rooms, ICurrentUser curre
         var item = plan.Items[box.Item];
         var there = references?.FirstOrDefault(r => r.Item == box.Item);
         var from = there is null ? null : new SourceBox(there.Left, there.Top, there.Right, there.Bottom);
+        // In one view, the box says the object's real size and angle, so it isn't drawn to fill a box seen at an angle.
+        var words = shot is null ? PlanPrompt.Describe(item) : PlanPrompt.InView(plan, item, shot);
 
-        return new LayoutBox($"{Constants.Builder.BoxLabel}{box.Item + 1}", PlanPrompt.Describe(item), box.Left, box.Top, box.Right, box.Bottom, from);
+        return new LayoutBox($"{Constants.Builder.BoxLabel}{box.Item + 1}", words, box.Left, box.Top, box.Right, box.Bottom, from);
     }
 
     /// <summary>

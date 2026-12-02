@@ -142,7 +142,7 @@ public class FinishAndDressingTests
         Assert.All(Enum.GetValues<RoomType>(), type =>
         {
             var items = StarterLayout.For(type, 4, 5, 2.6, _catalog.ForRoom(type));
-            var wet = type is RoomType.Kitchen or RoomType.Bathroom;
+            var wet = type is RoomType.Kitchen or RoomType.Bathroom or RoomType.Laundry;
 
             Assert.All(items.Where(i => i.Shape == ItemShape.Window), w => Assert.Equal(wet ? CoveringKind.RollerBlind : CoveringKind.Sheers, w.Covering?.Kind));
             Assert.Contains(items, i => i.Shape.IsMounted());

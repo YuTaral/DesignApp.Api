@@ -1,3 +1,4 @@
+using DesignApp.Application.Helpers;
 using DesignApp.Application.Interfaces;
 using DesignApp.Application.Objects;
 using DesignApp.Infrastructure.Ai.Claude;
@@ -18,7 +19,7 @@ internal sealed class ClaudeCodeRoomBuilderAi(ClaudeCodeAsker asker) : IRoomBuil
     /// <inheritdoc/>
     public async Task<Result<CatalogObject>> DescribeObjectAsync(RoomType roomType, string description, CancellationToken cancellationToken)
     {
-        var message = ClaudeCodeMessage.User(ClaudeCodeMessage.Text(RB.DescribeMessage(ClaudeRoomBuilderAi.Words(roomType.ToString()), description)));
+        var message = ClaudeCodeMessage.User(ClaudeCodeMessage.Text(RB.DescribeMessage(PlanPrompt.RoomWords(roomType), description)));
         var answer = await asker.AskAsync(RB.Model, RB.DescribeSystem, message, ClaudeRoomBuilderAi.Schema(), "described an object", cancellationToken);
 
         return ClaudeRoomBuilderAi.ReadObject(answer);

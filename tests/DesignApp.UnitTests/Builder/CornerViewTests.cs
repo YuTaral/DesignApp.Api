@@ -24,7 +24,7 @@ public class CornerViewTests
     private static RoomPlan Room(ViewCorner corner)
     {
         var plan = RoomPlan.Create(Guid.CreateVersion7(Now), "user-1", "", RoomType.LivingRoom, 4, 5, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, Now);
-        var plant = new PlanItem("plant", ItemShape.Plant, 370, 470, 40, 40, 120, 0, Grey);
+        var plant = new PlanItem("plant", ItemShape.Plant, 340, 470, 40, 40, 120, 0, Grey);
         var sofa = new PlanItem("sofa", ItemShape.Box, 200, 100, 200, 90, 80, 0, Grey);
 
         plan.Update("", plan.Outline, 2.6, Wall, Floor, FloorType.Wood, new PlanView((int)PlanWall.Back, corner), [plant, sofa], Now);
@@ -48,10 +48,46 @@ public class CornerViewTests
         var left = PlanPrompt.Write(Room(ViewCorner.Left));
         var right = PlanPrompt.Write(Room(ViewCorner.Right));
 
-        // Straight on, the plant 25 cm in front of the camera's wall and 170 cm to its right is beside the camera.
+        // Straight on, the plant 25 cm in front of the camera's wall and 140 cm to its right is beside the camera; the corner
+        // cameras see it (the right one standing just clear of it).
         Assert.DoesNotContain("plant", straight, StringComparison.Ordinal);
         Assert.Contains("plant", left, StringComparison.Ordinal);
         Assert.Contains("plant", right, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_box_says_the_objects_real_size_and_the_angle_its_view_sees_it_from()
+    {
+        var plan = Room(ViewCorner.None);
+        var rail = new PlanItem("coat hook rail", ItemShape.WallBox, 250, 0, 80, 8, 15, 0, Grey, (int)PlanWall.Right, 165);
+        var chair = new PlanItem("chair", ItemShape.Chair, 100, 300, 45, 50, 85, 90, Grey);
+
+        plan.Update("", plan.Outline, 2.6, Wall, Floor, FloorType.Wood, new PlanView((int)PlanWall.Back, ViewCorner.None), [.. plan.Items, rail, chair], Now);
+        var back = new PlanShot((int)PlanWall.Back, ViewCorner.None);
+        var right = new PlanShot((int)PlanWall.Right, ViewCorner.None);
+
+        // Looking at the back wall, the rail on the right wall is seen at an angle and the chair (facing left) side-on;
+        // looking at the right wall, the rail faces the camera.
+        Assert.Equal("warm grey (#8A8580) coat hook rail, 80 cm wide, on the right wall, seen at an angle", PlanPrompt.InView(plan, rail, back));
+        Assert.Equal("warm grey (#8A8580) coat hook rail, 80 cm wide, on the far wall, facing the camera", PlanPrompt.InView(plan, rail, right));
+        Assert.Equal("warm grey (#8A8580) chair, 45 by 50 cm, facing left, seen side-on", PlanPrompt.InView(plan, chair, back));
+        Assert.Equal("warm grey (#8A8580) sofa, 200 by 90 cm, facing the camera", PlanPrompt.InView(plan, plan.Items[1], back));
+    }
+
+    [Fact]
+    public void Furniture_the_camera_would_stand_in_is_left_out_of_the_photo()
+    {
+        var plan = Room(ViewCorner.None);
+        var sideboard = new PlanItem("sideboard", ItemShape.Box, 200, 478, 160, 45, 80, 180, Grey);
+
+        plan.Update("", plan.Outline, 2.6, Wall, Floor, FloorType.Wood, new PlanView((int)PlanWall.Back, ViewCorner.None), [.. plan.Items, sideboard], Now);
+        var straight = PlanPrompt.Write(plan);
+        var corner = PlanPrompt.Write(plan, shot: new PlanShot((int)PlanWall.Back, ViewCorner.Left));
+
+        // Straight on, the camera stands in the sideboard against the near wall, so it is left out; from the corner it is
+        // 20 cm clear and in view.
+        Assert.DoesNotContain("sideboard", straight, StringComparison.Ordinal);
+        Assert.Contains("sideboard", corner, StringComparison.Ordinal);
     }
 
     [Fact]

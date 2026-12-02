@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Anthropic;
 using Anthropic.Models.Messages;
+using DesignApp.Application.Helpers;
 using DesignApp.Application.Interfaces;
 using DesignApp.Application.Objects;
 using DesignApp.Domain.Extensions;
@@ -35,7 +36,7 @@ internal sealed partial class ClaudeRoomBuilderAi(IAnthropicClient client, ILogg
             MaxTokens = RB.MaxTokens,
             System = RB.DescribeSystem,
             OutputConfig = new OutputConfig { Format = new JsonOutputFormat { Schema = Schema() } },
-            Messages = [User(RB.DescribeMessage(Words(roomType.ToString()), description))],
+            Messages = [User(RB.DescribeMessage(PlanPrompt.RoomWords(roomType), description))],
         }, cancellationToken);
         var seconds = Stopwatch.GetElapsedTime(started).TotalSeconds;
 
@@ -113,13 +114,6 @@ internal sealed partial class ClaudeRoomBuilderAi(IAnthropicClient client, ILogg
         var trimmed = label.Trim();
 
         return trimmed.Length <= Domain.Constants.Plans.MaxLabelLength ? trimmed : trimmed[..Domain.Constants.Plans.MaxLabelLength];
-    }
-
-    /// <summary>A PascalCase name as words, such as "living room".</summary>
-    /// <param name="name">The name.</param>
-    internal static string Words(string name)
-    {
-        return string.Concat(name.Select((c, i) => i > 0 && char.IsUpper(c) ? " " + char.ToLowerInvariant(c) : char.ToLowerInvariant(c).ToString()));
     }
 
     /// <summary>A described object as Claude answers it.</summary>

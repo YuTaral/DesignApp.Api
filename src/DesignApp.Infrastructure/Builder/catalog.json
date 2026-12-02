@@ -752,6 +752,107 @@
         {"key": "growth-chart", "name": "Growth chart", "label": "wooden growth chart", "width": 30, "depth": 2, "height": 150, "elevation": 20},
         {"key": "mural", "name": "Mural", "label": "wall mural", "width": 200, "depth": 1, "height": 150, "elevation": 40}
       ] }
-    ]
+    ],
+    "OpenPlan": [],
+    "Hallway": [
+      { "key": "shoe-cabinet", "shape": "Box", "color": "#F4F1EA", "materials": "cabinet", "dressing": ["key bowl"], "variants": [
+        {"key": "standard", "name": "Shoe cabinet", "label": "shoe cabinet", "width": 100, "depth": 35, "height": 90},
+        {"key": "slim", "name": "Slim", "label": "slim tilt-out shoe cabinet", "width": 80, "depth": 25, "height": 110},
+        {"key": "tall", "name": "Tall", "label": "tall shoe cabinet", "width": 60, "depth": 35, "height": 180}
+      ], "decorations": ["key bowl", "plant on top", "table lamp", "picture frames", "basket"] },
+      { "key": "entry-bench", "shape": "Box", "color": "#B8864B", "materials": "wood", "dressing": ["baskets underneath"], "variants": [
+        {"key": "standard", "name": "Bench", "label": "entryway bench", "width": 100, "depth": 35, "height": 45},
+        {"key": "storage", "name": "With shoe shelf", "label": "entryway bench with a shoe shelf", "width": 100, "depth": 35, "height": 50},
+        {"key": "cushioned", "name": "Cushioned", "label": "cushioned entryway bench", "width": 120, "depth": 40, "height": 48}
+      ], "decorations": ["cushions", "baskets underneath", "shoes underneath", "folded blanket", "plant"] },
+      { "key": "coat-hooks", "shape": "WallBox", "color": "#3A3A3A", "materials": "metal", "dressing": ["coats"], "variants": [
+        {"key": "standard", "name": "Hook rail", "label": "coat hook rail", "width": 80, "depth": 8, "height": 15, "elevation": 165},
+        {"key": "shelf", "name": "With shelf", "label": "coat hooks with a shelf above", "width": 90, "depth": 25, "height": 25, "elevation": 160},
+        {"key": "pegs", "name": "Wooden pegs", "label": "wooden peg rail", "width": 100, "depth": 8, "height": 10, "elevation": 165}
+      ], "decorations": ["coats", "hats", "scarves", "bags", "baskets on the shelf"] },
+      { "key": "coat-stand", "shape": "Box", "color": "#6B4A2E", "materials": "wood", "dressing": ["coats"], "variants": [
+        {"key": "standard", "name": "Hall tree", "label": "hall tree with a seat and hooks", "width": 90, "depth": 40, "height": 190},
+        {"key": "rail", "name": "Clothes rail", "label": "clothes rail", "width": 90, "depth": 40, "height": 160},
+        {"key": "pole", "name": "Coat stand", "label": "coat stand", "width": 45, "depth": 45, "height": 180, "shape": "Cylinder"}
+      ], "decorations": ["coats", "hats", "umbrella", "bag", "scarves"] },
+      { "key": "umbrella-stand", "shape": "Cylinder", "color": "#8A8580", "materials": "basket", "dressing": ["umbrellas"], "variants": [
+        {"key": "standard", "name": "Umbrella stand", "label": "umbrella stand", "width": 25, "depth": 25, "height": 55},
+        {"key": "basket", "name": "Basket", "label": "tall woven basket", "width": 35, "depth": 35, "height": 50},
+        {"key": "ceramic", "name": "Ceramic", "label": "ceramic umbrella stand", "width": 30, "depth": 30, "height": 50}
+      ], "decorations": ["umbrellas", "walking stick", "rain boots", "dried pampas grass", "dog leash"] },
+      { "key": "runner", "shape": "Rug", "color": "#C9B48F", "materials": "rug", "variants": [
+        {"key": "standard", "name": "Runner", "label": "runner rug", "width": 80, "depth": 250, "height": 1},
+        {"key": "long", "name": "Long runner", "label": "long runner rug", "width": 80, "depth": 350, "height": 1},
+        {"key": "mat", "name": "Door mat", "label": "door mat", "width": 90, "depth": 60, "height": 1}
+      ] }
+    ],
+    "Laundry": [
+      { "key": "utility-sink", "shape": "Box", "worktop": "Wall", "color": "#F4F1EA", "materials": "cabinet", "dressing": ["soap pump"], "variants": [
+        {"key": "standard", "name": "Utility sink", "label": "utility base cabinet with a deep sink and tap", "width": 60, "depth": 60, "height": 90},
+        {"key": "double", "name": "Wide sink", "label": "utility base cabinet with a wide deep sink and tap", "width": 90, "depth": 60, "height": 90},
+        {"key": "belfast", "name": "Belfast sink", "label": "base cabinet with a ceramic Belfast sink", "width": 80, "depth": 60, "height": 90}
+      ], "decorations": ["soap pump", "scrubbing brush", "plant on the windowsill", "stain remover", "rubber gloves"] },
+      { "key": "drying-rack", "shape": "WallBox", "color": "#C8C8C8", "materials": "metal", "dressing": ["drying laundry"], "variants": [
+        {"key": "standard", "name": "Wall airer", "label": "pull-down wall drying rack", "width": 80, "depth": 15, "height": 80, "elevation": 120},
+        {"key": "folding", "name": "Clothes airer", "label": "folding clothes airer", "width": 55, "depth": 110, "height": 100, "shape": "Table"},
+        {"key": "ceiling", "name": "Ceiling airer", "label": "ceiling-hung pulley airer", "width": 120, "depth": 50, "height": 20, "shape": "WallBox", "elevation": 200}
+      ], "decorations": ["drying laundry", "towels", "clothes pegs", "socks", "bedsheet"] },
+      { "key": "ironing-board", "shape": "Table", "color": "#C8C8C8", "materials": "metal", "dressing": ["iron"], "variants": [
+        {"key": "standard", "name": "Ironing board", "label": "ironing board", "width": 120, "depth": 35, "height": 90},
+        {"key": "wall", "name": "Fold-down", "label": "fold-down wall ironing board cabinet", "width": 40, "depth": 15, "height": 130, "shape": "WallBox", "elevation": 50},
+        {"key": "compact", "name": "Compact", "label": "compact ironing board", "width": 100, "depth": 30, "height": 85}
+      ], "decorations": ["iron", "folded shirts", "spray bottle", "laundry basket", "hangers"] },
+      { "key": "laundry-shelves", "shape": "Box", "color": "#F4F1EA", "materials": "wood", "dressing": ["baskets", "folded towels"], "variants": [
+        {"key": "standard", "name": "Open shelving", "label": "open laundry shelving", "width": 80, "depth": 35, "height": 180},
+        {"key": "wide", "name": "Wide shelving", "label": "wide open laundry shelving", "width": 120, "depth": 35, "height": 180},
+        {"key": "low", "name": "Low shelving", "label": "low open shelving", "width": 80, "depth": 35, "height": 90}
+      ], "decorations": ["baskets", "detergent bottles", "folded towels", "storage boxes", "plant"] }
+    ],
+    "WalkInCloset": [
+      { "key": "hanging-rail", "shape": "Box", "color": "#F4F1EA", "materials": "cabinet", "dressing": ["hanging clothes", "folded sweaters"], "variants": [
+        {"key": "standard", "name": "Shelving and rail", "label": "open shelving with a hanging rail", "width": 150, "depth": 55, "height": 220},
+        {"key": "double", "name": "Double rail", "label": "open shelving with two hanging rails", "width": 120, "depth": 55, "height": 220},
+        {"key": "long", "name": "Long", "label": "long open shelving with hanging rails", "width": 240, "depth": 55, "height": 220}
+      ], "decorations": ["hanging clothes", "folded sweaters", "shoe boxes", "handbags", "baskets on top"] },
+      { "key": "closet-island", "shape": "Box", "color": "#F4F1EA", "materials": "cabinet", "dressing": ["vase with flowers"], "variants": [
+        {"key": "standard", "name": "Island", "label": "dressing island with drawers", "width": 120, "depth": 60, "height": 90},
+        {"key": "small", "name": "Small", "label": "small dressing island with drawers", "width": 90, "depth": 50, "height": 90},
+        {"key": "glass", "name": "Glass top", "label": "dressing island with drawers and a glass top", "width": 150, "depth": 60, "height": 90}
+      ], "decorations": ["watches", "jewellery tray", "vase with flowers", "folded scarves", "perfume bottles"] },
+      { "key": "shoe-shelves", "shape": "Box", "color": "#F4F1EA", "materials": "cabinet", "dressing": ["shoes"], "variants": [
+        {"key": "standard", "name": "Shoe shelving", "label": "shoe shelving", "width": 90, "depth": 35, "height": 120},
+        {"key": "tall", "name": "Tall", "label": "tall shoe shelving", "width": 90, "depth": 35, "height": 220},
+        {"key": "low", "name": "Low", "label": "low shoe shelving", "width": 120, "depth": 35, "height": 45}
+      ], "decorations": ["shoes", "boots", "handbags", "sneakers", "shoe boxes"] }
+    ],
+    "Studio": []
+  },
+  "borrows": {
+    "OpenPlan": {
+      "Kitchen": ["base-cabinets", "upper-cabinets", "sink-unit", "cooker", "cooker-hood", "fridge", "dishwasher", "tall-cabinets", "oven-tower", "open-shelves", "island", "stool", "bar-table", "bin"],
+      "DiningRoom": ["dining-table", "chair", "round-table", "bench", "sideboard", "banquette"],
+      "LivingRoom": ["sofa", "armchair", "coffee-table", "tv-stand", "wall-tv", "rug", "side-table", "floor-lamp", "plant", "bookshelf", "ottoman", "console-table"],
+      "HomeOffice": ["room-divider"]
+    },
+    "Hallway": {
+      "LivingRoom": ["console-table", "plant", "basket", "side-table"],
+      "Bathroom": ["stool"]
+    },
+    "Laundry": {
+      "Bathroom": ["washing-machine", "laundry-basket", "towel-rail"],
+      "Kitchen": ["base-cabinets", "upper-cabinets", "tall-cabinets", "bin", "stool"],
+      "LivingRoom": ["plant", "basket"]
+    },
+    "WalkInCloset": {
+      "Bedroom": ["wardrobe", "chest-of-drawers", "dressing-table", "reading-chair", "laundry-hamper", "rug"],
+      "LivingRoom": ["ottoman", "plant", "floor-lamp"]
+    },
+    "Studio": {
+      "Bedroom": ["double-bed", "nightstand", "wardrobe", "dresser"],
+      "Kitchen": ["base-cabinets", "upper-cabinets", "sink-unit", "cooker", "cooker-hood", "fridge", "dishwasher", "stool", "bar-table"],
+      "DiningRoom": ["round-table", "chair"],
+      "LivingRoom": ["sofa", "armchair", "coffee-table", "tv-stand", "wall-tv", "rug", "side-table", "floor-lamp", "plant", "bookshelf"],
+      "HomeOffice": ["desk", "room-divider"]
+    }
   }
 }

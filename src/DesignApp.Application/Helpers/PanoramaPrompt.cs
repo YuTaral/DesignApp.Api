@@ -31,7 +31,7 @@ public static class PanoramaPrompt
 
         var culture = CultureInfo.InvariantCulture;
         var realistic = look == PhotoLook.Realistic;
-        var room = PlanPrompt.Words(plan.RoomType.ToString());
+        var room = PlanPrompt.RoomWords(plan.RoomType);
         var text = new StringBuilder(realistic ? (referenced ? P.RealisticIntroWithReference(room) : P.RealisticIntro(room)) : P.Intro(room));
         var objects = plan.Items
             .Where(i => !i.Shape.IsZone())

@@ -50,7 +50,7 @@ public static partial class PlanPrompt
         var text = new StringBuilder();
         var camera = new PlanCamera(frame.Across, plan.Height * 100, frame.Pose);
         var standing = plan.Items
-            .Where(i => i.Wall is null && !i.Shape.IsZone() && !i.Shape.IsCeilingLight())
+            .Where(i => i.Wall is null && !i.Shape.IsZone() && !i.Shape.IsCeilingLight() && !AtCamera(i, frame.Camera))
             .Select(item => (Item: item, Seen: Look(Footprint(item), frame, camera)))
             .Where(seen => seen.Seen.Edges is not null)
             .ToList();
@@ -72,7 +72,7 @@ public static partial class PlanPrompt
         // Decorations are drawn only on objects the photo shows, so only those decide the sentence.
         var decorated = standing.Concat(openings).Concat(mounted).Any(seen => !seen.Item.Decorations.IsEmpty);
         var realistic = look == PhotoLook.Realistic;
-        var room = Words(plan.RoomType.ToString());
+        var room = RoomWords(plan.RoomType);
 
         text.Append((realistic, referenced) switch
         {
@@ -316,6 +316,22 @@ public static partial class PlanPrompt
         var (across, deep) = frame.Sideways ? (planAlong, planAcross) : (planAcross, planAlong);
 
         return (fromLeft, fromFar, across, deep);
+    }
+
+    /// <summary>
+    /// Whether an object stands within <see cref="B.Camera.Clearance"/> of the camera (the camera would be inside or
+    /// against it): it is left out of the photo, as the browser leaves it out of the 3D view.
+    /// </summary>
+    /// <param name="item">The object standing on the floor.</param>
+    /// <param name="camera">Where the camera stands, in cm on the plan.</param>
+    internal static bool AtCamera(PlanItem item, OutlinePoint camera)
+    {
+        var turn = item.Rotation * Math.PI / 180;
+        var (dx, dy) = (camera.X - item.X, camera.Y - item.Y);
+        var along = Math.Max(Math.Abs(dx * Math.Cos(turn) + dy * Math.Sin(turn)) - item.Width / 2, 0);
+        var across = Math.Max(Math.Abs(-dx * Math.Sin(turn) + dy * Math.Cos(turn)) - item.Depth / 2, 0);
+
+        return Math.Sqrt(along * along + across * across) < B.Camera.Clearance;
     }
 
     /// <summary>Points over an object on the plan: a grid over its footprint, on the floor and at its top.</summary>
@@ -638,6 +654,36 @@ public static partial class PlanPrompt
         return Describe(item, "");
     }
 
+    /// <summary>
+    /// An object as its box in one view describes it: its color and name, its real size, and how the view sees it
+    /// (facing which way, and side-on, or at an angle on a side wall), then its decorations.
+    /// </summary>
+    /// <param name="plan">The room.</param>
+    /// <param name="item">The object.</param>
+    /// <param name="shot">The view.</param>
+    /// <returns>Such as "black coat hook rail, 80 cm wide, on the right wall, seen at an angle, decorated with coats".</returns>
+    public static string InView(RoomPlan plan, PlanItem item, PlanShot shot)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(shot);
+        var frame = new Frame(plan.Outline, shot.View, shot.Corner, plan.CameraSpot);
+
+        if (item.Wall is int wall)
+        {
+            var name = frame.Name(wall);
+            var seen = wall == frame.View ? B.Prompt.FacingOnFarWall : name is null ? "" : $"on {name}, {B.Prompt.SeenAtAngle}";
+
+            return Describe(item, B.Prompt.InBox(Cm(item.Width), null, seen));
+        }
+
+        var turned = item.Shape is not (ItemShape.Rug or ItemShape.Cylinder or ItemShape.Plant or ItemShape.Lamp or ItemShape.Table) && !item.Shape.IsCeilingLight();
+        var facing = turned ? frame.Facing(item.Rotation) : "";
+        var side = facing is B.Prompt.FacingLeft or B.Prompt.FacingRight or B.Prompt.FacingLeftWall or B.Prompt.FacingRightWall;
+
+        return Describe(item, B.Prompt.InBox(Cm(item.Width), Cm(item.Depth), side ? $"{facing}, {B.Prompt.SeenSideOn}" : facing));
+    }
+
     /// <summary>An object in a few words with something about it between its name and its decorations, such as its width.</summary>
     /// <param name="item">The object.</param>
     /// <param name="after">The words after its name, such as ", 220 cm wide".</param>
@@ -712,6 +758,13 @@ public static partial class PlanPrompt
     internal static string Cm(double centimetres)
     {
         return Math.Round(centimetres).ToString("0", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>A room type as the prompt names it: "living room", "walk-in closet" (see <see cref="B.RoomWords"/>).</summary>
+    /// <param name="type">The room type.</param>
+    public static string RoomWords(RoomType type)
+    {
+        return B.RoomWords.GetValueOrDefault(type) ?? Words(type.ToString());
     }
 
     /// <summary>An enum name as lower-case words: "LivingRoom" becomes "living room".</summary>

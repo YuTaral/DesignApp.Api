@@ -371,11 +371,13 @@ public class PlanTests
         // A seed makes the photo repeatable, for comparing changes fairly; it can't be negative.
         Assert.True((await Generator(images: images).HandleAsync(plan.Id, guide, null, PhotoStyle.Boho, null, 42, null, null, new PhotoRun(null, null), CancellationToken.None))!.Succeeded);
         Assert.Equal(42, images.Calls[^1].Seed);
-        // Object boxes go to the image model with each object described; boxes off the plan or the picture are refused.
+        // Object boxes go to the image model with each object described with its real size and how this view sees it (so
+        // it isn't drawn to fill a box seen at an angle); boxes off the plan or the picture are refused.
         Assert.True((await Generator(images: images).HandleAsync(plan.Id, guide, null, PhotoStyle.Boho, null, null, [new ItemBox(0, 0.1, 0.4, 0.6, 0.9)], null, new PhotoRun(null, null), CancellationToken.None))!.Succeeded);
         var box = Assert.Single(images.Calls[^1].Boxes!);
 
-        Assert.Equal(("object1", "warm grey (#8A8580) sofa, decorated with cushions and throw blanket", 0.1, 0.9), (box.Label, box.Description, box.Left, box.Bottom));
+        Assert.Equal(("object1", "warm grey (#8A8580) sofa, 220 by 95 cm, facing the camera, decorated with cushions and throw blanket", 0.1, 0.9),
+            (box.Label, box.Description, box.Left, box.Bottom));
 
         foreach (var bad in new[] { new ItemBox(1, 0.1, 0.4, 0.6, 0.9), new ItemBox(0, 0.6, 0.4, 0.1, 0.9), new ItemBox(0, -0.1, 0.4, 0.6, 1.2) })
         {
@@ -532,6 +534,58 @@ public class PlanTests
                 }
             }
         }
+    }
+
+    [Theory]
+    [InlineData(RoomType.OpenPlan, 6.0, 7.0, "sink base cabinet with a sink and tap", "three-seat sofa", "dining table")]
+    [InlineData(RoomType.Hallway, 1.8, 4.5, "shoe cabinet", "entryway bench", "coat hook rail")]
+    [InlineData(RoomType.Laundry, 2.4, 2.5, "washing machine", "tumble dryer", "utility base cabinet with a deep sink and tap")]
+    [InlineData(RoomType.WalkInCloset, 3.0, 3.0, "built-in wardrobes", "open shelving with a hanging rail", "dressing table")]
+    [InlineData(RoomType.Studio, 5.0, 6.0, "double bed", "cooker", "three-seat sofa")]
+    public void A_new_room_type_starts_with_its_main_furniture(RoomType type, double width, double length, string first, string second, string third)
+    {
+        var catalog = new EmbeddedObjectCatalog();
+        var items = StarterLayout.For(type, width, length, 2.6, catalog.ForRoom(type));
+
+        Assert.All(new[] { first, second, third }, label => Assert.Contains(items, i => i.Label == label));
+    }
+
+    [Theory]
+    [InlineData(RoomType.Kitchen)]
+    [InlineData(RoomType.OpenPlan)]
+    [InlineData(RoomType.Studio)]
+    public void A_cooker_always_gets_its_hood_even_when_windows_fill_the_back_wall(RoomType type)
+    {
+        var catalog = new EmbeddedObjectCatalog();
+
+        foreach (var (width, length) in new[] { (3.0, 3.5), (4.0, 5.0), (5.0, 6.0), (6.0, 7.0), (8.0, 4.0) })
+        {
+            var items = StarterLayout.For(type, width, length, 2.6, catalog.ForRoom(type));
+            var cooker = items.SingleOrDefault(i => i.Label == "cooker");
+            var hood = items.SingleOrDefault(i => i.Label == "cooker hood");
+
+            Assert.True(cooker is not null, $"{type} {width}×{length}: no cooker");
+            Assert.True(hood is not null, $"{type} {width}×{length}: no hood over the cooker");
+            Assert.Equal(cooker.Rotation == 90 ? (int)PlanWall.Right : (int)PlanWall.Back, hood.Wall);
+        }
+    }
+
+    [Fact]
+    public void A_room_type_borrows_other_rooms_objects_and_is_named_in_words()
+    {
+        var catalog = new EmbeddedObjectCatalog();
+        var openPlan = catalog.ForRoom(RoomType.OpenPlan).Select(o => o.Key).ToList();
+        var kitchenSink = catalog.ForRoom(RoomType.Kitchen).Single(o => o.Key == "sink-unit");
+        var openPlanSink = catalog.ForRoom(RoomType.OpenPlan).Single(o => o.Key == "sink-unit");
+
+        // The open-plan room offers the kitchen's units, the dining room's table and the living room's sofa, as they are.
+        Assert.Contains("sink-unit", openPlan);
+        Assert.Contains("dining-table", openPlan);
+        Assert.Contains("sofa", openPlan);
+        Assert.Equal((kitchenSink.Label, kitchenSink.Width, kitchenSink.Worktop), (openPlanSink.Label, openPlanSink.Width, openPlanSink.Worktop));
+        Assert.Equal("walk-in closet", PlanPrompt.RoomWords(RoomType.WalkInCloset));
+        Assert.Equal("kitchen, dining and living room in one open space", PlanPrompt.RoomWords(RoomType.OpenPlan));
+        Assert.Equal("living room", PlanPrompt.RoomWords(RoomType.LivingRoom));
     }
 
     [Fact]

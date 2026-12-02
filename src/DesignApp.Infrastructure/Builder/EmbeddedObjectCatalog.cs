@@ -13,7 +13,9 @@ namespace DesignApp.Infrastructure.Builder;
 /// The room builder's common objects, read once from the embedded <c>Builder/catalog.json</c>: for each room type,
 /// its most common objects with their usual sizes (centimetres) and colors, after the windows and doors every room has.
 /// Each object comes in variations (shapes and sizes); the first one is the object as it is first offered. Its
-/// materials are a named list of the file's <c>materials</c> (such as "upholstery"), shared by objects alike.
+/// materials are a named list of the file's <c>materials</c> (such as "upholstery"), shared by objects alike. A room
+/// type can borrow another's objects by key (the file's <c>borrows</c>): an open-plan room offers the kitchen's units,
+/// the dining room's table and the living room's sofa, each written once.
 /// </summary>
 internal sealed class EmbeddedObjectCatalog : IObjectCatalog
 {
@@ -22,7 +24,9 @@ internal sealed class EmbeddedObjectCatalog : IObjectCatalog
     private readonly Dictionary<RoomType, IReadOnlyList<CatalogObject>> _byRoom;
 
     /// <summary>Reads the catalog from this assembly.</summary>
-    /// <exception cref="InvalidDataException">The catalog is missing, malformed, or misses a room type.</exception>
+    /// <exception cref="InvalidDataException">
+    /// The catalog is missing, malformed, misses a room type, or borrows an object that isn't there or one a room already has.
+    /// </exception>
     public EmbeddedObjectCatalog()
     {
         var assembly = typeof(EmbeddedObjectCatalog).Assembly;
@@ -34,10 +38,31 @@ internal sealed class EmbeddedObjectCatalog : IObjectCatalog
         _byRoom = Enum.GetValues<RoomType>().ToDictionary(
             type => type,
             type => (IReadOnlyList<CatalogObject>)file.EveryRoom
-                .Concat(file.Rooms.TryGetValue(type, out var objects) ? objects : throw new InvalidDataException($"The catalog has no {type}."))
+                .Concat(OwnAndBorrowed(file, type))
                 .Select(o => ToObject(o, file.Materials))
                 .ToList()
                 .AsReadOnly());
+    }
+
+    /// <summary>A room type's objects: those it borrows from other room types first, in the file's order, then its own.</summary>
+    /// <param name="file">The file.</param>
+    /// <param name="type">The room type.</param>
+    /// <exception cref="InvalidDataException">The room type is missing, or borrows an object that isn't there or twice.</exception>
+    private static List<CatalogFileObject> OwnAndBorrowed(CatalogFile file, RoomType type)
+    {
+        var own = file.Rooms.TryGetValue(type, out var objects) ? objects : throw new InvalidDataException($"The catalog has no {type}.");
+        var borrowed = (file.Borrows?.GetValueOrDefault(type) ?? [])
+            .SelectMany(from => from.Value.Select(key => (file.Rooms.GetValueOrDefault(from.Key) ?? []).FirstOrDefault(o => o.Key == key)
+                ?? throw new InvalidDataException($"The catalog's {type} borrows {key}, which {from.Key} hasn't got.")))
+            .ToList();
+        var all = borrowed.Concat(own).ToList();
+
+        if (all.GroupBy(o => o.Key).FirstOrDefault(g => g.Count() > 1) is { } twice)
+        {
+            throw new InvalidDataException($"The catalog's {type} has {twice.Key} twice.");
+        }
+
+        return all;
     }
 
     /// <inheritdoc/>
@@ -83,7 +108,9 @@ internal sealed class EmbeddedObjectCatalog : IObjectCatalog
     /// <param name="EveryRoom">The windows and doors.</param>
     /// <param name="Rooms">The objects of each room type.</param>
     /// <param name="Materials">The material lists objects choose from, by name (such as "upholstery").</param>
-    private sealed record CatalogFile(List<CatalogFileObject> EveryRoom, Dictionary<RoomType, List<CatalogFileObject>> Rooms, Dictionary<string, List<string>> Materials);
+    /// <param name="Borrows">For a room type, the keys of the objects it offers from each other room type, if any.</param>
+    private sealed record CatalogFile(List<CatalogFileObject> EveryRoom, Dictionary<RoomType, List<CatalogFileObject>> Rooms, Dictionary<string, List<string>> Materials,
+        Dictionary<RoomType, Dictionary<RoomType, List<string>>>? Borrows = null);
 
     /// <summary>One object as the file stores it.</summary>
     /// <param name="Key">Its id within the room type.</param>

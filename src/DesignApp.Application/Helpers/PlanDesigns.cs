@@ -118,11 +118,11 @@ public sealed class PlanDesigns(IDesignRepository designs, IPlanRepository plans
         return null;
     }
 
-    /// <summary>A new design's name: the plan's, or its room type in words ("Living room").</summary>
+    /// <summary>A new design's name: the plan's, or its room type in words ("Living room", "Open-plan living").</summary>
     /// <param name="plan">The plan.</param>
     private static string NameOf(RoomPlan plan)
     {
-        var words = PlanPrompt.Words(plan.RoomType.ToString());
+        var words = Constants.Builder.DesignNames.GetValueOrDefault(plan.RoomType) ?? PlanPrompt.RoomWords(plan.RoomType);
         var name = string.IsNullOrWhiteSpace(plan.Name) ? char.ToUpperInvariant(words[0]) + words[1..] : plan.Name.Trim();
 
         return name.Length > Domain.Constants.Designs.MaxNameLength ? name[..Domain.Constants.Designs.MaxNameLength] : name;
