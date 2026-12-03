@@ -293,6 +293,9 @@ public static class Constants
         /// <summary>A built room's cabinet fronts, handles, hardware, sink, tap, basin or tile pattern isn't one of the choices.</summary>
         public const string PlanFittings = "Choose the cabinet fronts, handles, hardware, sink, tap, basin and tile pattern from the lists.";
 
+        /// <summary>An unsupported object design style.</summary>
+        public const string PlanObjectStyle = "Choose an object style from the list.";
+
         /// <summary>An object's sheen that isn't matte, satin or gloss.</summary>
         public const string PlanSheen = "Choose matte, satin or gloss for an object's sheen.";
 
@@ -556,6 +559,393 @@ public static class Constants
         VerticalStack,
         /// <summary>Large-format tiles, about 60 × 120 cm.</summary>
         LargeFormat,
+    }
+
+    /// <summary>The design style of an individual catalog piece.</summary>
+    public enum ObjectStyle
+    {
+        /// <summary>Modern design.</summary>
+        Modern,
+        /// <summary>Traditional design.</summary>
+        Traditional,
+        /// <summary>Scandinavian design.</summary>
+        Scandinavian,
+        /// <summary>MidCentury design.</summary>
+        MidCentury,
+        /// <summary>Industrial design.</summary>
+        Industrial,
+        /// <summary>Coastal design.</summary>
+        Coastal,
+        /// <summary>Farmhouse design.</summary>
+        Farmhouse,
+        /// <summary>Bohemian design.</summary>
+        Bohemian,
+        /// <summary>Transitional design.</summary>
+        Transitional,
+        /// <summary>Rustic design.</summary>
+        Rustic,
+        /// <summary>Glam design.</summary>
+        Glam,
+
+        /// <summary>Bench seat with slim arms.</summary>
+        BenchSeat,
+
+        /// <summary>Rolled arms with button backs.</summary>
+        RolledTufted,
+
+        /// <summary>Loose pillow backs with wide arms.</summary>
+        PillowBack,
+
+        /// <summary>Track arms with divided cushions.</summary>
+        TrackArms,
+
+        /// <summary>Channel-stitched back with rounded arms.</summary>
+        ChannelBack,
+
+        /// <summary>Crossed trestle with thick top.</summary>
+        CrossedTrestle,
+
+        /// <summary>Metal frame with glass top.</summary>
+        MetalGlass,
+
+        /// <summary>Pedestal base with beveled top.</summary>
+        PedestalTop,
+
+        /// <summary>Open lower shelf with solid top.</summary>
+        OpenShelf,
+
+        /// <summary>Concealed drawer with slab top.</summary>
+        DrawerStorage,
+
+        /// <summary>Open media shelves with low plinth.</summary>
+        OpenMedia,
+
+        /// <summary>Slatted doors with center bay.</summary>
+        SlattedMedia,
+
+        /// <summary>Wide drawers with raised legs.</summary>
+        DrawerMedia,
+
+        /// <summary>Glass doors with metal base.</summary>
+        GlassMedia,
+
+        /// <summary>Framed doors with open equipment shelf.</summary>
+        ShakerMedia,
+
+        /// <summary>Double border and inset field.</summary>
+        BorderedRug,
+
+        /// <summary>Wide bands and contrast stripes.</summary>
+        StripedRug,
+
+        /// <summary>Diamond lattice and inset border.</summary>
+        DiamondRug,
+
+        /// <summary>Ribbed weave and tonal bands.</summary>
+        RibbedRug,
+
+        /// <summary>Central medallion and corner accents.</summary>
+        MedallionRug,
+
+        /// <summary>Open back and equal shelves.</summary>
+        OpenBookcase,
+
+        /// <summary>Cube compartments and full back.</summary>
+        GridBookcase,
+
+        /// <summary>Leaning sides and stepped shelves.</summary>
+        LadderBookcase,
+
+        /// <summary>Low drawers and open upper shelves.</summary>
+        DrawerBookcase,
+
+        /// <summary>Offset dividers and mixed shelf heights.</summary>
+        AsymmetricBookcase,
+
+        /// <summary>Drum shade and enclosed diffuser.</summary>
+        DrumShade,
+
+        /// <summary>Tapered shade and open underside.</summary>
+        ConeShade,
+
+        /// <summary>Opal globe and collar mount.</summary>
+        GlobeShade,
+
+        /// <summary>Pleated shade and rolled rim.</summary>
+        PleatedShade,
+
+        /// <summary>Open cage and exposed bulb.</summary>
+        CageShade,
+
+        /// <summary>Straight ceramic pot and saucer.</summary>
+        CylinderPlanter,
+
+        /// <summary>Tapered pot and rolled rim.</summary>
+        TaperedPlanter,
+
+        /// <summary>Low bowl and raised foot.</summary>
+        BowlPlanter,
+
+        /// <summary>Raised planter and open frame.</summary>
+        RaisedPlanter,
+
+        /// <summary>Woven basket and banded rim.</summary>
+        WovenPlanter,
+
+        /// <summary>Edge-to-edge screen and slim bezel.</summary>
+        SlimScreen,
+
+        /// <summary>Picture-frame bezel and matte inset.</summary>
+        FramedScreen,
+
+        /// <summary>Raised screen and integrated soundbar.</summary>
+        SoundbarScreen,
+
+        /// <summary>Deep surround and recessed screen.</summary>
+        RecessedScreen,
+
+        /// <summary>Floating screen and light halo.</summary>
+        BacklitScreen,
+
+        /// <summary>Piped edges and single cushion.</summary>
+        PipedCushion,
+
+        /// <summary>Button tufting and deep seams.</summary>
+        TuftedCushion,
+
+        /// <summary>Channel quilting and segmented top.</summary>
+        ChanneledCushion,
+
+        /// <summary>Stacked pads and contrast band.</summary>
+        LayeredCushion,
+
+        /// <summary>Boxed edges and stitched corners.</summary>
+        BoxedCushion,
+
+        /// <summary>Spindle back and open sides.</summary>
+        SpindleChair,
+
+        /// <summary>Slatted back and shaped seat.</summary>
+        SlatChair,
+
+        /// <summary>Wraparound shell and tapered legs.</summary>
+        ShellChair,
+
+        /// <summary>Padded back and cushioned seat.</summary>
+        UpholsteredChair,
+
+        /// <summary>Open arms and framed back.</summary>
+        ArmChair,
+
+        /// <summary>Deep mantel and inset firebox.</summary>
+        MantelFire,
+
+        /// <summary>Wide firebox and flush surround.</summary>
+        LinearFire,
+
+        /// <summary>Glazed stove and raised feet.</summary>
+        StoveFire,
+
+        /// <summary>Raised hearth and framed opening.</summary>
+        HearthFire,
+
+        /// <summary>Arched firebox and projecting shelf.</summary>
+        ArchedFire,
+
+        /// <summary>Open weave and side handles.</summary>
+        OpenBasket,
+
+        /// <summary>Fitted lid and loop handle.</summary>
+        LiddedBasket,
+
+        /// <summary>Open wire frame and raised rim.</summary>
+        WireBasket,
+
+        /// <summary>Solid weave and tall handles.</summary>
+        HandledBasket,
+
+        /// <summary>Fabric lining and folded rim.</summary>
+        LinedBasket,
+
+        /// <summary>Unbroken pane and narrow frame.</summary>
+        PictureWindow,
+
+        /// <summary>Paired casements and center mullion.</summary>
+        CasementWindow,
+
+        /// <summary>Double sash and meeting rail.</summary>
+        SashWindow,
+
+        /// <summary>Divided panes and deep rails.</summary>
+        GridWindow,
+
+        /// <summary>Upper transom and wide lower panes.</summary>
+        TransomWindow,
+
+        /// <summary>Flush slab and lever handle.</summary>
+        FlushDoor,
+
+        /// <summary>Two inset panels and square rails.</summary>
+        ShakerDoor,
+
+        /// <summary>Glazed upper panel and solid base.</summary>
+        GlazedDoor,
+
+        /// <summary>Vertical boards and pull handle.</summary>
+        PlankDoor,
+
+        /// <summary>Three stacked panels and stepped trim.</summary>
+        ThreePanelDoor,
+
+        /// <summary>Flush reveal and narrow edge.</summary>
+        FlushReveal,
+
+        /// <summary>Deep reveal and broad casing.</summary>
+        DeepReveal,
+
+        /// <summary>Stepped casing and inner bead.</summary>
+        BeadedReveal,
+
+        /// <summary>Contrast lining and squared edges.</summary>
+        LinedReveal,
+
+        /// <summary>Side pilasters and raised cap.</summary>
+        PilasterReveal,
+
+        /// <summary>Thin frame and full-size face.</summary>
+        SlimFrame,
+
+        /// <summary>Wide mat and narrow outer frame.</summary>
+        MattedFrame,
+
+        /// <summary>Beveled surround and inset face.</summary>
+        BeveledFrame,
+
+        /// <summary>Double frame and contrasting inner rim.</summary>
+        DoubleFrame,
+
+        /// <summary>Deep gallery frame and floated face.</summary>
+        GalleryFrame,
+
+        /// <summary>Floating slab and hidden mount.</summary>
+        FloatingShelf,
+
+        /// <summary>Visible brackets and solid shelf.</summary>
+        BracketShelf,
+
+        /// <summary>Box frame and deep ledge.</summary>
+        BoxShelf,
+
+        /// <summary>Raised front rail and shallow ledge.</summary>
+        RailShelf,
+
+        /// <summary>Two tiers and open sides.</summary>
+        TierShelf,
+
+        /// <summary>Round columns and exposed headers.</summary>
+        ColumnRadiator,
+
+        /// <summary>Flat panel and narrow ribs.</summary>
+        PanelRadiator,
+
+        /// <summary>Horizontal tubes and open gaps.</summary>
+        TubeRadiator,
+
+        /// <summary>Vertical fins and recessed frame.</summary>
+        FinRadiator,
+
+        /// <summary>Slatted cover and top ledge.</summary>
+        CoverRadiator,
+
+        /// <summary>Plain dial and baton hands.</summary>
+        MinimalClock,
+
+        /// <summary>Bold hour marks and raised rim.</summary>
+        StationClock,
+
+        /// <summary>Roman numerals and stepped bezel.</summary>
+        RomanClock,
+
+        /// <summary>Square surround and inset round dial.</summary>
+        SquareClock,
+
+        /// <summary>Lower pendulum and raised dial.</summary>
+        PendulumClock,
+
+        /// <summary>Flush lip and open recess.</summary>
+        PlainNiche,
+
+        /// <summary>Contrast lining and deep edge.</summary>
+        LinedNiche,
+
+        /// <summary>One shelf and open lower bay.</summary>
+        SingleNiche,
+
+        /// <summary>Three levels and inset ledges.</summary>
+        TierNiche,
+
+        /// <summary>Concealed upper light and stepped edge.</summary>
+        LitNiche,
+
+        /// <summary>Single outlet and flush front.</summary>
+        SlotVent,
+
+        /// <summary>Open louvers and projecting grille.</summary>
+        LouverVent,
+
+        /// <summary>Split fascia and lower outlet.</summary>
+        PanelVent,
+
+        /// <summary>Perforated grille and solid sides.</summary>
+        PerforatedVent,
+
+        /// <summary>Wide linear outlet and contrasting trim.</summary>
+        LinearVent,
+
+        /// <summary>Trimless aperture and recessed lens.</summary>
+        TrimlessSpot,
+
+        /// <summary>Deep reflector and ring trim.</summary>
+        ReflectorSpot,
+
+        /// <summary>Ribbed baffle and recessed lens.</summary>
+        BaffleSpot,
+
+        /// <summary>Tilting head and open ring.</summary>
+        AdjustableSpot,
+
+        /// <summary>Flush diffuser and broad bezel.</summary>
+        DiffusedSpot,
+
+        /// <summary>Cylinder heads and slim rail.</summary>
+        CylinderTrack,
+
+        /// <summary>Globe heads and individual collars.</summary>
+        GlobeTrack,
+
+        /// <summary>Cone shades and swiveling stems.</summary>
+        ConeTrack,
+
+        /// <summary>Linear diffuser and low rail.</summary>
+        BarTrack,
+
+        /// <summary>Square heads and adjustable mounts.</summary>
+        BoxTrack,
+
+        /// <summary>Smooth shaft and flush ends.</summary>
+        SmoothColumn,
+
+        /// <summary>Fluted shaft and raised base.</summary>
+        FlutedColumn,
+
+        /// <summary>Inset panels and capped top.</summary>
+        PaneledColumn,
+
+        /// <summary>Segmented shaft and raised bands.</summary>
+        BandedColumn,
+
+        /// <summary>Tapered shaft and projecting plinth.</summary>
+        TaperedColumn,
     }
 
     /// <summary>How shiny an object's surface is.</summary>

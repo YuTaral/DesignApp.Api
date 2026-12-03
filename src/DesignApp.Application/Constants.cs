@@ -294,8 +294,8 @@ public static class Constants
             {
                 return $"Photorealistic real-estate interior photograph of a {room}, shot on a full-frame camera with a 24 mm lens, " +
                     "with level vertical lines. The image is only a layout sketch of this photo: keep its camera position, angle " +
-                    "and framing, and each object's place, size and outline exactly as in it, but none of its look; every " +
-                    "material, surface, light and shadow looks like a real photograph. Do not zoom out or show more of the room.";
+                    "and framing. Preserve each object's place, size, outline and visible construction. Give the same " +
+                    "surfaces realistic materials, lighting and shadows. Do not zoom out or show more of the room.";
             }
 
             /// <summary>
@@ -307,8 +307,8 @@ public static class Constants
             {
                 return $"Photorealistic real-estate interior photograph of the same {room}, from exactly the camera position, angle " +
                     "and framing of the first image, with level vertical lines; do not zoom out or show more of the room. The first " +
-                    "image is only a layout sketch of this view: keep each object's place, size and outline from it, but none of " +
-                    "its look. The second image is a photograph of this same room taken from another camera position: every object, " +
+                    "image is a layout sketch of this view: preserve each object's place, size, outline and construction. " +
+                    "The second image is a photograph of this same room taken from another camera position: every object, " +
                     "its materials, colors, patterns and decorations, and the walls, floor and light look exactly as they do in the " +
                     "second image, now seen from the first image's camera. Take only their look from the second image, never its " +
                     "camera or framing. Each object is copied from its box in the second image into its box in this view, and only there: " +
@@ -327,6 +327,86 @@ public static class Constants
 
             /// <summary>Said last in a Realistic photo's prompt, instead of <see cref="KeepColors"/>.</summary>
             public const string RealisticKeepColors = "Every object keeps the color and material described for it.";
+
+            /// <summary>Constrains photographic changes when the visible room has a construction preset.</summary>
+            public const string KeepConstruction =
+                "Keep the designed construction of each object. Preserve separate cushions, gaps, dividers, support legs and hardware where visible. " +
+                "Keep the same number and arrangement of parts, and retain every plain wall and existing opening. Keep any fully visible object inside the frame. Add no new windows or doors.";
+
+            /// <summary>Introduces visible construction details that are particularly easy to lose.</summary>
+            public const string ConstructionHeading = " Match these designed details exactly: ";
+
+            /// <summary>Keeps off-camera openings out of views with uninterrupted walls.</summary>
+            public const string UninterruptedWalls =
+                "This camera view shows zero windows and zero doors. Keep each visible wall uninterrupted. " +
+                "Daylight comes only from outside the frame; show no glass, window frames, wall openings or doorways.";
+
+            /// <summary>Preserves the bookcase's solid side when the open front faces away from the camera.</summary>
+            public const string AsymmetricBookcaseSide = "Keep the bookcase turned as shown. Its visible side is a single solid panel from top to bottom; the compartments are on the front and stay out of view.";
+
+            /// <summary>Distinguishes sofa channels from seat tufting or a bench cushion.</summary>
+            public const string ChannelBackDetail = "On the channel-back sofa, keep the vertical channels on the backrest and each separate smooth seat cushion shown, including all seams between cushions.";
+
+            /// <summary>Distinguishes the diamond rug from a connected lattice.</summary>
+            public const string DiamondRugDetail = "The diamond rug has nine separate solid diamonds in three rows of three, with plain gaps between them and two inset borders.";
+
+            /// <summary>Preserves the bookcase's visible shelf and divider arrangement.</summary>
+            public const string AsymmetricBookcaseDetail = "The asymmetric bookcase has compartments of different heights, with dividers alternating left and right on successive levels.";
+
+            /// <summary>Preserves the visible gap beneath the pot.</summary>
+            public const string RaisedPlanterDetail = "The raised planter sits on four slim legs with a visible open gap between the pot and the floor.";
+
+            /// <summary>Identifies the soundbar as a part of the TV rather than a separate object on the cabinet.</summary>
+            public const string SoundbarScreenDetail = "Keep the slim integrated soundbar directly below the screen as the TV frame's bottom bezel. Its ends align with both screen edges; it has no gap and is not a separate speaker.";
+
+            /// <summary>Keeps Roman numerals on the existing clock face.</summary>
+            public const string RomanClockDetail = "Keep the Roman hour numerals on the wall clock's dial.";
+
+            /// <summary>Keeps recessed spotlight layouts separate from rail-mounted fittings.</summary>
+            public const string SeparateRecessedSpots =
+                "Each recessed light is an individual round opening set directly into the continuous ceiling. Keep only the specified count and spacing. There is no track, plate, crossbar, hanging stem or projecting housing.";
+
+            /// <summary>Preserves the ceiling connection of a flush fixture.</summary>
+            public const string FlushLightDetail = "The flush ceiling fixture is mounted directly against the ceiling with no cord, stem or gap.";
+
+            /// <summary>Preserves separate mounting points for a pair of sconces.</summary>
+            public const string SconcePairDetail = "Keep the pair as two separate matching wall sconces with one backplate and one shade each, spaced apart.";
+
+            /// <summary>Retains the sliding door's side-by-side panes.</summary>
+            public const string SliderDetail = "Keep the sliding glass door's two full-height panes and their vertical meeting stile. There is no horizontal sash rail or additional divider.";
+
+            /// <summary>Retains the uninterrupted glazed curve above an arched casement.</summary>
+            public const string ArchedCasementDetail = "The casement's center mullion continues to the curved frame. There is no horizontal rail below the arch.";
+
+            /// <summary>Retains only the visible horizontal meeting rail of the selected window.</summary>
+            public const string ArchedRailDetail = "Keep only the shown horizontal rail. The glazing follows the continuous arch above it, without a second rail at the spring line.";
+
+            /// <summary>Retains the direction of sewn channels.</summary>
+            public const string ChannelCushionDetail = "Keep parallel sewn channels running continuously across the cushion. There are no cross-seams or diamond tufting.";
+
+            /// <summary>Retains drawers without splitting them into paired panels.</summary>
+            public const string FullWidthDrawers = "Keep two stacked full-width drawers, each with a single uninterrupted front. There is no vertical seam or center divider.";
+
+            /// <summary>Retains the clear gaps around shelves and between tiers.</summary>
+            public const string OpenTierDetail = "Keep two open shelves at the close spacing shown, with empty space between them and no end panels, center dividers or doors.";
+
+            /// <summary>Retains a shelf-free recess as part of the wall.</summary>
+            public const string OpenNicheDetail = "The opening is a recess built into the surrounding wall, with an uninterrupted back and open interior. There is no shelf or separate cabinet.";
+
+            /// <summary>Retains the open fabric-lined basket mouth.</summary>
+            public const string BasketLiningDetail = "The open basket has a fabric liner folded evenly over the rim. It has no lid or fabric hanging down the outside.";
+
+            /// <summary>Distinguishes a floor lamp's single shade from its shadow.</summary>
+            public const string SingleCageDetail = "The floor lamp carries one open cage shade and one bulb. Keep the support beneath it bare and unbroken.";
+
+            /// <summary>Catalog name of the floor-to-ceiling sliding aperture.</summary>
+            public const string SlidingGlassDoor = "sliding glass door";
+
+            /// <summary>Catalog name of the paired wall light.</summary>
+            public const string WallSconcePair = "pair of wall sconces";
+
+            /// <summary>The generic name for a niche whose preset removes its shelves.</summary>
+            public const string ShelfFreeNiche = "wall niche";
 
             /// <summary>
             /// A color's hex code after its name, " (#8A9A84)", which a Realistic prompt leaves out: the colors' names say

@@ -73,6 +73,10 @@ public static partial class PlanPrompt
         var decorated = standing.Concat(openings).Concat(mounted).Any(seen => !seen.Item.Decorations.IsEmpty);
         var realistic = look == PhotoLook.Realistic;
         var room = RoomWords(plan.RoomType);
+        var construction = standing.Concat(openings).Concat(mounted).Concat(ceiling)
+            .Select(seen => seen.Item)
+            .Where(item => item.Style is >= ObjectStyle.BenchSeat)
+            .ToList();
 
         text.Append((realistic, referenced) switch
         {
@@ -92,6 +96,23 @@ public static partial class PlanPrompt
         if (instructions?.Trim().TrimEnd('.') is { Length: > 0 } extra)
         {
             text.Append(culture, $" {B.Prompt.Extra(extra)}");
+        }
+
+        if (construction.Count > 0)
+        {
+            text.Append(culture, $" {B.Prompt.KeepConstruction}");
+            if (openings.Count == 0)
+            {
+                text.Append(culture, $" {B.Prompt.UninterruptedWalls}");
+            }
+
+            var details = construction.Select(item => PresetDetail(item, frame)).OfType<string>().Distinct().ToList();
+
+            if (details.Count > 0)
+            {
+                text.Append(B.Prompt.ConstructionHeading);
+                text.Append(string.Join(" ", details));
+            }
         }
 
         text.Append(culture, $" {B.Prompt.Room(Cm(frame.Across), Cm(frame.Deep), Cm(plan.Height * 100))}");
@@ -299,7 +320,9 @@ public static partial class PlanPrompt
             : B.Prompt.Size(Cm(across), Cm(deep), Cm(item.Height));
         var appliance = IsAppliance(item) ? B.Prompt.Appliance : "";
 
-        return B.Prompt.Standing(Label(item), Looks(item), Cm(fromLeft), Cm(fromFar), size) + Outline(item, frame) + appliance + facing;
+        var showConstruction = item.Style != ObjectStyle.AsymmetricBookcase || ShowsFront(item, frame);
+
+        return B.Prompt.Standing(Label(item, showConstruction), Looks(item), Cm(fromLeft), Cm(fromFar), size) + Outline(item, frame) + appliance + facing;
     }
 
     /// <summary>
@@ -378,7 +401,9 @@ public static partial class PlanPrompt
             _ => "",
         };
 
-        return B.Prompt.Ceiling(Named(item) + count, Cm(fromLeft), Cm(fromFar), Cm(across), Cm(deep), Cm(item.Height));
+        var placement = B.Prompt.Ceiling(Named(item) + count, Cm(fromLeft), Cm(fromFar), Cm(across), Cm(deep), Cm(item.Height));
+
+        return item.Shape is ItemShape.Spotlight ? $"{placement}. {B.Prompt.SeparateRecessedSpots}" : placement;
     }
 
     /// <summary>Whether a lamp or light is on, after its description; nothing for what gives no light.</summary>
@@ -706,9 +731,207 @@ public static partial class PlanPrompt
 
     /// <summary>An object's name without a material it isn't made of (see <see cref="NameMaterials"/>).</summary>
     /// <param name="item">The object.</param>
-    private static string Label(PlanItem item)
+    /// <param name="showConstruction">Whether the construction features are visible from this angle.</param>
+    private static string Label(PlanItem item, bool showConstruction = true)
     {
-        return NameMaterials.Fitted(item.Label, item.Material);
+        var name = NameMaterials.Fitted(item.Label, item.Material);
+
+        if (item.Shape is ItemShape.Niche && item.Style is ObjectStyle.PlainNiche or ObjectStyle.LinedNiche)
+        {
+            name = B.Prompt.ShelfFreeNiche;
+        }
+
+        if (item.Shape is ItemShape.Window && item.Style is not null && item.Label.Equals(B.Prompt.SlidingGlassDoor, StringComparison.OrdinalIgnoreCase))
+        {
+            return name;
+        }
+
+        if (!showConstruction)
+        {
+            return name;
+        }
+
+
+        var style = item.Style switch
+        {
+            ObjectStyle.MidCentury => "mid-century modern",
+            ObjectStyle.BenchSeat => "bench seat, slim arms",
+            ObjectStyle.RolledTufted => "rolled arms, button backs",
+            ObjectStyle.PillowBack => "loose pillow backs, wide arms",
+            ObjectStyle.TrackArms => "track arms, divided cushions",
+            ObjectStyle.ChannelBack => "channel-stitched back, rounded arms",
+            ObjectStyle.CrossedTrestle => "crossed trestle, thick top",
+            ObjectStyle.MetalGlass => "metal frame, glass top",
+            ObjectStyle.PedestalTop => "pedestal base, beveled top",
+            ObjectStyle.OpenShelf => "open lower shelf, solid top",
+            ObjectStyle.DrawerStorage => "concealed drawer, slab top",
+            ObjectStyle.OpenMedia => "open media shelves, low plinth",
+            ObjectStyle.SlattedMedia => "slatted doors, center bay",
+            ObjectStyle.DrawerMedia => "wide drawers, raised legs",
+            ObjectStyle.GlassMedia => "glass doors, metal base",
+            ObjectStyle.ShakerMedia => "framed doors, open equipment shelf",
+            ObjectStyle.BorderedRug => "double border, inset field",
+            ObjectStyle.StripedRug => "wide bands, contrast stripes",
+            ObjectStyle.DiamondRug => "diamond lattice, inset border",
+            ObjectStyle.RibbedRug => "ribbed weave, tonal bands",
+            ObjectStyle.MedallionRug => "central medallion, corner accents",
+            ObjectStyle.OpenBookcase => "open back, equal shelves",
+            ObjectStyle.GridBookcase => "cube compartments, full back",
+            ObjectStyle.LadderBookcase => "leaning sides, stepped shelves",
+            ObjectStyle.DrawerBookcase => "low drawers, open upper shelves",
+            ObjectStyle.AsymmetricBookcase => "offset dividers, mixed shelf heights",
+            ObjectStyle.DrumShade => "drum shade, enclosed diffuser",
+            ObjectStyle.ConeShade => "tapered shade, open underside",
+            ObjectStyle.GlobeShade => "opal globe, collar mount",
+            ObjectStyle.PleatedShade => "pleated shade, rolled rim",
+            ObjectStyle.CageShade => "open cage, exposed bulb",
+            ObjectStyle.CylinderPlanter => "straight ceramic pot, saucer",
+            ObjectStyle.TaperedPlanter => "tapered pot, rolled rim",
+            ObjectStyle.BowlPlanter => "low bowl, raised foot",
+            ObjectStyle.RaisedPlanter => "raised planter, open frame",
+            ObjectStyle.WovenPlanter => "woven basket, banded rim",
+            ObjectStyle.SlimScreen => "edge-to-edge screen, slim bezel",
+            ObjectStyle.FramedScreen => "picture-frame bezel, matte inset",
+            ObjectStyle.SoundbarScreen => "raised screen, integrated soundbar",
+            ObjectStyle.RecessedScreen => "deep surround, recessed screen",
+            ObjectStyle.BacklitScreen => "floating screen, light halo",
+            ObjectStyle.PipedCushion => "piped edges, single cushion",
+            ObjectStyle.TuftedCushion => "button tufting, deep seams",
+            ObjectStyle.ChanneledCushion => "channel quilting, segmented top",
+            ObjectStyle.LayeredCushion => "stacked pads, contrast band",
+            ObjectStyle.BoxedCushion => "boxed edges, stitched corners",
+            ObjectStyle.SpindleChair => "spindle back, open sides",
+            ObjectStyle.SlatChair => "slatted back, shaped seat",
+            ObjectStyle.ShellChair => "wraparound shell, tapered legs",
+            ObjectStyle.UpholsteredChair => "padded back, cushioned seat",
+            ObjectStyle.ArmChair => "open arms, framed back",
+            ObjectStyle.MantelFire => "deep mantel, inset firebox",
+            ObjectStyle.LinearFire => "wide firebox, flush surround",
+            ObjectStyle.StoveFire => "glazed stove, raised feet",
+            ObjectStyle.HearthFire => "raised hearth, framed opening",
+            ObjectStyle.ArchedFire => "arched firebox, projecting shelf",
+            ObjectStyle.OpenBasket => "open weave, side handles",
+            ObjectStyle.LiddedBasket => "fitted lid, loop handle",
+            ObjectStyle.WireBasket => "open wire frame, raised rim",
+            ObjectStyle.HandledBasket => "solid weave, tall handles",
+            ObjectStyle.LinedBasket => "fabric lining, folded rim",
+            ObjectStyle.PictureWindow => "unbroken pane, narrow frame",
+            ObjectStyle.CasementWindow => "paired casements, center mullion",
+            ObjectStyle.SashWindow => "double sash, meeting rail",
+            ObjectStyle.GridWindow => "divided panes, deep rails",
+            ObjectStyle.TransomWindow => "upper transom, wide lower panes",
+            ObjectStyle.FlushDoor => "flush slab, lever handle",
+            ObjectStyle.ShakerDoor => "two inset panels, square rails",
+            ObjectStyle.GlazedDoor => "glazed upper panel, solid base",
+            ObjectStyle.PlankDoor => "vertical boards, pull handle",
+            ObjectStyle.ThreePanelDoor => "three stacked panels, stepped trim",
+            ObjectStyle.FlushReveal => "flush reveal, narrow edge",
+            ObjectStyle.DeepReveal => "deep reveal, broad casing",
+            ObjectStyle.BeadedReveal => "stepped casing, inner bead",
+            ObjectStyle.LinedReveal => "contrast lining, squared edges",
+            ObjectStyle.PilasterReveal => "side pilasters, raised cap",
+            ObjectStyle.SlimFrame => "thin frame, full-size face",
+            ObjectStyle.MattedFrame => "wide mat, narrow outer frame",
+            ObjectStyle.BeveledFrame => "beveled surround, inset face",
+            ObjectStyle.DoubleFrame => "double frame, contrasting inner rim",
+            ObjectStyle.GalleryFrame => "deep gallery frame, floated face",
+            ObjectStyle.FloatingShelf => "floating slab, hidden mount",
+            ObjectStyle.BracketShelf => "visible brackets, solid shelf",
+            ObjectStyle.BoxShelf => "box frame, deep ledge",
+            ObjectStyle.RailShelf => "raised front rail, shallow ledge",
+            ObjectStyle.TierShelf => "two tiers, open sides",
+            ObjectStyle.ColumnRadiator => "round columns, exposed headers",
+            ObjectStyle.PanelRadiator => "flat panel, narrow ribs",
+            ObjectStyle.TubeRadiator => "horizontal tubes, open gaps",
+            ObjectStyle.FinRadiator => "vertical fins, recessed frame",
+            ObjectStyle.CoverRadiator => "slatted cover, top ledge",
+            ObjectStyle.MinimalClock => "plain dial, baton hands",
+            ObjectStyle.StationClock => "bold hour marks, raised rim",
+            ObjectStyle.RomanClock => "roman numerals, stepped bezel",
+            ObjectStyle.SquareClock => "square surround, inset round dial",
+            ObjectStyle.PendulumClock => "lower pendulum, raised dial",
+            ObjectStyle.PlainNiche => "flush lip, open recess",
+            ObjectStyle.LinedNiche => "contrast lining, deep edge",
+            ObjectStyle.SingleNiche => "one shelf, open lower bay",
+            ObjectStyle.TierNiche => "three levels, inset ledges",
+            ObjectStyle.LitNiche => "concealed upper light, stepped edge",
+            ObjectStyle.SlotVent => "single outlet, flush front",
+            ObjectStyle.LouverVent => "open louvers, projecting grille",
+            ObjectStyle.PanelVent => "split fascia, lower outlet",
+            ObjectStyle.PerforatedVent => "perforated grille, solid sides",
+            ObjectStyle.LinearVent => "wide linear outlet, contrasting trim",
+            ObjectStyle.TrimlessSpot => "trimless aperture, recessed lens",
+            ObjectStyle.ReflectorSpot => "deep reflector, ring trim",
+            ObjectStyle.BaffleSpot => "ribbed baffle, recessed lens",
+            ObjectStyle.AdjustableSpot => "tilting head, open ring",
+            ObjectStyle.DiffusedSpot => "flush diffuser, broad bezel",
+            ObjectStyle.CylinderTrack => "cylinder heads, slim rail",
+            ObjectStyle.GlobeTrack => "globe heads, individual collars",
+            ObjectStyle.ConeTrack => "cone shades, swiveling stems",
+            ObjectStyle.BarTrack => "linear diffuser, low rail",
+            ObjectStyle.BoxTrack => "square heads, adjustable mounts",
+            ObjectStyle.SmoothColumn => "smooth shaft, flush ends",
+            ObjectStyle.FlutedColumn => "fluted shaft, raised base",
+            ObjectStyle.PaneledColumn => "inset panels, capped top",
+            ObjectStyle.BandedColumn => "segmented shaft, raised bands",
+            ObjectStyle.TaperedColumn => "tapered shaft, projecting plinth",
+            _ => item.Style?.ToString().ToLowerInvariant(),
+        };
+
+        return item.Style is >= ObjectStyle.BenchSeat ? $"{name} with {style}" : style is null ? name : $"{style} {name}";
+    }
+
+    /// <summary>Names visible construction details that were lost in the living-room photo comparison.</summary>
+    /// <param name="item">The visible object with a selected construction preset.</param>
+    /// <param name="frame">The shot's camera.</param>
+    private static string? PresetDetail(PlanItem item, Frame frame)
+    {
+        if (item.Shape is ItemShape.Window && item.Label.Equals(B.Prompt.SlidingGlassDoor, StringComparison.OrdinalIgnoreCase))
+        {
+            return B.Prompt.SliderDetail;
+        }
+
+        if (item.Shape is ItemShape.CeilingLamp)
+        {
+            return B.Prompt.FlushLightDetail;
+        }
+
+        if (item.Shape is ItemShape.WallBox && item.Label.Equals(B.Prompt.WallSconcePair, StringComparison.OrdinalIgnoreCase))
+        {
+            return B.Prompt.SconcePairDetail;
+        }
+
+        return item.Style switch
+        {
+            ObjectStyle.CasementWindow when item.Form is ItemForm.Arched => B.Prompt.ArchedCasementDetail,
+            ObjectStyle.SashWindow or ObjectStyle.TransomWindow when item.Form is ItemForm.Arched => B.Prompt.ArchedRailDetail,
+            ObjectStyle.ChanneledCushion => B.Prompt.ChannelCushionDetail,
+            ObjectStyle.DrawerMedia => B.Prompt.FullWidthDrawers,
+            ObjectStyle.TierShelf => B.Prompt.OpenTierDetail,
+            ObjectStyle.PlainNiche or ObjectStyle.LinedNiche => B.Prompt.OpenNicheDetail,
+            ObjectStyle.LinedBasket => B.Prompt.BasketLiningDetail,
+            ObjectStyle.CageShade when item.Shape is ItemShape.Lamp => B.Prompt.SingleCageDetail,
+            ObjectStyle.ChannelBack => B.Prompt.ChannelBackDetail,
+            ObjectStyle.DiamondRug => B.Prompt.DiamondRugDetail,
+            ObjectStyle.AsymmetricBookcase => ShowsFront(item, frame) ? B.Prompt.AsymmetricBookcaseDetail : B.Prompt.AsymmetricBookcaseSide,
+            ObjectStyle.RaisedPlanter => B.Prompt.RaisedPlanterDetail,
+            ObjectStyle.SoundbarScreen => B.Prompt.SoundbarScreenDetail,
+            ObjectStyle.RomanClock => B.Prompt.RomanClockDetail,
+            _ => null,
+        };
+    }
+
+    /// <summary>Whether the camera is in front of the furniture's front face.</summary>
+    /// <param name="item">The standing object.</param>
+    /// <param name="frame">The shot's camera.</param>
+    private static bool ShowsFront(PlanItem item, Frame frame)
+    {
+        var turn = item.Rotation * Math.PI / 180;
+        var dx = frame.Camera.X - item.X;
+        var dy = frame.Camera.Y - item.Y;
+        var forward = -dx * Math.Sin(turn) + dy * Math.Cos(turn);
+
+        return forward > item.Depth / 2;
     }
 
     /// <summary>An object's color with its sheen and material, if any: "sage green (#A8B89A) satin-finish velvet".</summary>

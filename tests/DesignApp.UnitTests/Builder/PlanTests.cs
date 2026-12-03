@@ -459,6 +459,62 @@ public class PlanTests
     }
 
     [Theory]
+    [InlineData(PhotoLook.Exact)]
+    [InlineData(PhotoLook.Realistic)]
+    public void A_photograph_preserves_the_visible_construction_presets(PhotoLook look)
+    {
+        var plan = NewPlan();
+        var rug = new PlanItem("rug", ItemShape.Rug, 200, 245, 220, 270, 1, 0, Floor, style: ObjectStyle.DiamondRug);
+        var shelf = new PlanItem("bookshelf", ItemShape.Box, 60, 45, 80, 35, 185, 0, Floor, style: ObjectStyle.AsymmetricBookcase);
+        var plant = new PlanItem("potted plant", ItemShape.Plant, 330, 55, 55, 55, 105, 0, Wall, style: ObjectStyle.RaisedPlanter);
+        var tv = new PlanItem("wall TV", ItemShape.Picture, 215, 0, 115, 5, 65, 0, Wall, (int)PlanWall.Back, 105, style: ObjectStyle.SoundbarScreen);
+        var hidden = new PlanItem("wall clock", ItemShape.Picture, 180, 0, 30, 3, 30, 0, Wall, (int)PlanWall.Front, 140, style: ObjectStyle.RomanClock);
+
+        plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [rug, shelf, plant, tv, hidden], Now);
+        var prompt = PlanPrompt.Write(plan, look: look);
+
+        Assert.Contains("nine separate solid diamonds", prompt, StringComparison.Ordinal);
+        Assert.Contains("dividers alternating left and right", prompt, StringComparison.Ordinal);
+        Assert.Contains("four slim legs", prompt, StringComparison.Ordinal);
+        Assert.Contains("soundbar directly below the screen", prompt, StringComparison.Ordinal);
+        Assert.Contains("Add no new windows or doors", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("Roman hour numerals", prompt, StringComparison.Ordinal);
+        Assert.Contains("zero windows and zero doors", prompt, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_side_on_bookcase_keeps_its_side_panel_instead_of_showing_the_front()
+    {
+        var plan = NewPlan();
+        var shelf = new PlanItem("bookshelf", ItemShape.Box, 200, 125, 80, 35, 185, 90, Floor, style: ObjectStyle.AsymmetricBookcase);
+
+        plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [shelf], Now);
+        var prompt = PlanPrompt.Write(plan, look: PhotoLook.Realistic);
+
+        Assert.Contains("visible side is a single solid panel", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("dividers alternating", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("offset dividers", prompt, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Recessed_spotlights_remain_separate_and_an_open_niche_has_no_shelves()
+    {
+        var plan = NewPlan();
+        var spotlights = new PlanItem("row of recessed spotlights", ItemShape.Spotlight, 200, 190, 240, 1, 4, 0,
+            Wall, style: ObjectStyle.BaffleSpot);
+        var niche = new PlanItem("wall niche with shelves", ItemShape.Niche, 110, 0, 60, 12, 70, 0,
+            Wall, (int)PlanWall.Back, 118, style: ObjectStyle.LinedNiche);
+
+        plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [spotlights, niche], Now);
+        var prompt = PlanPrompt.Write(plan, look: PhotoLook.Realistic);
+
+        Assert.Contains("individual round opening", prompt, StringComparison.Ordinal);
+        Assert.Contains("no track, plate, crossbar", prompt, StringComparison.Ordinal);
+        Assert.Contains("There is no shelf or separate cabinet", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("niche with shelves", prompt, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData(2.4, 3.0)]
     [InlineData(3.0, 3.5)]
     [InlineData(4.0, 5.0)]
