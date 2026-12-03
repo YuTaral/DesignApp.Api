@@ -121,6 +121,54 @@ public class PhotoPlanTests
     }
 
     [Fact]
+    public void A_run_of_wall_cabinets_crossing_a_window_is_cut_round_it_rather_than_left_out()
+    {
+        var offered = PhotoPlanReader.Offered(new EmbeddedObjectCatalog());
+        Application.Objects.PhotoPlanItem[] objects =
+        [
+            // A window in the middle of the back wall, and one 360 cm run of wall cabinets answered right across it.
+            new("window", "standard", 0, 0, 0, 100, 10, 120, "#F4F1EA", "", PlanWall.Back, 250, 105),
+            new("upper-cabinets", "standard", 0, 0, 0, 360, 35, 70, "#F4F1EA", "", PlanWall.Back, 250, 145),
+        ];
+        var answer = new Application.Objects.PhotoPlan(RoomType.Kitchen, 5, 4, 2.7, "#F2EFE9", WallFinish.Paint, "#9A7450", FloorType.Wood,
+            CeilingLight.Pendant, new OutlinePoint(250, 380), objects);
+
+        var ready = PhotoPlanReader.Read(answer, offered);
+        var cabinets = ready.Items.Where(i => i.Label == "upper cabinets").OrderBy(i => i.X).ToList();
+
+        // Two pieces, one each side of the window, neither crossing it.
+        Assert.Empty(ready.LeftOut);
+        Assert.Equal(2, cabinets.Count);
+        Assert.True(cabinets[0].X + cabinets[0].Width / 2 <= 200 && cabinets[1].X - cabinets[1].Width / 2 >= 300, string.Join(", ", cabinets.Select(c => $"{c.X}±{c.Width / 2}")));
+    }
+
+    [Fact]
+    public void A_kitchens_worktop_and_each_objects_decorations_are_read_into_the_plan()
+    {
+        var offered = PhotoPlanReader.Offered(new EmbeddedObjectCatalog());
+        Application.Objects.PhotoPlanItem[] objects =
+        [
+            new("island", "large", 250, 250, 0, 240, 100, 90, "#B8864B", "", null, 0, 0, ["fruit bowl", "vase with flowers", "a unicorn"]),
+            new("base-cabinets", "standard", 200, 30, 0, 240, 60, 90, "#F4F1EA", "", null, 0, 0),
+        ];
+        var marble = new Application.Objects.PhotoPlanWorktop("Calacatta marble", "#F2F0EB", BacksplashKind.WorktopUp, "#F2F0EB");
+        var answer = new Application.Objects.PhotoPlan(RoomType.Kitchen, 5, 5, 2.7, "#F2EFE9", WallFinish.Paint, "#9A7450", FloorType.Wood,
+            CeilingLight.Pendant, new OutlinePoint(250, 480), objects, Worktop: marble);
+
+        var ready = PhotoPlanReader.Read(answer, offered);
+        var island = ready.Items.Single(i => i.Label == "large kitchen island");
+        var run = ready.Items.Single(i => i.Label == "base cabinets");
+        var plain = PhotoPlanReader.Read(answer with { Worktop = null }, offered).Items.Single(i => i.Label == "base cabinets");
+
+        // The island keeps the decorations its catalog object offers, and both get the marble, the island without a backsplash.
+        Assert.Equal(["fruit bowl", "vase with flowers"], island.Decorations!.Names);
+        Assert.Equal(("Calacatta marble", BacksplashKind.None), (island.Worktop!.Material, island.Worktop.Backsplash));
+        Assert.Equal(("Calacatta marble", BacksplashKind.WorktopUp), (run.Worktop!.Material, run.Worktop.Backsplash));
+        // Without one read, a unit still gets the usual white quartz with an upstand.
+        Assert.Equal(("quartz", BacksplashKind.Upstand), (plain.Worktop!.Material, plain.Worktop.Backsplash));
+    }
+
+    [Fact]
     public void A_window_too_tall_or_past_its_walls_end_is_lowered_and_slid_and_a_hung_thing_on_the_floor_goes_on_the_nearest_wall()
     {
         var offered = PhotoPlanReader.Offered(new EmbeddedObjectCatalog());

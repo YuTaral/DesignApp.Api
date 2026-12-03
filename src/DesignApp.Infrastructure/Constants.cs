@@ -334,6 +334,19 @@ public static class Constants
                     "what isn't in the catalog, and small things on furniture.",
                     "- Each thing once: a shower with glass walls or a glass screen is one glass-shower, its tray included (shower is only " +
                     "an open tray).",
+                    "- decorations: the small things the photo shows on or in each object (a fruit bowl, a vase with flowers, a plant, " +
+                    "cutting boards, a throw), only from that object's decorations in the catalog, at most 5; an empty list when none.",
+                    "- Seats at an island or counter are stool (variant backed for one with a back, at counter or bar height), never chair: " +
+                    "a dining chair stretched to counter height looks wrong.",
+                    "- Kitchens: an island is as long as it is (about 60 cm per stool along its seating side) and 90-120 cm deep. Every run " +
+                    "of wall cabinets is an upper-cabinets on its wall, as wide as the run (the glass variant for glass fronts); cabinets " +
+                    "from floor to ceiling are tall-cabinets. A decorative hood (plaster, wood-clad or a metal canopy) is range-hood. " +
+                    "Pendants are the pendant-light or lantern-pendant variant nearest their shape (a glass globe, a lantern, a woven " +
+                    "basket), a burst of arms or a ring is statement-chandelier, with the material they are made of. An island on legs, " +
+                    "with a waterfall edge (its top down both ends) or with open shelves is feature-island; Windsor or spindle-back " +
+                    "stools, upholstered stools on a slim metal frame or on wooden legs are designer-stool; stools with a curved, " +
+                    "barrel or horseshoe back are curved-stool. Marble with broad, bold grey veins is bold-veined marble. A stone slab on the wall " +
+                    "behind the worktop (a dramatic marble) is stone-slab; a tiled wall is a wall area in Tiles.",
                 ];
 
                 /// <summary>The photo's size, before the rules.</summary>
@@ -348,11 +361,13 @@ public static class Constants
                 /// <param name="key">Its key.</param>
                 /// <param name="variants">Its variations, each as "key = label w x d x h".</param>
                 /// <param name="materials">Its materials, if any.</param>
-                public static string CatalogLine(string key, IEnumerable<string> variants, IReadOnlyList<string> materials)
+                /// <param name="decorations">Its decorations, if any.</param>
+                public static string CatalogLine(string key, IEnumerable<string> variants, IReadOnlyList<string> materials, IReadOnlyList<string> decorations)
                 {
                     var made = materials.Count > 0 ? $" ; materials: {string.Join(", ", materials)}" : "";
+                    var dressed = decorations.Count > 0 ? $" ; decorations: {string.Join(", ", decorations)}" : "";
 
-                    return $"  {key}: {string.Join(" | ", variants)}{made}";
+                    return $"  {key}: {string.Join(" | ", variants)}{made}{dressed}";
                 }
 
                 /// <summary>The last lines: the room's surfaces, its finish, architecture and fittings.</summary>
@@ -369,6 +384,11 @@ public static class Constants
                     "upper cabinets, the handles, the metal finish of the handles and taps, the kitchen sink and tap, the bathroom basin, and how " +
                     "the wall or floor tiles are laid. A room without them, or a detail the photo doesn't show, keeps Slab, no glass, Bar, " +
                     "BrushedSteel, Undermount, Gooseneck, Integrated and Grid.",
+                    "- worktop, as a kitchen shows it: the worktop's material and color (a white marble-look quartz is quartz, white), and " +
+                    "what covers the wall behind the worktops (Upstand for a low strip, WorktopUp for the same stone up the wall, Tiles, " +
+                    "Glass, None) with its color. Tiles on the wall behind the worktops (zellige, subway, square, even when they run up the " +
+                    "whole wall) are Tiles with the tiles' color, and the fittings' tiles say how they are laid. A room without a worktop " +
+                    "keeps quartz, #F2F0EB, Upstand, #F2F0EB.",
                     "- Only what the photo clearly shows: when unsure, keep the plain choice (Flat, no mouldings, None, Simple, Matte, Warm, Midday).",
                 ];
 
@@ -471,6 +491,18 @@ public static class Constants
                     public const string Handles = "handles";
                     /// <summary>The metal finish.</summary>
                     public const string Hardware = "hardware";
+                    /// <summary>The kitchen's worktop.</summary>
+                    public const string Worktop = "worktop";
+                    /// <summary>The worktop's material.</summary>
+                    public const string WorktopMaterial = "material";
+                    /// <summary>The worktop's color.</summary>
+                    public const string WorktopColor = "color";
+                    /// <summary>What covers the wall behind the worktop.</summary>
+                    public const string Backsplash = "backsplash";
+                    /// <summary>The backsplash's color.</summary>
+                    public const string BacksplashColor = "backsplashColor";
+                    /// <summary>An object's decorations.</summary>
+                    public const string Decorations = "decorations";
                     /// <summary>The kitchen sink.</summary>
                     public const string KitchenSink = "kitchenSink";
                     /// <summary>The kitchen tap.</summary>

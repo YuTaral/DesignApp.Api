@@ -113,6 +113,9 @@ public static class Constants
             public const double CameraClearance = 80;
             /// <summary>The worktop a new kitchen's units start with: white quartz.</summary>
             public const string WorktopMaterial = "quartz";
+            /// <summary>What a kitchen worktop can be made of (the web's WORKTOP.materials).</summary>
+            public static readonly string[] WorktopMaterials =
+                ["quartz", "Carrara marble", "Calacatta marble", "bold-veined marble", "granite", "soapstone", "terrazzo", "oak", "walnut", "laminate", "concrete", "stainless steel"];
             /// <summary>The catalog's ceiling light for each kind of light read from a photo.</summary>
             public static readonly IReadOnlyDictionary<CeilingLight, string> CeilingLightKeys = new Dictionary<CeilingLight, string>
             {
@@ -766,7 +769,7 @@ public static class Constants
             [
                 "linen", "cotton", "velvet", "bouclé", "wool", "leather", "faux leather", "mohair", "chenille", "cognac leather", "linen upholstered",
                 "velvet upholstered", "oak", "walnut", "painted wood", "metal", "white oak", "smoked oak", "rattan", "bouclé upholstered", "ash", "pine",
-                "maple", "teak", "cherry", "marble", "travertine", "glass", "Carrara marble", "Calacatta marble", "Nero Marquina marble", "terrazzo",
+                "maple", "teak", "cherry", "marble", "travertine", "glass", "Carrara marble", "Calacatta marble", "bold-veined marble", "Nero Marquina marble", "terrazzo",
                 "granite", "blackened steel", "matt lacquer", "oak veneer", "walnut veneer", "gloss lacquer", "fluted oak", "high-pressure laminate",
                 "upholstered fabric", "cane", "mesh", "fabric", "brass", "chrome", "linen shade", "ceramic", "brushed brass", "opal glass", "paper shade",
                 "jute", "sisal", "shaggy wool", "viscose", "hand-knotted wool", "vintage wool", "faux fur", "chunky knit", "wicker", "seagrass",

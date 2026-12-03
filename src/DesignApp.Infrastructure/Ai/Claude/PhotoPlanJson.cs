@@ -22,10 +22,11 @@ internal static class PhotoPlanJson
     private static readonly string[] Walls = [P.OnFloor, nameof(PlanWall.Back), nameof(PlanWall.Right), nameof(PlanWall.Front), nameof(PlanWall.Left)];
     private static readonly int[] Turns = [0, 90, 180, 270];
     private static readonly string[] ObjectFields =
-        [F.Key, F.Variant, F.X, F.Y, F.Rotation, F.Width, F.Depth, F.Height, F.Color, F.Material, F.Wall, F.Along, F.Elevation];
+        [F.Key, F.Variant, F.X, F.Y, F.Rotation, F.Width, F.Depth, F.Height, F.Color, F.Material, F.Wall, F.Along, F.Elevation, F.Decorations];
     private static readonly string[] PlanFields =
         [F.RoomType, F.RoomWidth, F.RoomLength, F.RoomHeight, F.WallColor, F.Walls, F.FloorColor, F.FloorType, F.CeilingLight, F.CameraX, F.CameraY, F.Objects,
-            F.Finish, F.Architecture, F.Fittings];
+            F.Finish, F.Architecture, F.Fittings, F.Worktop];
+    private static readonly string[] WorktopFields = [F.WorktopMaterial, F.WorktopColor, F.Backsplash, F.BacksplashColor];
     private static readonly string[] FinishFields = [F.CeilingColor, F.TrimColor, F.WallSheen, F.FloorMaterial, F.LightTone, F.TimeOfDay];
     private static readonly string[] ArchitectureFields = [F.Ceiling, F.BeamColor, F.Mouldings, F.Wainscot, F.Casing];
     private static readonly string[] FittingFields =
@@ -48,7 +49,7 @@ internal static class PhotoPlanJson
         {
             var variants = (o.Variants ?? []).Select(v => $"{v.Key} = {v.Label} {v.Width} x {v.Depth} x {v.Height}");
 
-            text.AppendLine(P.CatalogLine(o.Key, variants, o.Materials ?? []));
+            text.AppendLine(P.CatalogLine(o.Key, variants, o.Materials ?? [], o.Decorations ?? []));
         }
 
         foreach (var line in P.Surfaces)
@@ -86,6 +87,7 @@ internal static class PhotoPlanJson
                 [F.Wall] = new { type = "string", @enum = Walls },
                 [F.Along] = number,
                 [F.Elevation] = number,
+                [F.Decorations] = new { type = "array", items = text },
             },
         };
 
@@ -136,6 +138,13 @@ internal static class PhotoPlanJson
                     [F.Basin] = Choice<Basin>(),
                     [F.TilePattern] = Choice<TilePattern>(),
                 }),
+                [F.Worktop] = Group(WorktopFields, new Dictionary<string, object>
+                {
+                    [F.WorktopMaterial] = new { type = "string", @enum = Application.Constants.Builder.Layout.WorktopMaterials },
+                    [F.WorktopColor] = text,
+                    [F.Backsplash] = Choice<BacksplashKind>(),
+                    [F.BacksplashColor] = text,
+                }),
             }),
         };
     }
@@ -164,7 +173,7 @@ internal static class PhotoPlanJson
 
             var objects = answer.Objects
                 .Select(o => new PhotoPlanItem(o.Key ?? "", o.Variant ?? "", o.X, o.Y, o.Rotation, o.Width, o.Depth, o.Height, o.Color ?? "", o.Material ?? "",
-                    Enum.TryParse<PlanWall>(o.Wall, out var wall) && o.Wall != P.OnFloor ? wall : null, o.Along, o.Elevation))
+                    Enum.TryParse<PlanWall>(o.Wall, out var wall) && o.Wall != P.OnFloor ? wall : null, o.Along, o.Elevation, o.Decorations))
                 .ToList();
 
             var finish = answer.Finish is { } f && answer.Architecture is { } a && answer.Fittings is { } k
@@ -174,7 +183,8 @@ internal static class PhotoPlanJson
                 : null;
 
             return new PhotoPlan(answer.RoomType, answer.WidthMetres, answer.LengthMetres, answer.HeightMetres, answer.WallColor ?? "", answer.Walls, answer.FloorColor ?? "",
-                answer.FloorType, answer.CeilingLight, new OutlinePoint(answer.CameraX, answer.CameraY), objects, finish);
+                answer.FloorType, answer.CeilingLight, new OutlinePoint(answer.CameraX, answer.CameraY), objects, finish,
+                answer.Worktop is { } w ? new PhotoPlanWorktop(w.Material ?? "", w.Color ?? "", w.Backsplash, w.BacksplashColor ?? "") : null);
         }
         catch (JsonException)
         {
@@ -193,7 +203,10 @@ internal static class PhotoPlanJson
     /// <summary>The answer as Claude gives it.</summary>
     private sealed record Answer(RoomType RoomType, double WidthMetres, double LengthMetres, double HeightMetres, string? WallColor, WallFinish Walls, string? FloorColor,
         FloorType FloorType, CeilingLight CeilingLight, double CameraX, double CameraY, List<AnswerObject>? Objects, AnswerFinish? Finish,
-        AnswerArchitecture? Architecture, AnswerFittings? Fittings);
+        AnswerArchitecture? Architecture, AnswerFittings? Fittings, AnswerWorktop? Worktop);
+
+    /// <summary>The answer's kitchen worktop.</summary>
+    private sealed record AnswerWorktop(string? Material, string? Color, BacksplashKind Backsplash, string? BacksplashColor);
 
     /// <summary>The answer's finish.</summary>
     private sealed record AnswerFinish(string? CeilingColor, string? TrimColor, PaintSheen WallSheen, string? FloorMaterial, LightTone LightTone, TimeOfDay TimeOfDay);
@@ -207,5 +220,5 @@ internal static class PhotoPlanJson
 
     /// <summary>One object of the answer.</summary>
     private sealed record AnswerObject(string? Key, string? Variant, double X, double Y, int Rotation, double Width, double Depth, double Height, string? Color,
-        string? Material, string? Wall, double Along, double Elevation);
+        string? Material, string? Wall, double Along, double Elevation, List<string>? Decorations);
 }

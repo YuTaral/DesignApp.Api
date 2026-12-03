@@ -19,7 +19,7 @@
     "window": ["uPVC", "aluminium", "oak", "painted wood"],
     "door": ["painted wood", "oak", "walnut", "glass panel"],
     "fireplace": ["white marble", "natural stone", "brick", "concrete", "painted wood", "Carrara marble", "travertine", "limestone", "zellige tiles"],
-    "plasterwork": ["painted plaster", "white marble", "natural stone", "concrete", "painted wood", "Calacatta marble", "travertine", "tadelakt"]
+    "plasterwork": ["painted plaster", "white marble", "natural stone", "concrete", "painted wood", "Calacatta marble", "bold-veined marble", "travertine", "tadelakt"]
   },
   "everyRoom": [
     { "key": "window", "shape": "Window", "color": "#F4F1EA", "materials": "window", "variants": [
@@ -126,6 +126,16 @@
       {"key": "dome", "name": "Dome", "label": "dome pendant light", "width": 40, "depth": 40, "height": 70},
       {"key": "globe", "name": "Globe", "label": "globe pendant light", "width": 30, "depth": 30, "height": 60},
       {"key": "cluster", "name": "Cluster", "label": "cluster pendant light", "width": 60, "depth": 60, "height": 80}
+    ] },
+    { "key": "lantern-pendant", "shape": "PendantLight", "color": "#C9A86A", "materials": "lamp", "material": "brushed brass", "variants": [
+      {"key": "lantern", "name": "Glass lantern", "label": "glass lantern pendant", "width": 30, "depth": 30, "height": 55},
+      {"key": "bell-jar", "name": "Bell jar", "label": "glass bell jar pendant", "width": 25, "depth": 25, "height": 45},
+      {"key": "glass-globe", "name": "Glass globe", "label": "clear glass globe pendant", "width": 35, "depth": 35, "height": 40}
+    ] },
+    { "key": "statement-chandelier", "shape": "Chandelier", "color": "#C9A86A", "materials": "lamp", "material": "brushed brass", "variants": [
+      {"key": "starburst", "name": "Starburst", "label": "starburst chandelier", "width": 80, "depth": 80, "height": 80},
+      {"key": "ring", "name": "Ring", "label": "brass ring chandelier", "width": 80, "depth": 80, "height": 60},
+      {"key": "linear", "name": "Linear", "label": "linear pendant chandelier", "width": 120, "depth": 25, "height": 50}
     ] },
     { "key": "spotlights", "shape": "Spotlight", "color": "#FFFFFF", "materials": "metal", "material": "brushed steel", "variants": [
       {"key": "single", "name": "Single", "label": "recessed spotlight", "width": 10, "depth": 10, "height": 3},
@@ -389,6 +399,31 @@
         {"key": "wide", "name": "Wide", "label": "wide cooker hood", "width": 90, "depth": 50, "height": 60, "elevation": 150},
         {"key": "canopy", "name": "Canopy", "label": "canopy hood", "width": 90, "depth": 55, "height": 80, "elevation": 140}
       ], "decorations": [] },
+      { "key": "feature-island", "shape": "Box", "worktop": "Island", "color": "#C49A6C", "materials": "cabinet", "material": "oak veneer", "dressing": ["fruit bowl"], "variants": [
+        {"key": "legs", "name": "On legs", "label": "kitchen island with legs", "width": 240, "depth": 100, "height": 92},
+        {"key": "waterfall", "name": "Waterfall", "label": "waterfall kitchen island", "width": 300, "depth": 110, "height": 92},
+        {"key": "open-shelves", "name": "Open shelves", "label": "kitchen island with open shelves", "width": 240, "depth": 100, "height": 92}
+      ], "decorations": ["fruit bowl", "vase with flowers", "cookbooks", "potted herbs", "decorative tray"] },
+      { "key": "designer-stool", "shape": "Chair", "color": "#B8864B", "materials": "seat", "material": "oak", "dressing": ["seat cushion"], "variants": [
+        {"key": "windsor", "name": "Windsor", "label": "Windsor counter stool", "width": 48, "depth": 46, "height": 95},
+        {"key": "metal-frame", "name": "Metal frame", "label": "upholstered counter stool on a metal frame", "width": 48, "depth": 50, "height": 95},
+        {"key": "oak-legs", "name": "Oak legs", "label": "upholstered counter stool with oak legs", "width": 48, "depth": 50, "height": 100}
+      ], "decorations": ["seat cushion", "sheepskin", "stack of books", "small plant", "folded towel"] },
+      { "key": "curved-stool", "shape": "Chair", "color": "#F0EDE6", "materials": "seat", "material": "bouclé", "dressing": ["seat cushion"], "variants": [
+        {"key": "curved", "name": "Curved back", "label": "curved-back counter stool on a metal frame", "width": 50, "depth": 50, "height": 90},
+        {"key": "barrel", "name": "Woven barrel", "label": "woven barrel-back counter stool with oak legs", "width": 50, "depth": 50, "height": 95},
+        {"key": "horseshoe", "name": "Horseshoe", "label": "horseshoe-back bar stool with oak legs", "width": 50, "depth": 50, "height": 100}
+      ], "decorations": ["seat cushion", "sheepskin", "stack of books", "small plant", "folded towel"] },
+      { "key": "stone-slab", "shape": "WallBox", "color": "#ECEBE8", "materials": "plasterwork", "material": "Calacatta marble", "variants": [
+        {"key": "backsplash", "name": "Backsplash", "label": "marble slab backsplash", "width": 240, "depth": 2, "height": 100, "elevation": 92},
+        {"key": "full", "name": "Full height", "label": "full-height marble slab wall", "width": 240, "depth": 2, "height": 180, "elevation": 92},
+        {"key": "panel", "name": "Panel", "label": "stone slab panel", "width": 120, "depth": 2, "height": 100, "elevation": 92}
+      ] },
+      { "key": "range-hood", "shape": "WallBox", "color": "#F4F1EA", "materials": "plasterwork", "material": "painted plaster", "variants": [
+        {"key": "plaster", "name": "Plaster", "label": "plaster range hood", "width": 100, "depth": 55, "height": 90, "elevation": 140},
+        {"key": "wood", "name": "Wood-clad", "label": "tongue-and-groove range hood", "width": 100, "depth": 55, "height": 90, "elevation": 140},
+        {"key": "metal", "name": "Metal canopy", "label": "metal canopy range hood", "width": 100, "depth": 55, "height": 80, "elevation": 145}
+      ] },
       { "key": "sink-unit", "shape": "Box", "worktop": "Wall", "color": "#F4F1EA", "materials": "cabinet", "dressing": ["dish soap", "tea towel"], "variants": [
         {"key": "standard", "name": "Single sink", "label": "sink base cabinet with a sink and tap", "width": 80, "depth": 60, "height": 90},
         {"key": "double", "name": "Double sink", "label": "sink base cabinet with a double sink and tap", "width": 120, "depth": 60, "height": 90},

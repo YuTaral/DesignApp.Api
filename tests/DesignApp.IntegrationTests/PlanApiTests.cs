@@ -26,9 +26,9 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var objects = (await response.Content.ReadFromJsonAsync<List<JsonElement>>())!;
 
-        // Every room's twenty-six: seven windows, doors and archways, ten things to hang, three for the floor, five ceiling
+        // Every room's twenty-eight: seven windows, doors and archways, ten things to hang, three for the floor, seven ceiling
         // lights and a column; then the bedroom's seventeen.
-        Assert.Equal(43, objects.Count);
+        Assert.Equal(45, objects.Count);
         Assert.Contains(objects, o => o.GetProperty("key").GetString() == "column" && o.GetProperty("variants")[0].GetProperty("toCeiling").GetBoolean());
         Assert.Contains(objects, o => o.GetProperty("key").GetString() == "pendant-light" && o.GetProperty("shape").GetString() == "PendantLight");
         Assert.Contains(objects, o => o.GetProperty("key").GetString() == "painting" && o.GetProperty("shape").GetString() == "Picture" && o.GetProperty("elevation").GetDouble() == 130);

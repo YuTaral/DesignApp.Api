@@ -52,9 +52,10 @@ public static class PhotoLayout
             Keep(placed, item, leftOut);
         }
 
-        foreach (var item in all.Where(i => i.Shape.IsMounted()))
+        // Narrow things first (a hood, a picture), so a long run of wall cabinets fits round them rather than pushing them off.
+        foreach (var item in all.Where(i => i.Shape.IsMounted()).OrderBy(i => i.Width))
         {
-            Keep(Slid(item, height * 100 - SL.CeilingGap, steps, room.HangItem), item, leftOut);
+            Keep(Fitted(room, item, height * 100 - SL.CeilingGap, steps), item, leftOut);
         }
 
         foreach (var item in all.Where(i => i.Shape == ItemShape.Rug))
@@ -94,6 +95,62 @@ public static class PhotoLayout
             .Select(n => (n + 1) / 2 * (n % 2 == 0 ? -1 : 1))
             .Select(n => place(Moved(lowered, lowered.X + n * SL.Step, 0)))
             .FirstOrDefault(p => p is not null);
+    }
+
+    /// <summary>
+    /// A hung thing placed as <see cref="Slid"/> places it; a run of wall cabinets that fits nowhere whole (a window, a
+    /// hood or a tall unit is in its way) is cut into the stretches of it that are free, each at least
+    /// <see cref="SL.MinRun"/> wide, rather than leaving the wall bare.
+    /// </summary>
+    /// <param name="room">The room, to test where it would hang.</param>
+    /// <param name="item">The hung thing.</param>
+    /// <param name="top">The highest its top may be, in centimetres.</param>
+    /// <param name="steps">How many steps it may slide either way.</param>
+    /// <returns>Where it (or its first piece) was placed, or <c>null</c>.</returns>
+    private static PlanItem? Fitted(LayoutRoom room, PlanItem item, double top, int steps)
+    {
+        var whole = Slid(item, top, steps, room.HangItem);
+
+        if (whole is not null || item.Shape != ItemShape.WallBox)
+        {
+            return whole;
+        }
+
+        // Which cells of its span are free, a step wide each, then a piece over each free stretch.
+        var lowered = Moved(item, item.X, item.Y, Math.Max(0, Math.Min(item.Elevation, top - item.Height)));
+        var start = item.X - item.Width / 2;
+        var cells = (int)(item.Width / SL.Step);
+        var free = Enumerable.Range(0, cells).Select(c => room.CanHang(Resized(lowered, SL.Step, start + (c + 0.5) * SL.Step))).ToList();
+        var pieces = new List<PlanItem>();
+
+        for (var c = 0; c < cells; c++)
+        {
+            var from = c;
+
+            while (c < cells && free[c])
+            {
+                c++;
+            }
+
+            var width = (c - from) * SL.Step;
+
+            if (width >= SL.MinRun && room.HangItem(Resized(lowered, width, start + from * SL.Step + width / 2)) is { } piece)
+            {
+                pieces.Add(piece);
+            }
+        }
+
+        return pieces.FirstOrDefault();
+    }
+
+    /// <summary>A hung thing at another width, its middle moved along its wall.</summary>
+    /// <param name="item">The hung thing.</param>
+    /// <param name="width">Its new width.</param>
+    /// <param name="along">Its new middle along its wall.</param>
+    private static PlanItem Resized(PlanItem item, double width, double along)
+    {
+        return new PlanItem(item.Label, item.Shape, Math.Round(along), 0, Math.Round(width), item.Depth, item.Height, item.Rotation, item.Color, item.Wall,
+            item.Elevation, item.Form, item.Parts, item.Decorations, item.Material, item.Covering, item.Worktop, item.Lit, item.Sheen);
     }
 
     /// <summary>

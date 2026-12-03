@@ -199,12 +199,9 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
     public PlanItem? HangItem(PlanItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
-        var (wall, length, from, to, bottom, top) = SpanOn(item);
-        var inside = from >= 0 && to <= length && bottom >= 0 && top <= Height - SL.CeilingGap;
-        var crossed = _openings.Concat(_hung).Any(x => x.Wall == wall && from < x.To && x.From < to && bottom < x.Top && x.Bottom < top);
-        var standing = _taken.Any(t => Touches(t, wall) && from < Span(t, wall).To && Span(t, wall).From < to && t.Top > bottom);
+        var (wall, _, from, to, bottom, top) = SpanOn(item);
 
-        if (!inside || crossed || standing)
+        if (!CanHang(item))
         {
             return null;
         }
@@ -213,6 +210,22 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
         _hung.Add((wall, from, to, bottom, top));
 
         return item;
+    }
+
+    /// <summary>
+    /// Whether a thing would hang where it says (see <see cref="HangItem"/>), without hanging it: inside the wall and under
+    /// the ceiling, clear of the wall's windows, doors and other hung things, and of furniture taller than its bottom.
+    /// </summary>
+    /// <param name="item">The hung thing.</param>
+    public bool CanHang(PlanItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        var (wall, length, from, to, bottom, top) = SpanOn(item);
+        var inside = from >= 0 && to <= length && bottom >= 0 && top <= Height - SL.CeilingGap;
+        var crossed = _openings.Concat(_hung).Any(x => x.Wall == wall && from < x.To && x.From < to && bottom < x.Top && x.Bottom < top);
+        var standing = _taken.Any(t => Touches(t, wall) && from < Span(t, wall).To && Span(t, wall).From < to && t.Top > bottom);
+
+        return inside && !crossed && !standing;
     }
 
     /// <summary>

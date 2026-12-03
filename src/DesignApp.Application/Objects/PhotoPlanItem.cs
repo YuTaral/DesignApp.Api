@@ -19,5 +19,6 @@ namespace DesignApp.Application.Objects;
 /// <param name="Wall">The wall a window, door or hung thing is on; <c>null</c> on the floor.</param>
 /// <param name="Along">On a wall: its middle from the wall's left end as seen from inside, in cm.</param>
 /// <param name="Elevation">On a wall: its bottom above the floor, in cm.</param>
+/// <param name="Decorations">The small things the photo shows on it, from its catalog decorations (others are dropped).</param>
 public sealed record PhotoPlanItem(string Key, string Variant, double X, double Y, int Rotation, double Width, double Depth, double Height, string Color,
-    string Material, PlanWall? Wall, double Along, double Elevation);
+    string Material, PlanWall? Wall, double Along, double Elevation, IReadOnlyList<string>? Decorations = null);

@@ -38,7 +38,7 @@ public static class PhotoPlanReader
             Metres(answer.Height, Plans.MinHeightMetres, Plans.MaxHeightMetres));
         var byKey = offered.ToDictionary(o => o.Key);
         var leftOut = new List<string>();
-        var items = answer.Objects.Select(o => ToItem(o, byKey, width * 100, length * 100, leftOut)).OfType<PlanItem>().ToList();
+        var items = answer.Objects.Select(o => ToItem(o, byKey, width * 100, length * 100, answer.Worktop, leftOut)).OfType<PlanItem>().ToList();
         var inset = Constants.Builder.Camera.Inset;
         var camera = new OutlinePoint(Math.Round(Inside(answer.Camera.X, inset, width * 100 - inset)), Math.Round(Inside(answer.Camera.Y, inset, length * 100 - inset)));
         var (tidied, unplaced) = PhotoLayout.Tidy(width, length, height, items, camera);
@@ -120,6 +120,23 @@ public static class PhotoPlanReader
     }
 
     /// <summary>
+    /// A kitchen unit's worktop from the photo's: its material and color, and its backsplash along a wall (an island has
+    /// none); the usual white quartz with an upstand where the photo's is missing or unknown.
+    /// </summary>
+    /// <param name="read">The worktop as read, if any.</param>
+    /// <param name="spot">Where the unit's worktop is.</param>
+    private static Worktop WorktopOf(PhotoPlanWorktop? read, WorktopSpot spot)
+    {
+        var white = HexColor.Parse(Constants.Builder.Layout.WorktopColor);
+        var material = read is not null && Constants.Builder.Layout.WorktopMaterials.Contains(read.Material) ? read.Material : Constants.Builder.Layout.WorktopMaterial;
+        var color = read is not null && HexColor.TryParse(read.Color, out var c) ? c : white;
+        var behind = read is not null && Enum.IsDefined(read.Backsplash) ? read.Backsplash : BacksplashKind.Upstand;
+        var behindColor = read is not null && HexColor.TryParse(read.BacksplashColor, out var b) ? b : color;
+
+        return new Worktop(material, color, spot is WorktopSpot.Island ? BacksplashKind.None : behind, behindColor);
+    }
+
+    /// <summary>
     /// The wall nearest a place on the plan, and how far along it the place is, from the wall's left end as seen from
     /// inside facing it (the back wall's is the left corner, the right wall's its back corner, the left wall's its front corner).
     /// </summary>
@@ -138,15 +155,17 @@ public static class PhotoPlanReader
 
     /// <summary>
     /// One object of the answer as a plan object: its catalog object's variation gives its name, shape and outline, the
-    /// answer its place, size, color and material. A thing on a wall answered as standing on the floor goes on the wall
-    /// nearest its place. One the domain refuses (a size out of range, say) is left out.
+    /// answer its place, size, color, material and the decorations it shows (those its catalog object offers). A kitchen
+    /// unit gets the photo's worktop. A thing on a wall answered as standing on the floor goes on the wall nearest its
+    /// place. One the domain refuses (a size out of range, say) is left out.
     /// </summary>
     /// <param name="o">The object as read.</param>
     /// <param name="byKey">The catalog by key.</param>
     /// <param name="width">The room's width, in centimetres.</param>
     /// <param name="length">The room's length, in centimetres.</param>
+    /// <param name="worktop">The kitchen's worktop as read, if any.</param>
     /// <param name="leftOut">The names of the objects left out.</param>
-    private static PlanItem? ToItem(PhotoPlanItem o, Dictionary<string, CatalogObject> byKey, double width, double length, List<string> leftOut)
+    private static PlanItem? ToItem(PhotoPlanItem o, Dictionary<string, CatalogObject> byKey, double width, double length, PhotoPlanWorktop? worktop, List<string> leftOut)
     {
         if (!byKey.TryGetValue(o.Key, out var found))
         {
@@ -159,12 +178,16 @@ public static class PhotoPlanReader
         var color = HexColor.TryParse(o.Color, out var parsed) ? parsed : found.Color;
         var material = (found.Materials ?? []).Contains(o.Material) ? o.Material : found.Material;
         var (wall, along) = o.Wall is { } given ? (given, o.Along) : NearestWall(o.X, o.Y, width, length);
+        var shown = (o.Decorations ?? []).Where(d => (found.Decorations ?? []).Contains(d)).Distinct().Take(Plans.MaxDecorations).ToList();
+        var decorations = shown.Count > 0 ? new ItemDecorations(shown) : null;
+        var top = found.Worktop is { } spot && shape is ItemShape.Box ? WorktopOf(worktop, spot) : null;
 
         try
         {
             return onWall
-                ? new PlanItem(label, shape, along, 0, o.Width, o.Depth, o.Height, 0, color, (int)wall, o.Elevation, form, material: material)
-                : new PlanItem(label, shape, o.X, o.Y, o.Width, o.Depth, o.Height, o.Rotation, color, form: form, material: material);
+                ? new PlanItem(label, shape, along, 0, o.Width, o.Depth, o.Height, 0, color, (int)wall, o.Elevation, form, decorations: decorations, material: material)
+                : new PlanItem(label, shape, o.X, o.Y, o.Width, o.Depth, o.Height, o.Rotation, color, form: form, decorations: decorations, material: material,
+                    worktop: top);
         }
         catch (DomainException)
         {
