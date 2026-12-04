@@ -70,7 +70,7 @@ internal static class PlanItemsJson
             return new(i.Label, i.Shape, i.X, i.Y, i.Width, i.Depth, i.Height, i.Rotation, i.Color.Value, i.Wall, i.Elevation,
                 i.Form == ItemForm.Standard ? null : i.Form, i.Parts, i.Decorations.IsEmpty ? null : i.Decorations.Names, i.Material.Length == 0 ? null : i.Material,
                 i.Covering is { } c ? new StoredCovering(c.Kind, c.Color.Value, c.Fabric, c.Length, c.Style) : null,
-                i.Worktop is { } t ? new StoredWorktop(t.Material, t.Color.Value, t.Backsplash, t.BacksplashColor.Value) : null, i.Lit, i.Sheen, i.Style);
+                i.Worktop is { } t ? new StoredWorktop(t.Material, t.Color.Value, t.Backsplash, t.BacksplashColor.Value, t.BacksplashTiles) : null, i.Lit, i.Sheen, i.Style);
         }
 
         /// <summary>The object this stored form describes.</summary>
@@ -79,7 +79,7 @@ internal static class PlanItemsJson
             return new(Label, Shape, X, Y, Width, Depth, Height, Rotation, HexColor.Parse(Color), Wall, Elevation, Form ?? ItemForm.Standard, Parts,
                 Decorations is null ? null : new ItemDecorations(Decorations), Material,
                 Covering is { } c ? new WindowCovering(c.Kind, HexColor.Parse(c.Color), c.Fabric, c.Length, c.Style) : null,
-                Worktop is { } t ? new Worktop(t.Material, HexColor.Parse(t.Color), t.Backsplash, HexColor.Parse(t.BacksplashColor)) : null, Lit, Sheen, Style);
+                Worktop is { } t ? new Worktop(t.Material, HexColor.Parse(t.Color), t.Backsplash, HexColor.Parse(t.BacksplashColor), t.BacksplashTiles) : null, Lit, Sheen, Style);
         }
     }
 
@@ -96,5 +96,6 @@ internal static class PlanItemsJson
     /// <param name="Color">Its color, #RRGGBB.</param>
     /// <param name="Backsplash">What covers the wall behind it.</param>
     /// <param name="BacksplashColor">The tiles' or glass's color, #RRGGBB.</param>
-    private sealed record StoredWorktop(string Material, string Color, BacksplashKind Backsplash, string BacksplashColor);
+    /// <param name="BacksplashTiles">The tile override; omitted by older plans.</param>
+    private sealed record StoredWorktop(string Material, string Color, BacksplashKind Backsplash, string BacksplashColor, TilePattern? BacksplashTiles = null);
 }

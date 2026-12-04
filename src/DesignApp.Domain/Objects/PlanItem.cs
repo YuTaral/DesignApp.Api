@@ -111,6 +111,7 @@ public sealed record PlanItem
             ItemForm.LShaped => shape is ItemShape.Sofa or ItemShape.Table or ItemShape.Box,
             ItemForm.PShaped => shape is ItemShape.Sofa,
             ItemForm.Round => shape is ItemShape.Table or ItemShape.Rug,
+            ItemForm.Rectangular or ItemForm.Square or ItemForm.Circular or ItemForm.Oval or ItemForm.Hexagonal or ItemForm.Octagonal => shape is ItemShape.Table,
             ItemForm.Arched => shape is ItemShape.Window or ItemShape.Archway or ItemShape.Niche,
             ItemForm.GlassScreen or ItemForm.GlassCubicle => shape is ItemShape.Box,
             ItemForm.Swivel => shape is ItemShape.Chair,
@@ -135,6 +136,11 @@ public sealed record PlanItem
         if (!new[] { width, depth, height }.All(side => side is >= Constants.Plans.MinItemCentimetres and <= Constants.Plans.MaxItemCentimetres))
         {
             throw new DomainException(Constants.Messages.PlanItemSize);
+        }
+
+        if (form is (ItemForm.Square or ItemForm.Circular) && width != depth)
+        {
+            throw new DomainException(Constants.Messages.PlanTableEqualSides);
         }
 
         if (!double.IsFinite(x) || !double.IsFinite(y) || !Enum.IsDefined(shape) || rotation % Constants.Plans.RotationStep != 0 || rotation is < 0 or >= 360)

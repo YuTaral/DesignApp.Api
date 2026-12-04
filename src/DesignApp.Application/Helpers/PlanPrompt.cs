@@ -225,12 +225,18 @@ public static partial class PlanPrompt
         if (plan.UsesTiles())
         {
             var (walls, floor, backsplash) = plan.Tiled();
-            var places = new[] { (floor, B.Prompt.TilePlaces.Floor), (walls, B.Prompt.TilePlaces.Walls), (backsplash, B.Prompt.TilePlaces.Backsplash) }
-                .Where(p => p.Item1)
-                .Select(p => p.Item2)
-                .ToList();
+            var defaultBacksplash = backsplash && plan.Items.Any(i => i.Worktop is { Backsplash: BacksplashKind.Tiles, BacksplashTiles: null });
+            var places = new[]
+            {
+                (HasTiles: floor, Place: B.Prompt.TilePlaces.Floor, Pattern: fit.FloorTiles ?? fit.Tiles),
+                (HasTiles: walls, Place: B.Prompt.TilePlaces.Walls, Pattern: fit.Tiles),
+                (HasTiles: defaultBacksplash, Place: B.Prompt.TilePlaces.Backsplash, Pattern: fit.BacksplashTiles ?? fit.Tiles),
+            }.Where(p => p.HasTiles).GroupBy(p => p.Pattern);
 
-            sentences.Add(B.Prompt.TilesLaid(fit.Tiles, places));
+            foreach (var group in places)
+            {
+                sentences.Add(B.Prompt.TilesLaid(group.Key, group.Select(p => p.Place).ToList()));
+            }
         }
 
         return string.Join(" ", sentences);
@@ -547,7 +553,7 @@ public static partial class PlanPrompt
         var covering = item.Covering is { } c
             ? B.Prompt.Covered(c.Kind, c.Fabric.Length == 0 ? "" : c.Fabric + " ", Color(c.Color), B.Prompt.LengthWords(c.Length), c.Style)
             : "";
-        var worktop = item.Worktop is { } t ? B.Prompt.Topped(t.Material, Color(t.Color), t.Backsplash, Color(t.BacksplashColor)) : "";
+        var worktop = item.Worktop is { } t ? B.Prompt.Topped(t.Material, Color(t.Color), t.Backsplash, Color(t.BacksplashColor), t.BacksplashTiles) : "";
 
         return covering + worktop + (names.Count == 0 ? "" : B.Prompt.Decorated(Listed(names)));
     }
@@ -636,9 +642,27 @@ public static partial class PlanPrompt
             }
             default:
             {
-                return "";
+                var tableTop = TableTop(item.Form);
+
+                return tableTop is null ? "" : B.Prompt.TableTop(tableTop);
             }
         }
+    }
+
+    /// <summary>The selected tabletop shape, or <c>null</c> for a catalog's original outline.</summary>
+    /// <param name="form">The saved outline.</param>
+    private static string? TableTop(ItemForm form)
+    {
+        return form switch
+        {
+            ItemForm.Rectangular => "rectangular",
+            ItemForm.Square => "square",
+            ItemForm.Circular => "circular",
+            ItemForm.Oval => "oval",
+            ItemForm.Hexagonal => "hexagonal",
+            ItemForm.Octagonal => "octagonal",
+            _ => null,
+        };
     }
 
     /// <summary>Where a part's middle is, as the photo sees it: from the object's middle before turning, turned clockwise.</summary>
@@ -738,6 +762,12 @@ public static partial class PlanPrompt
     private static string Label(PlanItem item, bool showConstruction = true)
     {
         var name = NameMaterials.Fitted(item.Label, item.Material);
+        if (TableTop(item.Form) is not null)
+        {
+            var withoutShape = TableNameShape().Replace(name, "").Trim();
+            name = withoutShape.Length == 0 ? name : withoutShape;
+        }
+
         const string oakLegs = " with oak legs";
         if (item.Style is ObjectStyle.BoxFrameStool && name.EndsWith(oakLegs, StringComparison.OrdinalIgnoreCase))
         {
@@ -1101,6 +1131,9 @@ public static partial class PlanPrompt
     private static partial Regex CapitalLetter();
 
     /// <summary>A color's hex code after its name (see <see cref="B.Prompt.HexCode"/>).</summary>
+    [GeneratedRegex(B.Prompt.TableNameShape, RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex TableNameShape();
+
     [GeneratedRegex(B.Prompt.HexCode)]
     internal static partial Regex HexCode();
 

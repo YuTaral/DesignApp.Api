@@ -16,9 +16,11 @@ namespace DesignApp.Domain.Objects;
 /// <param name="Sink">The kitchen sink.</param>
 /// <param name="Tap">The kitchen tap.</param>
 /// <param name="Basin">The vanity's basin.</param>
-/// <param name="Tiles">How the tiles are laid.</param>
+/// <param name="Tiles">The room's default tile shape and layout.</param>
+/// <param name="FloorTiles">An independent floor pattern, or the room default when missing.</param>
+/// <param name="BacksplashTiles">The kitchen's shared backsplash pattern, or the room default when missing.</param>
 public sealed record RoomFittings(CabinetFronts Fronts, bool GlassUppers, HandleStyle Handles, Hardware Hardware, KitchenSink Sink, KitchenTap Tap, Basin Basin,
-    TilePattern Tiles)
+    TilePattern Tiles, TilePattern? FloorTiles = null, TilePattern? BacksplashTiles = null)
 {
     /// <summary>Slab doors with bar handles in brushed steel, an undermount sink with a gooseneck tap, an integrated basin, tiles in a grid.</summary>
     public static readonly RoomFittings Default = new(CabinetFronts.Slab, false, HandleStyle.Bar, Hardware.BrushedSteel, KitchenSink.Undermount, KitchenTap.Gooseneck,
@@ -29,7 +31,8 @@ public sealed record RoomFittings(CabinetFronts Fronts, bool GlassUppers, Handle
     public RoomFittings Checked()
     {
         var known = Enum.IsDefined(Fronts) && Enum.IsDefined(Handles) && Enum.IsDefined(Hardware) && Enum.IsDefined(Sink) && Enum.IsDefined(Tap)
-            && Enum.IsDefined(Basin) && Enum.IsDefined(Tiles);
+            && Enum.IsDefined(Basin) && Enum.IsDefined(Tiles) && (FloorTiles is null || Enum.IsDefined(FloorTiles.Value))
+            && (BacksplashTiles is null || Enum.IsDefined(BacksplashTiles.Value));
 
         if (!known)
         {

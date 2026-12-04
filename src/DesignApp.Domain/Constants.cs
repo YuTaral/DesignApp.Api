@@ -269,7 +269,9 @@ public static class Constants
             $"The parts of a corner object must each be at least {Plans.MinPartCentimetres:0} cm and fit inside it, and a chaise at least as wide as the leg.";
 
         /// <summary>An object's outline doesn't suit its shape.</summary>
-        public const string PlanItemForm = "Only sofas, tables and cabinets can be L-shaped, only sofas P-shaped, and only tables and rugs round.";
+        public const string PlanItemForm = "Only sofas, tables and cabinets can be L-shaped. Only sofas can be P-shaped. Custom tabletop outlines are only available for tables.";
+        /// <summary>A square or circular tabletop has unequal dimensions.</summary>
+        public const string PlanTableEqualSides = "A square or circular tabletop must have equal width and depth.";
 
         /// <summary>A window, door or hung object that doesn't fit on its wall.</summary>
         /// <param name="label">Its name.</param>
@@ -559,6 +561,12 @@ public static class Constants
         VerticalStack,
         /// <summary>Large-format tiles, about 60 × 120 cm.</summary>
         LargeFormat,
+        /// <summary>Six-sided tiles fitted together in a honeycomb.</summary>
+        Hexagon,
+        /// <summary>Square tiles turned diagonally into diamonds.</summary>
+        Diamond,
+        /// <summary>Eight-sided tiles with small square inserts between them.</summary>
+        Octagon,
     }
 
     /// <summary>The design style of an individual catalog piece.</summary>
@@ -1220,6 +1228,18 @@ public static class Constants
         GlassCubicle,
         /// <summary>A swivel office chair (chairs): a five-star base on wheels, a gas column, a tall back and armrests.</summary>
         Swivel,
+        /// <summary>A rectangular tabletop with independently sized sides.</summary>
+        Rectangular,
+        /// <summary>A square tabletop with equal width and depth.</summary>
+        Square,
+        /// <summary>A circular tabletop with equal width and depth.</summary>
+        Circular,
+        /// <summary>An oval tabletop with independently sized axes.</summary>
+        Oval,
+        /// <summary>A six-sided tabletop.</summary>
+        Hexagonal,
+        /// <summary>An eight-sided tabletop.</summary>
+        Octagonal,
     }
 
     /// <summary>

@@ -65,6 +65,33 @@ public class WorktopTests
     }
 
     [Fact]
+    public void Floor_and_backsplash_shapes_are_independent_and_survive_storage()
+    {
+        var plan = RoomPlan.Create(Guid.CreateVersion7(Now), "user-1", "", RoomType.Kitchen, 4, 5, 2.6, White, White, FloorType.Tiles, AiMode.Fake, Now);
+        var fittings = RoomFittings.Default with { FloorTiles = TilePattern.Hexagon, BacksplashTiles = TilePattern.Diamond };
+        var finish = new RoomFinish(WallFinish.Paint, [], White, White, TimeOfDay.Midday, fittings: fittings);
+        var custom = new Worktop("oak", Oak.Color, BacksplashKind.Tiles, Green, TilePattern.Octagon);
+        var another = new PlanItem("sink base unit", ItemShape.Box, 330, 30, 60, 60, 90, 0, White, worktop: Oak);
+        IReadOnlyList<PlanItem> items = [Cabinets(custom), another];
+
+        plan.Update("", plan.Outline, 2.6, White, White, FloorType.Tiles, (int)PlanWall.Back, items, Now, finish);
+        var prompt = PlanPrompt.Write(plan);
+        var storedFinish = (string)RoomFinishJson.Converter.ConvertToProvider(finish)!;
+        var backFinish = (RoomFinish)RoomFinishJson.Converter.ConvertFromProvider(storedFinish)!;
+        var storedItems = (string)PlanItemsJson.Converter.ConvertToProvider(items)!;
+        var backItems = (IReadOnlyList<PlanItem>)PlanItemsJson.Converter.ConvertFromProvider(storedItems)!;
+
+        Assert.Equal(fittings, backFinish.Fittings);
+        Assert.Equal(TilePattern.Octagon, backItems[0].Worktop!.BacksplashTiles);
+        Assert.Null(backItems[1].Worktop!.BacksplashTiles);
+        Assert.Contains("The floor tiles are hexagonal tiles fitted into a honeycomb.", prompt, StringComparison.Ordinal);
+        Assert.Contains("The backsplash tiles are square tiles turned diagonally into diamonds.", prompt, StringComparison.Ordinal);
+        Assert.Contains("where the backsplash tiles are octagonal tiles", prompt, StringComparison.Ordinal);
+        Assert.Throws<DomainException>(() => (fittings with { FloorTiles = (TilePattern)99 }).Checked());
+        Assert.Throws<DomainException>(() => new Worktop("oak", White, BacksplashKind.Tiles, White, (TilePattern)99));
+    }
+
+    [Fact]
     public void A_worktop_is_stored_with_the_plan()
     {
         IReadOnlyList<PlanItem> items = [Cabinets(Oak), Cabinets(null)];

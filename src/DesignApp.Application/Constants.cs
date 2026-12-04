@@ -502,7 +502,8 @@ public static class Constants
             /// <param name="color">Its color in words.</param>
             /// <param name="backsplash">What covers the wall behind it.</param>
             /// <param name="backsplashColor">The tiles' or glass's color in words.</param>
-            public static string Topped(string material, string color, BacksplashKind backsplash, string backsplashColor)
+            /// <param name="backsplashTiles">An independent tile layout, or the room default.</param>
+            public static string Topped(string material, string color, BacksplashKind backsplash, string backsplashColor, TilePattern? backsplashTiles)
             {
                 var behind = backsplash switch
                 {
@@ -513,7 +514,11 @@ public static class Constants
                     _ => "",
                 };
 
-                return $", with {A(material)} {material} worktop in {color}{behind}";
+                var layout = backsplash is BacksplashKind.Tiles && backsplashTiles is { } pattern
+                    ? $", where the backsplash tiles {TileLayout(pattern)}"
+                    : "";
+
+                return $", with {A(material)} {material} worktop in {color}{behind}{layout}";
             }
 
             /// <summary>"an" before a word that starts with a vowel, else "a".</summary>
@@ -695,16 +700,22 @@ public static class Constants
             public static string TilesLaid(TilePattern pattern, IReadOnlyList<string> places)
             {
                 var where = places.Count == 1 ? places[0] : $"{string.Join(", ", places.Take(places.Count - 1))} and {places[^1]}";
-                var laid = pattern switch
+                return $"The {where} tiles {TileLayout(pattern)}.";
+            }
+
+            private static string TileLayout(TilePattern pattern)
+            {
+                return pattern switch
                 {
                     TilePattern.Subway => "are subway tiles laid in a brick bond",
                     TilePattern.Herringbone => "are laid in a herringbone pattern: rectangular tiles set at right angles in a zig-zag",
                     TilePattern.VerticalStack => "are long narrow tiles stacked vertically in straight columns",
                     TilePattern.LargeFormat => "are large-format tiles, about 60 × 120 cm, with thin joints",
+                    TilePattern.Hexagon => "are hexagonal tiles fitted into a honeycomb",
+                    TilePattern.Diamond => "are square tiles turned diagonally into diamonds",
+                    TilePattern.Octagon => "are octagonal tiles with small square inserts between them",
                     _ => "are square tiles laid in a straight grid",
                 };
-
-                return $"The {where} tiles {laid}.";
             }
 
             /// <summary>The names of the surfaces that can be tiled, said before "tiles": the floor, the walls and the backsplash.</summary>
@@ -1103,6 +1114,16 @@ public static class Constants
 
             /// <summary>An oval object's outline.</summary>
             public const string OvalForm = ", oval seen from above";
+
+            /// <summary>A selected table shape overrides any shape suggested by its catalog name.</summary>
+            public const string TableNameShape = @"\b(?:rectangular|square|circular|round|oval|hexagonal|octagonal)\s+";
+
+            /// <summary>Names the selected tabletop outline in the photo prompt.</summary>
+            /// <param name="shape">The shape in words.</param>
+            public static string TableTop(string shape)
+            {
+                return $", with {A(shape)} {shape} tabletop";
+            }
 
             /// <summary>A flat object's size (a rug).</summary>
             /// <param name="across">Left to right.</param>

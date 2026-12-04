@@ -739,6 +739,23 @@ public class PlanTests
     }
 
     [Fact]
+    public void Tabletop_shape_survives_storage_and_overrides_the_catalog_name()
+    {
+        var table = new PlanItem("round coffee table", ItemShape.Table, 100, 250, 120, 70, 40, 0, Floor, form: ItemForm.Hexagonal);
+        IReadOnlyList<PlanItem> items = [table];
+        var json = (string)PlanItemsJson.Converter.ConvertToProvider(items)!;
+        var back = (IReadOnlyList<PlanItem>)PlanItemsJson.Converter.ConvertFromProvider(json)!;
+        var prompt = PlanPrompt.Write(UpdatedWith(table));
+
+        Assert.Equal(items, back);
+        Assert.Contains("120 × 70 × 40 cm, with a hexagonal tabletop", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("round coffee table", prompt, StringComparison.OrdinalIgnoreCase);
+        Assert.Throws<DomainException>(() => new PlanItem("chair", ItemShape.Chair, 0, 0, 45, 50, 80, 0, Floor, form: ItemForm.Hexagonal));
+        Assert.Throws<DomainException>(() => new PlanItem("table", ItemShape.Table, 0, 0, 90, 60, 75, 0, Floor, form: ItemForm.Circular));
+        Assert.Throws<DomainException>(() => new PlanItem("table", ItemShape.Table, 0, 0, 90, 60, 75, 0, Floor, form: ItemForm.Square));
+    }
+
+    [Fact]
     public void Corner_and_round_objects_suit_their_shape_are_stored_and_described()
     {
         var grey = HexColor.Parse("#8A8580");
