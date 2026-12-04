@@ -14,7 +14,7 @@ public class CoveringTests
     private static readonly DateTimeOffset Now = new(2026, 11, 25, 9, 0, 0, TimeSpan.Zero);
     private static readonly HexColor Wall = HexColor.Parse("#E8E2D6");
     private static readonly HexColor Sage = HexColor.Parse("#8A9A84");
-    private static readonly WindowCovering Velvet = new(CoveringKind.Curtains, Sage, " velvet ", CurtainLength.Floor);
+    private static readonly WindowCovering Velvet = new(CoveringKind.Curtains, Sage, " velvet ", CurtainLength.Floor, CurtainStyle.PinchPleat);
 
     /// <summary>A window on the back wall, dressed as given.</summary>
     /// <param name="covering">Its covering; <c>null</c> for none.</param>
@@ -29,7 +29,9 @@ public class CoveringTests
         var window = Window(Velvet);
 
         Assert.Equal((CoveringKind.Curtains, "velvet", CurtainLength.Floor), (window.Covering!.Kind, window.Covering.Fabric, window.Covering.Length));
+        Assert.Equal(CurtainStyle.PinchPleat, window.Covering.Style);
         Assert.True(window.Covering.IsCurtains);
+        Assert.Throws<DomainException>(() => new WindowCovering(CoveringKind.Sheers, Sage, null, CurtainLength.Sill, (CurtainStyle)99));
         Assert.False(new WindowCovering(CoveringKind.RomanBlind, Sage, null, CurtainLength.Sill).IsCurtains);
         Assert.Throws<DomainException>(() => new PlanItem("sofa", ItemShape.Sofa, 200, 200, 200, 90, 85, 0, Wall, covering: Velvet));
         Assert.Throws<DomainException>(() => new WindowCovering((CoveringKind)99, Sage, null, CurtainLength.Sill));
@@ -48,7 +50,8 @@ public class CoveringTests
         var panorama = PanoramaPrompt.Write(plan);
 
         Assert.Contains(", dressed with floor-length velvet curtains in", photo, StringComparison.Ordinal);
-        Assert.Contains("drawn open to both sides", photo, StringComparison.Ordinal);
+        Assert.Contains("with grouped pinch pleats below the rod drawn open to both sides", photo, StringComparison.Ordinal);
+        Assert.Contains("with grouped pinch pleats below the rod", panorama, StringComparison.Ordinal);
         Assert.Contains(", with a roller blind in", photo, StringComparison.Ordinal);
         Assert.Contains(", dressed with floor-length velvet curtains in", panorama, StringComparison.Ordinal);
     }
@@ -56,7 +59,13 @@ public class CoveringTests
     [Fact]
     public void A_covering_is_stored_with_the_plan_and_older_windows_have_none()
     {
-        const string older = """[{"label":"window","shape":"Window","x":200,"y":0,"width":120,"depth":10,"height":140,"rotation":0,"color":"#E8E2D6","wall":0,"elevation":90}]""";
+        const string older = """
+            [
+              {"label":"window","shape":"Window","x":200,"y":0,"width":120,"depth":10,"height":140,"rotation":0,"color":"#E8E2D6","wall":0,"elevation":90},
+              {"label":"window","shape":"Window","x":200,"y":0,"width":120,"depth":10,"height":140,"rotation":0,"color":"#E8E2D6","wall":0,"elevation":90,
+               "covering":{"kind":"Curtains","color":"#8A9A84","fabric":"velvet","length":"Floor"}}
+            ]
+            """;
         IReadOnlyList<PlanItem> items = [Window(Velvet), Window(null)];
 
         var json = (string)PlanItemsJson.Converter.ConvertToProvider(items)!;
@@ -66,5 +75,6 @@ public class CoveringTests
         Assert.Equal(Velvet, back[0].Covering);
         Assert.Null(back[1].Covering);
         Assert.Null(read[0].Covering);
+        Assert.Equal(CurtainStyle.RodPocket, read[1].Covering!.Style);
     }
 }

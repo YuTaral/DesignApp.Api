@@ -472,13 +472,24 @@ public static class Constants
             /// <param name="fabric">What they are made of, such as "linen", followed by a space; empty for none named.</param>
             /// <param name="color">Their color in words.</param>
             /// <param name="length">How far curtains hang, such as "floor-length".</param>
-            public static string Covered(CoveringKind kind, string fabric, string color, string length)
+            /// <param name="style">The curtain heading and attachment.</param>
+            public static string Covered(CoveringKind kind, string fabric, string color, string length, CurtainStyle style)
             {
+                var heading = style switch
+                {
+                    CurtainStyle.Eyelet => " with metal eyelets on an exposed rod",
+                    CurtainStyle.PinchPleat => " with grouped pinch pleats below the rod",
+                    CurtainStyle.Wave => " with wide even waves hanging from a slim track",
+                    CurtainStyle.TabTop => " with visible fabric loops over the rod",
+                    CurtainStyle.PencilPleat => " with tightly gathered pencil pleats",
+                    _ => "",
+                };
+
                 return kind switch
                 {
-                    CoveringKind.Sheers => $", dressed with {length} sheer {fabric}curtains in {color} hanging over the glass",
-                    CoveringKind.Curtains => $", dressed with {length} {fabric}curtains in {color} drawn open to both sides",
-                    CoveringKind.SheersAndCurtains => $", dressed with sheer white curtains over the glass under {length} {fabric}curtains in {color} drawn open to both sides",
+                    CoveringKind.Sheers => $", dressed with {length} sheer {fabric}curtains in {color}{heading} hanging over the glass",
+                    CoveringKind.Curtains => $", dressed with {length} {fabric}curtains in {color}{heading} drawn open to both sides",
+                    CoveringKind.SheersAndCurtains => $", dressed with sheer white curtains over the glass under {length} {fabric}curtains in {color}{heading} drawn open to both sides",
                     CoveringKind.RollerBlind => $", with {A(fabric + "roller")} {fabric}roller blind in {color} pulled half way down",
                     CoveringKind.RomanBlind => $", with {A(fabric + "Roman")} {fabric}Roman blind in {color} folded half way up",
                     CoveringKind.VenetianBlind => $", with {fabric}venetian blinds in {color}, their slats tilted open",

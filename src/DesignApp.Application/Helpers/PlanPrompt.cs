@@ -545,7 +545,7 @@ public static partial class PlanPrompt
     {
         var names = item.Decorations.Names;
         var covering = item.Covering is { } c
-            ? B.Prompt.Covered(c.Kind, c.Fabric.Length == 0 ? "" : c.Fabric + " ", Color(c.Color), B.Prompt.LengthWords(c.Length))
+            ? B.Prompt.Covered(c.Kind, c.Fabric.Length == 0 ? "" : c.Fabric + " ", Color(c.Color), B.Prompt.LengthWords(c.Length), c.Style)
             : "";
         var worktop = item.Worktop is { } t ? B.Prompt.Topped(t.Material, Color(t.Color), t.Backsplash, Color(t.BacksplashColor)) : "";
 

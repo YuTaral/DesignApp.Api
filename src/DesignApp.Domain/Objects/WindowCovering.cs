@@ -19,22 +19,26 @@ public sealed record WindowCovering
     /// <summary>How far curtains hang: to the sill or to the floor (blinds cover the window).</summary>
     public CurtainLength Length { get; }
 
+    /// <summary>The curtain heading; unused for blinds.</summary>
+    public CurtainStyle Style { get; }
+
     /// <summary>Creates a covering.</summary>
     /// <param name="kind">Curtains or blinds.</param>
     /// <param name="color">Its color.</param>
     /// <param name="fabric">What it is made of; empty for none named.</param>
     /// <param name="length">How far curtains hang.</param>
-    /// <exception cref="DomainException">The kind or length isn't one of the lists, or the fabric's name is too long.</exception>
-    public WindowCovering(CoveringKind kind, HexColor color, string? fabric, CurtainLength length)
+    /// <param name="style">The curtain heading; rod pocket for older plans.</param>
+    /// <exception cref="DomainException">A choice is invalid or the fabric's name is too long.</exception>
+    public WindowCovering(CoveringKind kind, HexColor color, string? fabric, CurtainLength length, CurtainStyle style = CurtainStyle.RodPocket)
     {
         var made = (fabric ?? "").Trim();
 
-        if (!Enum.IsDefined(kind) || !Enum.IsDefined(length) || made.Length > Constants.Plans.MaxMaterialLength)
+        if (!Enum.IsDefined(kind) || !Enum.IsDefined(length) || !Enum.IsDefined(style) || made.Length > Constants.Plans.MaxMaterialLength)
         {
             throw new DomainException(Constants.Messages.PlanCovering);
         }
 
-        (Kind, Color, Fabric, Length) = (kind, color, made, length);
+        (Kind, Color, Fabric, Length, Style) = (kind, color, made, length, style);
     }
 
     /// <summary>Whether it is curtains (which hang to a length), not blinds.</summary>

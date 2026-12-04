@@ -1343,6 +1343,23 @@ public static class Constants
         VerticalBlinds,
     }
 
+    /// <summary>How a window's curtains are gathered and hung.</summary>
+    public enum CurtainStyle
+    {
+        /// <summary>A gathered sleeve threaded directly onto a rod.</summary>
+        RodPocket,
+        /// <summary>Metal eyelets threaded onto an exposed rod.</summary>
+        Eyelet,
+        /// <summary>Groups of pinched folds hanging below the rod.</summary>
+        PinchPleat,
+        /// <summary>Even, wide folds suspended from a low-profile track.</summary>
+        Wave,
+        /// <summary>Visible fabric tabs looped over an exposed rod.</summary>
+        TabTop,
+        /// <summary>Closely gathered, narrow folds below the rod.</summary>
+        PencilPleat,
+    }
+
     /// <summary>How far a window's curtains hang.</summary>
     public enum CurtainLength
     {
