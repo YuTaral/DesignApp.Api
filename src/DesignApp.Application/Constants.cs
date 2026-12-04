@@ -333,6 +333,48 @@ public static class Constants
                 "Keep the designed construction of each object. Preserve separate cushions, gaps, dividers, support legs and hardware where visible. " +
                 "Keep the same number and arrangement of parts, and retain every plain wall and existing opening. Keep any fully visible object inside the frame. Add no new windows or doors.";
 
+            /// <summary>Gives the kitchen object preset precedence over room-wide fittings.</summary>
+            public const string KitchenConstruction = "Use the specified construction for each kitchen object. Apply room-wide fittings only where a product has no local choice for that feature. Preserve the selected product type, appliance layout, basin count and worktop finish.";
+
+            /// <summary>Keeps the wall units away from the floor.</summary>
+            public const string WallMountDetail = "The wall-mounted upper cabinets, cooker hoods and kitchen shelves stay attached to the wall at their shown heights. Keep clear wall space beneath elevated units and keep every shelf on its own wall supports.";
+
+            /// <summary>Keeps slab panels installed against the wall.</summary>
+            public const string StoneWallDetail = "Any stone wall or backsplash slab stays installed flush against the wall, with the shown vertical joints or continuous face. Keep the floor clear of leaning slabs.";
+
+            /// <summary>Keeps a floor planter resting on its support.</summary>
+            public const string FloorPlanterDetail = "The herb pot rests upright on the visible floor or the support directly under it. Keep gravity and its contact shadow consistent with the guide.";
+
+            /// <summary>Shows contact at both ends of a full-height column.</summary>
+            public const string FullHeightColumnDetail = "Every floor-to-ceiling column or pillar touches the floor and the ceiling continuously. Keep the upper contact visible where it is in frame.";
+
+            /// <summary>Keeps flush fixtures visible on the ceiling plane.</summary>
+            public const string FlushCeilingContext = "The flush ceiling fixture is mounted directly against the ceiling with no cord, stem or gap. Its shade meets the same continuous ceiling surface around it.";
+
+            /// <summary>Keeps the separate arms of the starburst chandelier.</summary>
+            public const string StarburstDrumsDetail = "The starburst chandelier has eight separate radial arms, each ending in its own drum shade. Keep the gaps between the individual drums and their single central support.";
+
+            /// <summary>Keeps wood and upholstery local to the stool seat and back.</summary>
+            public const string SquareStoolFrameDetail = "Any stool with the square-frame preset has a dark metal base with a wraparound footrest. Keep its curved seat back where shown, and preserve the seat and back finishes independently of the metal base.";
+
+            /// <summary>Keeps the visible bridge between faucet controls.</summary>
+            public const string BridgeTapDetail = "Use exactly one bridge faucet centered at the rear of the sink. It has exactly two deck-mounted valves joined by one short raised horizontal bar and one spout from the middle. Preserve the selected basin count. Do not duplicate the tap or extend its bridge across the sink width.";
+
+            /// <summary>Keeps the ledges and cabinet finish of the workstation sink.</summary>
+            public const string WorkstationSinkDetail = "Retain the original cabinet color, worktop finish and basin count. Show the narrow ledge projecting into the sink opening below the worktop on the front and back edges. The ledges form shallow supports, not extra basins.";
+
+            /// <summary>Keeps the island worktop ends in the worktop material.</summary>
+            public const string WaterfallIslandDetail = "On the waterfall island the worktop turns vertically down both ends to the floor in the same stone or worktop material. Finish the storage fronts separately and keep the waterfall end panels visible from this angle.";
+
+            /// <summary>Keeps one continuous handleless door per cabinet bay.</summary>
+            public const string TallHandlelessDetail = "Keep the tall handleless cabinet doors full-height where shown, with the finger channel recessed into the door edge itself. Leave each door face smooth with no external handle, applied metal pull or extra drawer seams. Preserve the original built-in appliance fronts.";
+
+            /// <summary>Keeps the selected panel count on a hanging cabinet.</summary>
+            public const string UpperHandlelessDetail = "Keep the shown door count on the handleless upper cabinet, each door as a continuous slab with one recessed finger channel. Keep the cabinet elevated and fixed to the wall.";
+
+            /// <summary>Keeps the gallery frames individually beveled.</summary>
+            public const string BeveledGalleryDetail = "Keep the six distinct gallery prints in their two rows. Every print has its own dark bevel and is separated from its neighbors by visible wall.";
+
             /// <summary>Introduces visible construction details that are particularly easy to lose.</summary>
             public const string ConstructionHeading = " Match these designed details exactly: ";
 
@@ -364,11 +406,9 @@ public static class Constants
 
             /// <summary>Keeps recessed spotlight layouts separate from rail-mounted fittings.</summary>
             public const string SeparateRecessedSpots =
-                "Each recessed light is an individual round opening set directly into the continuous ceiling. Keep only the specified count and spacing. There is no track, plate, crossbar, hanging stem or projecting housing.";
+                "Each recessed light is an individual round opening set directly into the continuous ceiling. Keep only the specified count and spacing. There is no track, plate, crossbar, hanging stem or projecting housing. The ceiling stays uninterrupted between the individually fitted round openings, with no rectangular inset or square bezels.";
 
             /// <summary>Preserves the ceiling connection of a flush fixture.</summary>
-            public const string FlushLightDetail = "The flush ceiling fixture is mounted directly against the ceiling with no cord, stem or gap.";
-
             /// <summary>Preserves separate mounting points for a pair of sconces.</summary>
             public const string SconcePairDetail = "Keep the pair as two separate matching wall sconces with one backplate and one shade each, spaced apart.";
 
@@ -388,7 +428,13 @@ public static class Constants
             public const string FullWidthDrawers = "Keep two stacked full-width drawers, each with a single uninterrupted front. There is no vertical seam or center divider.";
 
             /// <summary>Retains the clear gaps around shelves and between tiers.</summary>
-            public const string OpenTierDetail = "Keep two open shelves at the close spacing shown, with empty space between them and no end panels, center dividers or doors.";
+            public static string OpenTierDetail(string gap)
+            {
+                return $"Keep two separate open shelves with about {gap} cm of clear vertical space between them. Match the shown spacing without adding end panels, center dividers or doors.";
+            }
+
+            /// <summary>Board thickness as a share of the smaller front dimension of a shelf in the 3D guide.</summary>
+            public const double OpenTierBoardShare = 0.11;
 
             /// <summary>Retains a shelf-free recess as part of the wall.</summary>
             public const string OpenNicheDetail = "The opening is a recess built into the surrounding wall, with an uninterrupted back and open interior. There is no shelf or separate cabinet.";

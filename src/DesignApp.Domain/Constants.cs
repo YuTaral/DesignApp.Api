@@ -946,6 +946,201 @@ public static class Constants
 
         /// <summary>Tapered shaft and projecting plinth.</summary>
         TaperedColumn,
+
+        /// <summary>Flat slab fronts with bar pulls.</summary>
+        SlabBarFront,
+
+        /// <summary>Shaker fronts with round knobs.</summary>
+        ShakerKnobFront,
+
+        /// <summary>Vertically fluted fronts with edge pulls.</summary>
+        FlutedEdgeFront,
+
+        /// <summary>Flat slab fronts with recessed finger channels.</summary>
+        HandlelessFront,
+
+        /// <summary>Shaker fronts with cup pulls.</summary>
+        ShakerCupFront,
+
+        /// <summary>A tall gooseneck tap and a slim basin rim.</summary>
+        GooseneckSink,
+
+        /// <summary>A bridge tap with two separate handles.</summary>
+        BridgeSink,
+
+        /// <summary>A pull-down tap with a spray head.</summary>
+        PullDownSink,
+
+        /// <summary>A grooved side drainboard and a gooseneck tap.</summary>
+        DrainboardSink,
+
+        /// <summary>A workstation sink with a narrow integrated ledge and pull-down tap.</summary>
+        WorkstationSink,
+
+        /// <summary>Four substantial square legs supporting a shallow apron and an open base.</summary>
+        LegFrameIsland,
+
+        /// <summary>Worktop waterfall panels down both ends and enclosed storage.</summary>
+        WaterfallIsland,
+
+        /// <summary>Two open display tiers between solid end panels.</summary>
+        DisplayShelfIsland,
+
+        /// <summary>Stacked drawers and a recessed plinth.</summary>
+        DrawerIsland,
+
+        /// <summary>A deep seating overhang with open knee space and storage behind.</summary>
+        SeatingIsland,
+
+        /// <summary>Straight projecting bar handles.</summary>
+        BarFridge,
+
+        /// <summary>Recessed pocket handles integrated into the door edges.</summary>
+        PocketFridge,
+
+        /// <summary>Rounded door edges and curved chrome latch handles.</summary>
+        RetroFridge,
+
+        /// <summary>A small flush display and discreet edge pulls.</summary>
+        DisplayFridge,
+
+        /// <summary>Framed door panels with round knobs.</summary>
+        PanelFridge,
+
+        /// <summary>Gas burners under separate cast grates.</summary>
+        GasCooker,
+
+        /// <summary>A flat dark induction-glass top with thin zone markings.</summary>
+        InductionCooker,
+
+        /// <summary>A smooth radiant ceramic top with concentric heating rings.</summary>
+        RadiantCooker,
+
+        /// <summary>An induction-glass top with a long linked cooking zone beside the round zones.</summary>
+        FlexZoneCooker,
+
+        /// <summary>Raised solid electric hotplates.</summary>
+        SolidPlateCooker,
+
+        /// <summary>A continuous dishwasher front with concealed top controls.</summary>
+        HiddenControlDishwasher,
+
+        /// <summary>A visible upper control strip with a recessed horizontal handle.</summary>
+        VisibleControlDishwasher,
+
+        /// <summary>A tubular handle spanning the upper half of the dishwasher door.</summary>
+        BarPullDishwasher,
+
+        /// <summary>A wide pocket grip recessed in the otherwise continuous door.</summary>
+        PocketDishwasher,
+
+        /// <summary>A framed dishwasher door with a short centered handle.</summary>
+        FramedDishwasher,
+
+        /// <summary>A tapered canopy below a narrow vertical chimney.</summary>
+        ChimneyHood,
+
+        /// <summary>A four-sided pyramidal canopy with a broad lower intake.</summary>
+        PyramidHood,
+
+        /// <summary>An angled extractor panel with an intake under its lower edge.</summary>
+        AngledHood,
+
+        /// <summary>A rectangular chimney over a broad box-shaped canopy.</summary>
+        BoxHood,
+
+        /// <summary>A full-width housing with a flush underside extractor and a shallow projecting fascia.</summary>
+        IntegratedHood,
+
+        /// <summary>One continuous thin-edged stone slab.</summary>
+        SingleSlabBacksplash,
+
+        /// <summary>One stone panel within a raised perimeter border.</summary>
+        BorderedSlabBacksplash,
+
+        /// <summary>Two face-aligned stone slabs meeting at one vertical seam.</summary>
+        JointedSlabBacksplash,
+
+        /// <summary>A continuous stone slab with a narrow top display ledge.</summary>
+        LedgeSlabBacksplash,
+
+        /// <summary>A stone slab with narrow contrasting metal edge channels.</summary>
+        TrimmedSlabBacksplash,
+
+        /// <summary>Four straight legs and a slim apron under the top.</summary>
+        FourPostTable,
+
+        /// <summary>A slab top on two open metal sled frames.</summary>
+        SledTable,
+
+        /// <summary>Two pedestal columns on wide feet.</summary>
+        TwinPedestalTable,
+
+        /// <summary>A framed back with a woven cane insert.</summary>
+        CaneBackChair,
+
+        /// <summary>Four tapered legs and a low foot rail.</summary>
+        FourLegStool,
+
+        /// <summary>Two open metal sled frames and a low footrest.</summary>
+        SledStool,
+
+        /// <summary>One central pedestal, a round base and a circular footrest.</summary>
+        PedestalStool,
+
+        /// <summary>Three splayed wooden legs with cross braces.</summary>
+        TripodStool,
+
+        /// <summary>A square metal frame with a wraparound footrest.</summary>
+        BoxFrameStool,
+
+        /// <summary>A hinged lid with a foot pedal.</summary>
+        PedalBin,
+
+        /// <summary>A domed lid with a visible swing flap.</summary>
+        SwingLidBin,
+
+        /// <summary>An open top and wide continuous rim.</summary>
+        OpenTopBin,
+
+        /// <summary>A flush flat lid with a front push catch.</summary>
+        TouchLidBin,
+
+        /// <summary>A raised automatic lid and a visible sensor panel.</summary>
+        SensorBin,
+
+        /// <summary>Open shelves carried by slim metal side frames.</summary>
+        SideFrameShelf,
+
+        /// <summary>A padded seat over visible timber legs.</summary>
+        OpenLegBench,
+
+        /// <summary>A padded seat over integrated pull-out drawers.</summary>
+        DrawerBench,
+
+        /// <summary>A padded seat over open divided storage cubbies.</summary>
+        CubbyBench,
+
+        /// <summary>A parallel-channel seat above solid end panels.</summary>
+        ChannelBench,
+
+        /// <summary>A padded lift-up seat over enclosed storage with a visible front finger pull.</summary>
+        LiftTopBench,
+
+        /// <summary>Open storage tiers on caster wheels.</summary>
+        OpenTierTrolley,
+
+        /// <summary>A full-width drawer and an open lower tier on caster wheels.</summary>
+        DrawerTrolley,
+
+        /// <summary>Open wire basket drawers carried by a slim rolling frame.</summary>
+        BasketTrolley,
+
+        /// <summary>Tray shelves with raised edges and a side push handle on a rolling frame.</summary>
+        RailTrolley,
+
+        /// <summary>A single framed cupboard below the work surface on caster wheels.</summary>
+        CupboardTrolley,
     }
 
     /// <summary>How shiny an object's surface is.</summary>

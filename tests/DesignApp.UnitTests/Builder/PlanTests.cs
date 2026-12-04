@@ -482,6 +482,58 @@ public class PlanTests
         Assert.Contains("zero windows and zero doors", prompt, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(PhotoLook.Exact)]
+    [InlineData(PhotoLook.Realistic)]
+    public void Kitchen_presets_keep_the_appliance_and_sink_configuration(PhotoLook look)
+    {
+        var plan = NewPlan();
+        var cooker = new PlanItem("range cooker", ItemShape.Box, 85, 65, 90, 60, 90, 0,
+            Floor, style: ObjectStyle.GasCooker);
+        var sink = new PlanItem("sink base cabinet with a double sink and tap", ItemShape.Box, 230, 65, 120, 60, 90, 0,
+            Wall, style: ObjectStyle.BridgeSink);
+        var cabinet = new PlanItem("upper cabinets", ItemShape.WallBox, 120, 0, 120, 35, 70, 0,
+            Wall, (int)PlanWall.Back, 145, style: ObjectStyle.FlutedEdgeFront);
+
+        plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [cooker, sink, cabinet], Now);
+        var prompt = PlanPrompt.Write(plan, look: look);
+
+        Assert.Contains("range cooker with gas burners under separate cast grates", prompt, StringComparison.Ordinal);
+        Assert.Contains("double sink", prompt, StringComparison.Ordinal);
+        Assert.Contains("a bridge tap with two separate handles", prompt, StringComparison.Ordinal);
+        Assert.Contains("vertically fluted fronts with edge pulls", prompt, StringComparison.Ordinal);
+        Assert.Contains("Apply room-wide fittings only where a product has no local choice", prompt, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Kitchen_guides_keep_wall_mounting_and_the_selected_stool_and_sink_parts()
+    {
+        var plan = NewPlan();
+        var upper = new PlanItem("upper cabinet", ItemShape.WallBox, 120, 0, 60, 35, 70, 0,
+            Wall, (int)PlanWall.Back, 145, style: ObjectStyle.HandlelessFront);
+        var slab = new PlanItem("full-height marble slab wall", ItemShape.WallBox, 280, 0, 140, 2, 155, 0,
+            Wall, (int)PlanWall.Back, 92);
+        var stool = new PlanItem("horseshoe-back bar stool with oak legs", ItemShape.Chair, 260, 145, 50, 50, 100, 0,
+            Floor, style: ObjectStyle.BoxFrameStool);
+        var sink = new PlanItem("sink base cabinet with a double sink and tap", ItemShape.Box, 85, 65, 120, 60, 90, 0,
+            Wall, style: ObjectStyle.BridgeSink);
+        var pillar = new PlanItem("square pillar", ItemShape.Box, 185, 140, 35, 35, 260, 0, Wall);
+        var shelf = new PlanItem("floating shelf with books", ItemShape.WallBox, 320, 0, 90, 22, 4, 0,
+            Wall, (int)PlanWall.Back, 150, style: ObjectStyle.TierShelf);
+
+        plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [upper, slab, stool, sink, pillar, shelf], Now);
+        var prompt = PlanPrompt.Write(plan, look: PhotoLook.Realistic);
+
+        Assert.Contains("attached to the wall at their shown heights", prompt, StringComparison.Ordinal);
+        Assert.Contains("installed flush against the wall", prompt, StringComparison.Ordinal);
+        Assert.Contains("continuous slab with one recessed finger channel", prompt, StringComparison.Ordinal);
+        Assert.Contains("touches the floor and the ceiling", prompt, StringComparison.Ordinal);
+        Assert.Contains("dark metal base with a wraparound footrest", prompt, StringComparison.Ordinal);
+        Assert.Contains("exactly one bridge faucet", prompt, StringComparison.Ordinal);
+        Assert.Contains("about 3 cm of clear vertical space", prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("with oak legs", prompt, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_side_on_bookcase_keeps_its_side_panel_instead_of_showing_the_front()
     {

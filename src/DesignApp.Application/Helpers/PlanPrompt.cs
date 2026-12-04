@@ -73,10 +73,10 @@ public static partial class PlanPrompt
         var decorated = standing.Concat(openings).Concat(mounted).Any(seen => !seen.Item.Decorations.IsEmpty);
         var realistic = look == PhotoLook.Realistic;
         var room = RoomWords(plan.RoomType);
-        var construction = standing.Concat(openings).Concat(mounted).Concat(ceiling)
-            .Select(seen => seen.Item)
-            .Where(item => item.Style is >= ObjectStyle.BenchSeat)
-            .ToList();
+        var visible = standing.Concat(openings).Concat(mounted).Concat(ceiling).Select(seen => seen.Item).ToList();
+        var construction = visible.Any(item => item.Style is >= ObjectStyle.BenchSeat);
+        var details = visible.SelectMany(item => new[] { PlacementDetail(item, plan.Height * 100), PresetDetail(item, frame) })
+            .OfType<string>().Distinct().ToList();
 
         text.Append((realistic, referenced) switch
         {
@@ -98,7 +98,7 @@ public static partial class PlanPrompt
             text.Append(culture, $" {B.Prompt.Extra(extra)}");
         }
 
-        if (construction.Count > 0)
+        if (construction || details.Count > 0)
         {
             text.Append(culture, $" {B.Prompt.KeepConstruction}");
             if (openings.Count == 0)
@@ -106,7 +106,10 @@ public static partial class PlanPrompt
                 text.Append(culture, $" {B.Prompt.UninterruptedWalls}");
             }
 
-            var details = construction.Select(item => PresetDetail(item, frame)).OfType<string>().Distinct().ToList();
+            if (visible.Any(item => item.Style is >= ObjectStyle.SlabBarFront))
+            {
+                details.Insert(0, B.Prompt.KitchenConstruction);
+            }
 
             if (details.Count > 0)
             {
@@ -735,6 +738,11 @@ public static partial class PlanPrompt
     private static string Label(PlanItem item, bool showConstruction = true)
     {
         var name = NameMaterials.Fitted(item.Label, item.Material);
+        const string oakLegs = " with oak legs";
+        if (item.Style is ObjectStyle.BoxFrameStool && name.EndsWith(oakLegs, StringComparison.OrdinalIgnoreCase))
+        {
+            name = name[..^oakLegs.Length];
+        }
 
         if (item.Shape is ItemShape.Niche && item.Style is ObjectStyle.PlainNiche or ObjectStyle.LinedNiche)
         {
@@ -875,13 +883,96 @@ public static partial class PlanPrompt
             ObjectStyle.PaneledColumn => "inset panels, capped top",
             ObjectStyle.BandedColumn => "segmented shaft, raised bands",
             ObjectStyle.TaperedColumn => "tapered shaft, projecting plinth",
+            ObjectStyle.SlabBarFront => "flat slab fronts with long bar pulls",
+            ObjectStyle.ShakerKnobFront => "Shaker fronts with round knobs",
+            ObjectStyle.FlutedEdgeFront => "vertically fluted fronts with edge pulls",
+            ObjectStyle.HandlelessFront => "flat slab fronts with recessed finger channels",
+            ObjectStyle.ShakerCupFront => "Shaker fronts with cup pulls",
+            ObjectStyle.GooseneckSink => "a tall gooseneck tap and a slim basin rim",
+            ObjectStyle.BridgeSink => "a bridge tap with two separate handles",
+            ObjectStyle.PullDownSink => "a pull-down tap with a spray head",
+            ObjectStyle.DrainboardSink => "a grooved side drainboard and a gooseneck tap",
+            ObjectStyle.WorkstationSink => "a workstation sink with a narrow integrated ledge and pull-down tap",
+            ObjectStyle.LegFrameIsland => "four substantial square legs supporting a shallow apron and an open base",
+            ObjectStyle.WaterfallIsland => "worktop waterfall panels down both ends and enclosed storage",
+            ObjectStyle.DisplayShelfIsland => "two open display tiers between solid end panels",
+            ObjectStyle.DrawerIsland => "stacked drawers and a recessed plinth",
+            ObjectStyle.SeatingIsland => "a deep seating overhang with open knee space and storage behind",
+            ObjectStyle.BarFridge => "straight projecting bar handles",
+            ObjectStyle.PocketFridge => "recessed pocket handles integrated into the door edges",
+            ObjectStyle.RetroFridge => "rounded door edges and curved chrome latch handles",
+            ObjectStyle.DisplayFridge => "a small flush display and discreet edge pulls",
+            ObjectStyle.PanelFridge => "framed door panels with round knobs",
+            ObjectStyle.GasCooker => "gas burners under separate cast grates",
+            ObjectStyle.InductionCooker => "a flat dark induction-glass top with thin zone markings",
+            ObjectStyle.RadiantCooker => "a smooth radiant ceramic top with concentric heating rings",
+            ObjectStyle.FlexZoneCooker => "an induction-glass top with a long linked cooking zone beside the round zones",
+            ObjectStyle.SolidPlateCooker => "raised solid electric hotplates",
+            ObjectStyle.HiddenControlDishwasher => "a continuous dishwasher front with concealed top controls",
+            ObjectStyle.VisibleControlDishwasher => "a visible upper control strip with a recessed horizontal handle",
+            ObjectStyle.BarPullDishwasher => "a tubular handle spanning the upper half of the dishwasher door",
+            ObjectStyle.PocketDishwasher => "a wide pocket grip recessed in the otherwise continuous door",
+            ObjectStyle.FramedDishwasher => "a framed dishwasher door with a short centered handle",
+            ObjectStyle.ChimneyHood => "a tapered canopy below a narrow vertical chimney",
+            ObjectStyle.PyramidHood => "a four-sided pyramidal canopy with a broad lower intake",
+            ObjectStyle.AngledHood => "an angled extractor panel with an intake under its lower edge",
+            ObjectStyle.BoxHood => "a rectangular chimney over a broad box-shaped canopy",
+            ObjectStyle.IntegratedHood => "a full-width housing with a flush underside extractor and a shallow projecting fascia",
+            ObjectStyle.SingleSlabBacksplash => "one continuous thin-edged stone slab",
+            ObjectStyle.BorderedSlabBacksplash => "one stone panel within a raised perimeter border",
+            ObjectStyle.JointedSlabBacksplash => "two face-aligned stone slabs meeting at one vertical seam",
+            ObjectStyle.LedgeSlabBacksplash => "a continuous stone slab with a narrow top display ledge",
+            ObjectStyle.TrimmedSlabBacksplash => "a stone slab with narrow contrasting metal edge channels",
+            ObjectStyle.FourPostTable => "four straight legs and a slim apron under the top",
+            ObjectStyle.SledTable => "a slab top on two open metal sled frames",
+            ObjectStyle.TwinPedestalTable => "two pedestal columns on wide feet",
+            ObjectStyle.CaneBackChair => "a framed back with a woven cane insert",
+            ObjectStyle.FourLegStool => "four tapered legs and a low foot rail",
+            ObjectStyle.SledStool => "two open metal sled frames and a low footrest",
+            ObjectStyle.PedestalStool => "one central pedestal, a round base and a circular footrest",
+            ObjectStyle.TripodStool => "three splayed wooden legs with cross braces",
+            ObjectStyle.BoxFrameStool => "a square metal frame with a wraparound footrest",
+            ObjectStyle.PedalBin => "a hinged lid with a foot pedal",
+            ObjectStyle.SwingLidBin => "a domed lid with a visible swing flap",
+            ObjectStyle.OpenTopBin => "an open top and wide continuous rim",
+            ObjectStyle.TouchLidBin => "a flush flat lid with a front push catch",
+            ObjectStyle.SensorBin => "a raised automatic lid and a visible sensor panel",
+            ObjectStyle.SideFrameShelf => "open shelves carried by slim metal side frames",
+            ObjectStyle.OpenLegBench => "a padded seat over visible timber legs",
+            ObjectStyle.DrawerBench => "a padded seat over integrated pull-out drawers",
+            ObjectStyle.CubbyBench => "a padded seat over open divided storage cubbies",
+            ObjectStyle.ChannelBench => "a parallel-channel seat above solid end panels",
+            ObjectStyle.LiftTopBench => "a padded lift-up seat over enclosed storage with a visible front finger pull",
+            ObjectStyle.OpenTierTrolley => "open storage tiers on caster wheels",
+            ObjectStyle.DrawerTrolley => "a full-width drawer and an open lower tier on caster wheels",
+            ObjectStyle.BasketTrolley => "open wire basket drawers carried by a slim rolling frame",
+            ObjectStyle.RailTrolley => "tray shelves with raised edges and a side push handle on a rolling frame",
+            ObjectStyle.CupboardTrolley => "a single framed cupboard below the work surface on caster wheels",
             _ => item.Style?.ToString().ToLowerInvariant(),
         };
 
         return item.Style is >= ObjectStyle.BenchSeat ? $"{name} with {style}" : style is null ? name : $"{style} {name}";
     }
 
-    /// <summary>Names visible construction details that were lost in the living-room photo comparison.</summary>
+    /// <summary>Keeps structural objects attached to their intended room surfaces, even without a preset.</summary>
+    private static string? PlacementDetail(PlanItem item, double ceilingHeight)
+    {
+        var label = item.Label.ToLowerInvariant();
+
+        return item.Shape switch
+        {
+            ItemShape.WallBox when label.Contains("slab", StringComparison.Ordinal) => B.Prompt.StoneWallDetail,
+            ItemShape.WallBox when label.Contains("upper cabinet", StringComparison.Ordinal) ||
+                label.Contains(" hood", StringComparison.Ordinal) || label.Contains("kitchen shel", StringComparison.Ordinal) => B.Prompt.WallMountDetail,
+            ItemShape.Cylinder or ItemShape.Box when (label.EndsWith(" column", StringComparison.Ordinal) ||
+                label.EndsWith(" pillar", StringComparison.Ordinal)) && Math.Abs(item.Height - ceilingHeight) <= 1 => B.Prompt.FullHeightColumnDetail,
+            ItemShape.Plant when label == "herb pot" => B.Prompt.FloorPlanterDetail,
+            ItemShape.CeilingLamp => B.Prompt.FlushCeilingContext,
+            _ => null,
+        };
+    }
+
+    /// <summary>Names visible construction details that were lost in the photo comparisons.</summary>
     /// <param name="item">The visible object with a selected construction preset.</param>
     /// <param name="frame">The shot's camera.</param>
     private static string? PresetDetail(PlanItem item, Frame frame)
@@ -891,23 +982,31 @@ public static partial class PlanPrompt
             return B.Prompt.SliderDetail;
         }
 
-        if (item.Shape is ItemShape.CeilingLamp)
-        {
-            return B.Prompt.FlushLightDetail;
-        }
-
         if (item.Shape is ItemShape.WallBox && item.Label.Equals(B.Prompt.WallSconcePair, StringComparison.OrdinalIgnoreCase))
         {
             return B.Prompt.SconcePairDetail;
         }
 
+        var label = item.Label.ToLowerInvariant();
+        if (item.Worktop is not null && (item.Style is ObjectStyle.WaterfallIsland || label == "waterfall kitchen island"))
+        {
+            return B.Prompt.WaterfallIslandDetail;
+        }
+
         return item.Style switch
         {
+            ObjectStyle.BoxFrameStool => B.Prompt.SquareStoolFrameDetail,
+            ObjectStyle.BridgeSink => B.Prompt.BridgeTapDetail,
+            ObjectStyle.WorkstationSink => B.Prompt.WorkstationSinkDetail,
+            ObjectStyle.HandlelessFront when label.Contains("upper cabinet", StringComparison.Ordinal) => B.Prompt.UpperHandlelessDetail,
+            ObjectStyle.HandlelessFront when item.Height > 120 && item.Wall is null => B.Prompt.TallHandlelessDetail,
+            ObjectStyle.DrumShade when label == "starburst chandelier" => B.Prompt.StarburstDrumsDetail,
+            ObjectStyle.BeveledFrame when label == "gallery wall of framed prints" => B.Prompt.BeveledGalleryDetail,
             ObjectStyle.CasementWindow when item.Form is ItemForm.Arched => B.Prompt.ArchedCasementDetail,
             ObjectStyle.SashWindow or ObjectStyle.TransomWindow when item.Form is ItemForm.Arched => B.Prompt.ArchedRailDetail,
             ObjectStyle.ChanneledCushion => B.Prompt.ChannelCushionDetail,
             ObjectStyle.DrawerMedia => B.Prompt.FullWidthDrawers,
-            ObjectStyle.TierShelf => B.Prompt.OpenTierDetail,
+            ObjectStyle.TierShelf => B.Prompt.OpenTierDetail(Cm(item.Height - 2 * Math.Min(item.Width, item.Height) * B.Prompt.OpenTierBoardShare)),
             ObjectStyle.PlainNiche or ObjectStyle.LinedNiche => B.Prompt.OpenNicheDetail,
             ObjectStyle.LinedBasket => B.Prompt.BasketLiningDetail,
             ObjectStyle.CageShade when item.Shape is ItemShape.Lamp => B.Prompt.SingleCageDetail,
