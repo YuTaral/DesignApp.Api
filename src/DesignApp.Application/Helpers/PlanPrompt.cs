@@ -978,6 +978,41 @@ public static partial class PlanPrompt
             ObjectStyle.BasketTrolley => "open wire basket drawers carried by a slim rolling frame",
             ObjectStyle.RailTrolley => "tray shelves with raised edges and a side push handle on a rolling frame",
             ObjectStyle.CupboardTrolley => "a single framed cupboard below the work surface on caster wheels",
+            ObjectStyle.PanelBed => "a framed timber panel headboard and a low matching foot rail",
+            ObjectStyle.SpindleBed => "an open headboard with evenly spaced vertical spindles and exposed feet",
+            ObjectStyle.ChannelBed => "a padded base and a headboard with tall vertical upholstered channels",
+            ObjectStyle.WingbackBed => "an upholstered headboard with forward-projecting wings at both sides",
+            ObjectStyle.DrawerBed => "a low plinth base with visible under-bed drawers along both sides",
+            ObjectStyle.PanelWardrobe => "hinged doors with recessed Shaker panels and round knobs",
+            ObjectStyle.MirrorWardrobe => "overlapping wardrobe doors on sliding tracks with full-height mirror panels",
+            ObjectStyle.FlutedWardrobe => "vertically fluted full-height doors with long metal pulls",
+            ObjectStyle.OpenWardrobe => "an open front with a clothes rail and a separate bay of stacked shelves",
+            ObjectStyle.SlabWardrobe => "overlapping flat slab doors on sliding tracks with narrow recessed pulls",
+            ObjectStyle.OpenNightstand => "an open bedside shelf with slim visible supports",
+            ObjectStyle.DrawerNightstand => "one bedside drawer above an open lower shelf",
+            ObjectStyle.DoubleNightstand => "two stacked bedside drawers with visible pulls",
+            ObjectStyle.FlutedNightstand => "an enclosed fluted front on a recessed plinth",
+            ObjectStyle.PedestalNightstand => "a shallow lipped tray top on a single pedestal with a broad foot",
+            ObjectStyle.FramedDrawers => "stacked framed drawer fronts with round knobs",
+            ObjectStyle.HandlelessDrawers => "flush drawer fronts divided by dark recessed finger-pull gaps",
+            ObjectStyle.FlutedDrawers => "vertically fluted drawer fronts with metal bar pulls",
+            ObjectStyle.SplitDrawers => "two small drawers across the top above full-width drawers",
+            ObjectStyle.ShelfDrawers => "a full-width open shelf above stacked lower drawers",
+            ObjectStyle.WritingDesk => "a thin writing surface on four tapered legs with open knee space",
+            ObjectStyle.PedestalDesk => "a stack of drawers at one end and exposed legs at the other",
+            ObjectStyle.TwinDrawerDesk => "two shallow drawers below the top with open space underneath",
+            ObjectStyle.ShelfDesk => "open storage shelves at one end of the tabletop",
+            ObjectStyle.TrestleDesk => "two open splayed trestles joined by a horizontal cross brace",
+            ObjectStyle.SlatHeadboard => "evenly spaced vertical wood slats with shallow shadow gaps",
+            ObjectStyle.WideChannelHeadboard => "wide padded vertical channels across the wall panel",
+            ObjectStyle.GridHeadboard => "a stitched grid of raised square upholstery panels",
+            ObjectStyle.FrameHeadboard => "three framed rectangular panels with recessed centers",
+            ObjectStyle.PlankHeadboard => "horizontal wood boards with staggered visible joints",
+            ObjectStyle.TaskSwivel => "a rectangular mesh back, adjustable armrests and a five-star caster base",
+            ObjectStyle.ShellSwivel => "a curved molded seat shell without arms on a five-star caster base",
+            ObjectStyle.PaddedSwivel => "a padded high back and loop armrests above a five-star caster base",
+            ObjectStyle.HeadrestSwivel => "a split lumbar back and separate headrest on a five-star caster base",
+            ObjectStyle.LowSwivel => "a low wraparound upholstered barrel back on a central swivel base",
             _ => item.Style?.ToString().ToLowerInvariant(),
         };
 
@@ -1009,7 +1044,7 @@ public static partial class PlanPrompt
     {
         if (item.Shape is ItemShape.Window && item.Label.Equals(B.Prompt.SlidingGlassDoor, StringComparison.OrdinalIgnoreCase))
         {
-            return B.Prompt.SliderDetail;
+            return item.Style is ObjectStyle.TransomWindow ? B.Prompt.SliderTransomDetail : B.Prompt.SliderDetail;
         }
 
         if (item.Shape is ItemShape.WallBox && item.Label.Equals(B.Prompt.WallSconcePair, StringComparison.OrdinalIgnoreCase))
@@ -1018,6 +1053,16 @@ public static partial class PlanPrompt
         }
 
         var label = item.Label.ToLowerInvariant();
+        if (label == "cluster pendant light")
+        {
+            return B.Prompt.ClusterPendantDetail;
+        }
+
+        if (label == "swivel reading chair")
+        {
+            return B.Prompt.SwivelReadingDetail;
+        }
+
         if (item.Worktop is not null && (item.Style is ObjectStyle.WaterfallIsland || label == "waterfall kitchen island"))
         {
             return B.Prompt.WaterfallIslandDetail;
@@ -1031,12 +1076,21 @@ public static partial class PlanPrompt
             ObjectStyle.HandlelessFront when label.Contains("upper cabinet", StringComparison.Ordinal) => B.Prompt.UpperHandlelessDetail,
             ObjectStyle.HandlelessFront when item.Height > 120 && item.Wall is null => B.Prompt.TallHandlelessDetail,
             ObjectStyle.DrumShade when label == "starburst chandelier" => B.Prompt.StarburstDrumsDetail,
+            ObjectStyle.DrumShade or ObjectStyle.ConeShade when item.Shape is ItemShape.CeilingLamp => B.Prompt.CircularFlushShadeDetail,
+            ObjectStyle.DrumShade or ObjectStyle.ConeShade or ObjectStyle.PleatedShade when item.Shape is ItemShape.PendantLight => B.Prompt.OpaqueShadeDetail,
+            ObjectStyle.GlobeShade => B.Prompt.OpalShadeDetail,
+            ObjectStyle.TrimlessSpot => B.Prompt.TrimlessSpotDetail,
+            ObjectStyle.FlutedWardrobe => B.Prompt.FlutedWardrobeDetail,
+            ObjectStyle.ShakerDoor or ObjectStyle.PedestalDesk or ObjectStyle.SlabWardrobe => B.Prompt.KeepSurfaceColorDetail,
             ObjectStyle.BeveledFrame when label == "gallery wall of framed prints" => B.Prompt.BeveledGalleryDetail,
             ObjectStyle.CasementWindow when item.Form is ItemForm.Arched => B.Prompt.ArchedCasementDetail,
             ObjectStyle.SashWindow or ObjectStyle.TransomWindow when item.Form is ItemForm.Arched => B.Prompt.ArchedRailDetail,
             ObjectStyle.ChanneledCushion => B.Prompt.ChannelCushionDetail,
             ObjectStyle.DrawerMedia => B.Prompt.FullWidthDrawers,
-            ObjectStyle.TierShelf => B.Prompt.OpenTierDetail(Cm(item.Height - 2 * Math.Min(item.Width, item.Height) * B.Prompt.OpenTierBoardShare)),
+            ObjectStyle.FloatingShelf when label == "floating shelf with books" => B.Prompt.SingleFloatingShelfDetail,
+            ObjectStyle.TierShelf or ObjectStyle.FloatingShelf when label == "two floating shelves with books" || item.Style is ObjectStyle.TierShelf =>
+                B.Prompt.OpenTierDetail(Cm(Math.Max(item.Height, Math.Min(B.Prompt.OpenTierMinHeight, item.Elevation + item.Height)) -
+                    2 * Math.Min(item.Width, item.Height) * B.Prompt.OpenTierBoardShare)),
             ObjectStyle.PlainNiche or ObjectStyle.LinedNiche => B.Prompt.OpenNicheDetail,
             ObjectStyle.LinedBasket => B.Prompt.BasketLiningDetail,
             ObjectStyle.CageShade when item.Shape is ItemShape.Lamp => B.Prompt.SingleCageDetail,

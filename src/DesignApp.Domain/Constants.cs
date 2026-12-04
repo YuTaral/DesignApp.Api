@@ -1149,6 +1149,76 @@ public static class Constants
 
         /// <summary>A single framed cupboard below the work surface on caster wheels.</summary>
         CupboardTrolley,
+        /// <summary>A framed timber panel headboard and a low matching foot rail.</summary>
+        PanelBed,
+        /// <summary>An open headboard with evenly spaced vertical spindles and exposed feet.</summary>
+        SpindleBed,
+        /// <summary>A padded base and a headboard with tall vertical upholstered channels.</summary>
+        ChannelBed,
+        /// <summary>An upholstered headboard with forward-projecting wings at both sides.</summary>
+        WingbackBed,
+        /// <summary>A low plinth base with visible under-bed drawers along both sides.</summary>
+        DrawerBed,
+        /// <summary>Hinged doors with recessed Shaker panels and round knobs.</summary>
+        PanelWardrobe,
+        /// <summary>Overlapping wardrobe doors on sliding tracks with full-height mirror panels.</summary>
+        MirrorWardrobe,
+        /// <summary>Vertically fluted full-height doors with long metal pulls.</summary>
+        FlutedWardrobe,
+        /// <summary>An open front with a clothes rail and a separate bay of stacked shelves.</summary>
+        OpenWardrobe,
+        /// <summary>Overlapping flat slab doors on sliding tracks with narrow recessed pulls.</summary>
+        SlabWardrobe,
+        /// <summary>An open bedside shelf with slim visible supports.</summary>
+        OpenNightstand,
+        /// <summary>One bedside drawer above an open lower shelf.</summary>
+        DrawerNightstand,
+        /// <summary>Two stacked bedside drawers with visible pulls.</summary>
+        DoubleNightstand,
+        /// <summary>An enclosed fluted front on a recessed plinth.</summary>
+        FlutedNightstand,
+        /// <summary>A shallow lipped tray top on a single pedestal with a broad foot.</summary>
+        PedestalNightstand,
+        /// <summary>Stacked framed drawer fronts with round knobs.</summary>
+        FramedDrawers,
+        /// <summary>Flush drawer fronts divided by dark recessed finger-pull gaps.</summary>
+        HandlelessDrawers,
+        /// <summary>Vertically fluted drawer fronts with metal bar pulls.</summary>
+        FlutedDrawers,
+        /// <summary>Two small drawers across the top above full-width drawers.</summary>
+        SplitDrawers,
+        /// <summary>A full-width open shelf above stacked lower drawers.</summary>
+        ShelfDrawers,
+        /// <summary>A thin writing surface on four tapered legs with open knee space.</summary>
+        WritingDesk,
+        /// <summary>A stack of drawers at one end and exposed legs at the other.</summary>
+        PedestalDesk,
+        /// <summary>Two shallow drawers below the top with open space underneath.</summary>
+        TwinDrawerDesk,
+        /// <summary>Open storage shelves at one end of the tabletop.</summary>
+        ShelfDesk,
+        /// <summary>Two open splayed trestles joined by a horizontal cross brace.</summary>
+        TrestleDesk,
+        /// <summary>Evenly spaced vertical wood slats with shallow shadow gaps.</summary>
+        SlatHeadboard,
+        /// <summary>Wide padded vertical channels across the wall panel.</summary>
+        WideChannelHeadboard,
+        /// <summary>A stitched grid of raised square upholstery panels.</summary>
+        GridHeadboard,
+        /// <summary>Three framed rectangular panels with recessed centers.</summary>
+        FrameHeadboard,
+        /// <summary>Horizontal wood boards with staggered visible joints.</summary>
+        PlankHeadboard,
+        /// <summary>A rectangular mesh back, adjustable armrests and a five-star caster base.</summary>
+        TaskSwivel,
+        /// <summary>A curved molded seat shell without arms on a five-star caster base.</summary>
+        ShellSwivel,
+        /// <summary>A padded high back and loop armrests above a five-star caster base.</summary>
+        PaddedSwivel,
+        /// <summary>A split lumbar back and separate headrest on a five-star caster base.</summary>
+        HeadrestSwivel,
+        /// <summary>A low wraparound upholstered barrel back on a central swivel base.</summary>
+        LowSwivel,
     }
 
     /// <summary>How shiny an object's surface is.</summary>

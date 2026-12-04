@@ -530,7 +530,7 @@ public class PlanTests
         Assert.Contains("touches the floor and the ceiling", prompt, StringComparison.Ordinal);
         Assert.Contains("dark metal base with a wraparound footrest", prompt, StringComparison.Ordinal);
         Assert.Contains("exactly one bridge faucet", prompt, StringComparison.Ordinal);
-        Assert.Contains("about 3 cm of clear vertical space", prompt, StringComparison.Ordinal);
+        Assert.Contains("about 22 cm of clear vertical space", prompt, StringComparison.Ordinal);
         Assert.DoesNotContain("with oak legs", prompt, StringComparison.Ordinal);
     }
 
@@ -736,6 +736,29 @@ public class PlanTests
 
         Assert.Contains(furnished.Items, i => i.Shape == ItemShape.Bed);
         Assert.Empty(empty.Items);
+    }
+
+    [Fact]
+    public void Bedroom_construction_is_stored_and_worded_for_the_photo_and_panorama()
+    {
+        var bed = new PlanItem("double bed", ItemShape.Bed, 175, 140, 160, 210, 100, 0, Floor, style: ObjectStyle.ChannelBed);
+        var wardrobe = new PlanItem("wardrobe", ItemShape.Box, 300, 60, 120, 60, 220, 0, Wall, style: ObjectStyle.MirrorWardrobe);
+        var dresser = new PlanItem("chest of drawers", ItemShape.Box, 70, 50, 95, 45, 80, 0, Floor, style: ObjectStyle.SplitDrawers);
+        IReadOnlyList<PlanItem> items = [bed, wardrobe, dresser];
+        var json = (string)PlanItemsJson.Converter.ConvertToProvider(items)!;
+        var back = (IReadOnlyList<PlanItem>)PlanItemsJson.Converter.ConvertFromProvider(json)!;
+        var plan = NewPlan();
+
+        plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, back, Now);
+
+        var photo = PlanPrompt.Write(plan);
+        var panorama = PanoramaPrompt.Write(plan);
+
+        Assert.Equal(items, back);
+        Assert.Contains("headboard with tall vertical upholstered channels", photo, StringComparison.Ordinal);
+        Assert.Contains("full-height mirror panels", photo, StringComparison.Ordinal);
+        Assert.Contains("two small drawers across the top", photo, StringComparison.Ordinal);
+        Assert.Contains("headboard with tall vertical upholstered channels", panorama, StringComparison.Ordinal);
     }
 
     [Fact]

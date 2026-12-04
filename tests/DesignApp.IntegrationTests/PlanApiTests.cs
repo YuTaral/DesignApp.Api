@@ -221,8 +221,18 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(("Beams #5A4030", "Crown DadoRail", "RaisedPanels Ornate"), ($"{stored.GetProperty("details").GetProperty("ceiling").GetString()} {stored.GetProperty("details").GetProperty("beamColor").GetString()}",
             string.Join(" ", stored.GetProperty("details").GetProperty("mouldings").EnumerateArray().Select(m => m.GetString())),
             $"{stored.GetProperty("details").GetProperty("wainscot").GetString()} {stored.GetProperty("details").GetProperty("casing").GetString()}"));
-        Assert.Equal("Fluted True CupPull MatteBlack Inset PullDown Undermount Subway",
-            string.Join(" ", stored.GetProperty("fittings").EnumerateObject().Select(p => p.Value.ToString())));
+        var fittings = stored.GetProperty("fittings");
+
+        Assert.Equal("Fluted", fittings.GetProperty("fronts").GetString());
+        Assert.True(fittings.GetProperty("glassUppers").GetBoolean());
+        Assert.Equal("CupPull", fittings.GetProperty("handles").GetString());
+        Assert.Equal("MatteBlack", fittings.GetProperty("hardware").GetString());
+        Assert.Equal("Inset", fittings.GetProperty("sink").GetString());
+        Assert.Equal("PullDown", fittings.GetProperty("tap").GetString());
+        Assert.Equal("Undermount", fittings.GetProperty("basin").GetString());
+        Assert.Equal("Subway", fittings.GetProperty("tiles").GetString());
+        Assert.Equal(JsonValueKind.Null, fittings.GetProperty("floorTiles").ValueKind);
+        Assert.Equal(JsonValueKind.Null, fittings.GetProperty("backsplashTiles").ValueKind);
         Assert.Equal("Slab", plan.GetProperty("finish").GetProperty("fittings").GetProperty("fronts").GetString());
         Assert.Equal(("walnut", "Eggshell", "Satin"), (stored.GetProperty("floorMaterial").GetString(), stored.GetProperty("wallSheen").GetString(),
             read.GetProperty("items")[0].GetProperty("sheen").GetString()));

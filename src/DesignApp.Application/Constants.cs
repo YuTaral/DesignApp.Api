@@ -415,6 +415,39 @@ public static class Constants
             /// <summary>Retains the sliding door's side-by-side panes.</summary>
             public const string SliderDetail = "Keep the sliding glass door's two full-height panes and their vertical meeting stile. There is no horizontal sash rail or additional divider.";
 
+            /// <summary>Retains the one high divider on a transom-style sliding door.</summary>
+            public const string SliderTransomDetail = "Keep the sliding door's two side-by-side panels, their central meeting stile, and exactly one high horizontal transom rail.";
+
+            /// <summary>Preserves the fixture count and the three individual suspension cords.</summary>
+            public const string ClusterPendantDetail = "The cluster has three individual pendants using the same shade construction, on separate cords of staggered lengths from one ceiling plate.";
+
+            /// <summary>Gives the selected shade precedence over a catalog name containing glass.</summary>
+            public const string OpaqueShadeDetail = "The selected shade replaces the catalog glass housing. Keep the opaque shade contour and the shown underside. There is no separate clear outer globe or lantern shell.";
+
+            /// <summary>Preserves the solid opal finish of a globe.</summary>
+            public const string OpalShadeDetail = "Use one opaque opal globe with one small collar. The bulb is hidden by the opal surface and there is no clear outer glass shell.";
+
+            /// <summary>Retains the round, ceiling-mounted shape selected for a flush lamp.</summary>
+            public const string CircularFlushShadeDetail = "Keep the selected circular shade flush against the ceiling. The viewed outline is round, with the shown diffuser or open underside, and there is no square canopy or hanging stem.";
+
+            /// <summary>Retains the chosen shape and tone when catalog material names include wood.</summary>
+            public const string KeepSurfaceColorDetail = "Keep the specified surface color on the visible faces and edges. A light or painted finish must not be changed into brown natural wood.";
+
+            /// <summary>Keeps the visible construction on each door of a corner wardrobe.</summary>
+            public const string FlutedWardrobeDetail = "Every full-height door shown has vertical fluting from top to bottom. On a corner wardrobe the fluting continues across both runs, including the inner doors.";
+
+            /// <summary>Retains the pedestal visible under an upholstered swivel chair.</summary>
+            public const string SwivelReadingDetail = "The reading chair rests on one visible round pedestal below the upholstery, with clear space under the corners. It has no corner feet or tapered legs.";
+
+            /// <summary>Preserves an individual recessed trimless opening.</summary>
+            public const string TrimlessSpotDetail = "Each round recessed lens is surrounded by the ceiling's own finish, with no visible metal trim ring.";
+
+            /// <summary>Distinguishes the single floating shelf from the double variant.</summary>
+            public const string SingleFloatingShelfDetail = "The shown floating shelf is a single uninterrupted horizontal slab, with no second shelf or visible brackets.";
+
+            /// <summary>Minimum combined height when a thin floating shelf has two tiers.</summary>
+            public const double OpenTierMinHeight = 23;
+
             /// <summary>Retains the uninterrupted glazed curve above an arched casement.</summary>
             public const string ArchedCasementDetail = "The casement's center mullion continues to the curved frame. There is no horizontal rail below the arch.";
 
