@@ -103,6 +103,14 @@ public sealed record RoomFinish
         return new RoomFinish(Walls, OwnWalls, CeilingColor, TrimColor, TimeOfDay, Tone, North, Details, Fittings, floorMaterial, WallSheen);
     }
 
+    /// <summary>This finish with its own floor tile pattern, the rest the same.</summary>
+    /// <param name="floorTiles">The floor's tile pattern; the room default when <c>null</c>.</param>
+    public RoomFinish WithFloorTiles(TilePattern? floorTiles)
+    {
+        return new RoomFinish(Walls, OwnWalls, CeilingColor, TrimColor, TimeOfDay, Tone, North, Details, Fittings with { FloorTiles = floorTiles }, FloorMaterial,
+            WallSheen);
+    }
+
     /// <summary>A wall's finish and color: its own, or the room's.</summary>
     /// <param name="wall">The wall's number.</param>
     /// <param name="wallColor">The room's wall color.</param>

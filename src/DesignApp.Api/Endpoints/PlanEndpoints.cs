@@ -115,7 +115,7 @@ internal static class PlanEndpoints
 
         var created = await createPlan.HandleAsync(request.Name ?? "", request.RoomType, request.Width, request.Length, request.Height,
             HexColor.Parse(request.WallColor ?? ""), HexColor.Parse(request.FloorColor ?? ""), request.FloorType, aiMode, request.Furnish, request.Finish?.ToDomain(),
-            request.DesignId, request.NewDesign?.ToDomain(), cancellationToken);
+            request.DesignId, request.NewDesign?.ToDomain(), request.FloorTiles, cancellationToken);
 
         return created.Succeeded
             ? TypedResults.Created(Constants.Routes.PlanUrl(created.Value.Id), PlanResponse.From(created.Value))

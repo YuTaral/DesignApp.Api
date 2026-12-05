@@ -18,6 +18,7 @@ namespace DesignApp.Api.Requests;
 /// </param>
 /// <param name="DesignId">The design the room is started from (Add room on its page): its photos go into it. None when missing.</param>
 /// <param name="NewDesign">Without a design: the new design the room's photos go into, made with the first one.</param>
+/// <param name="FloorTiles">A tiled floor's pattern, chosen with the floor; the room's default when missing.</param>
 public sealed record CreatePlanRequest(string? Name, RoomType RoomType, double Width, double Length, double Height, string? WallColor, string? FloorColor,
     FloorType FloorType = FloorType.Wood, bool Furnish = true, RoomFinishRequest? Finish = null, Guid? DesignId = null,
-    NewDesignRequest? NewDesign = null);
+    NewDesignRequest? NewDesign = null, TilePattern? FloorTiles = null);
