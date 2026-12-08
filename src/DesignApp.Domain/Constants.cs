@@ -1455,6 +1455,141 @@ public static class Constants
 
         /// <summary>Gold hoop stand.</summary>
         RingPlantStand,
+
+        /// <summary>Twin lifting columns.</summary>
+        LiftColumnDesk,
+
+        /// <summary>C-frame, open front.</summary>
+        CFrameDesk,
+
+        /// <summary>Four-leg frame.</summary>
+        FourLegStandingDesk,
+
+        /// <summary>Slim drawer, lift columns.</summary>
+        DrawerStandingDesk,
+
+        /// <summary>Monitor shelf, lift columns.</summary>
+        RiserStandingDesk,
+
+        /// <summary>Bar pulls, plinth.</summary>
+        BarPullFile,
+
+        /// <summary>Label holders, cup pulls.</summary>
+        LabelHolderFile,
+
+        /// <summary>Recessed pulls.</summary>
+        RecessedPullFile,
+
+        /// <summary>Wood top, splayed legs.</summary>
+        WoodTopFile,
+
+        /// <summary>Rolling, caster wheels.</summary>
+        CasterFile,
+
+        /// <summary>Oak frame.</summary>
+        OakFramePinboard,
+
+        /// <summary>Slim aluminium frame.</summary>
+        AluminiumPinboard,
+
+        /// <summary>Frameless.</summary>
+        FramelessPinboard,
+
+        /// <summary>Six cork tiles.</summary>
+        TilePinboard,
+
+        /// <summary>Arched wood frame.</summary>
+        ArchedPinboard,
+
+        /// <summary>Aluminium frame, pen tray.</summary>
+        TrayWhiteboard,
+
+        /// <summary>Frameless.</summary>
+        FramelessWhiteboard,
+
+        /// <summary>Wood frame, ledge.</summary>
+        WoodFrameWhiteboard,
+
+        /// <summary>Black frame.</summary>
+        BlackFrameWhiteboard,
+
+        /// <summary>Metal standoffs.</summary>
+        StandoffWhiteboard,
+
+        /// <summary>Upholstered panels.</summary>
+        PanelScreen,
+
+        /// <summary>Angled louvre slats.</summary>
+        SlatScreen,
+
+        /// <summary>Shoji grid.</summary>
+        ShojiScreen,
+
+        /// <summary>Cane webbing.</summary>
+        CaneScreen,
+
+        /// <summary>Arched panels.</summary>
+        ArchedScreen,
+
+        /// <summary>Open cube grid.</summary>
+        CubeDivider,
+
+        /// <summary>Staggered uprights.</summary>
+        StaggeredDivider,
+
+        /// <summary>Black metal frame.</summary>
+        MetalFrameDivider,
+
+        /// <summary>Cupboard base.</summary>
+        CupboardDivider,
+
+        /// <summary>Arched top.</summary>
+        ArchedDivider,
+
+        /// <summary>Plain trough.</summary>
+        GrassPlanterDivider,
+
+        /// <summary>Trough with trellis.</summary>
+        TrellisPlanterDivider,
+
+        /// <summary>Trough on metal frame.</summary>
+        FramePlanterDivider,
+
+        /// <summary>Trough on wooden legs.</summary>
+        LeggedPlanterDivider,
+
+        /// <summary>Two stepped troughs.</summary>
+        TieredPlanterDivider,
+
+        /// <summary>Black brackets.</summary>
+        BracketWallShelves,
+
+        /// <summary>Four box shelves.</summary>
+        CubeWallShelves,
+
+        /// <summary>Staggered boards.</summary>
+        StaggeredWallShelves,
+
+        /// <summary>Black side frames.</summary>
+        MetalFrameWallShelves,
+
+        /// <summary>Industrial pipes.</summary>
+        PipeWallShelves,
+
+        /// <summary>Open leaning ladder.</summary>
+        TimberLadderShelf,
+
+        /// <summary>Black metal rails.</summary>
+        MetalLadderShelf,
+
+        /// <summary>Bottom drawer.</summary>
+        DrawerLadderShelf,
+
+        /// <summary>Pull-up desk shelf.</summary>
+        DeskLadderShelf,
+
+        /// <summary>Box shelves, upright back.</summary>
+        BoxLadderShelf,
     }
 
     /// <summary>How shiny an object's surface is.</summary>
