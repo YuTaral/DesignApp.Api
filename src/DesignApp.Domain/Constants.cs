@@ -370,16 +370,12 @@ public static class Constants
         HomeOffice,
         /// <summary>A child's room.</summary>
         KidsRoom,
-        /// <summary>A kitchen, dining area and living area in one open space.</summary>
-        OpenPlan,
         /// <summary>An entrance hallway.</summary>
         Hallway,
         /// <summary>A laundry or utility room.</summary>
         Laundry,
         /// <summary>A walk-in closet or dressing room.</summary>
         WalkInCloset,
-        /// <summary>A studio apartment: sleeping, living and a kitchenette in one room.</summary>
-        Studio,
     }
 
     /// <summary>How a built room's object is drawn in 3D: a few simple shapes cover everyday furniture.</summary>

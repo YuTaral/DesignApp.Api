@@ -788,7 +788,6 @@
         {"key": "mural", "name": "Mural", "label": "wall mural", "width": 200, "depth": 1, "height": 150, "elevation": 40}
       ] }
     ],
-    "OpenPlan": [],
     "Hallway": [
       { "key": "shoe-cabinet", "shape": "Box", "color": "#F4F1EA", "materials": "cabinet", "dressing": ["key bowl"], "variants": [
         {"key": "standard", "name": "Shoe cabinet", "label": "shoe cabinet", "width": 100, "depth": 35, "height": 90},
@@ -859,16 +858,9 @@
         {"key": "tall", "name": "Tall", "label": "tall shoe shelving", "width": 90, "depth": 35, "height": 220},
         {"key": "low", "name": "Low", "label": "low shoe shelving", "width": 120, "depth": 35, "height": 45}
       ], "decorations": ["shoes", "boots", "handbags", "sneakers", "shoe boxes"] }
-    ],
-    "Studio": []
+    ]
   },
   "borrows": {
-    "OpenPlan": {
-      "Kitchen": ["base-cabinets", "upper-cabinets", "sink-unit", "cooker", "cooker-hood", "fridge", "dishwasher", "tall-cabinets", "oven-tower", "open-shelves", "island", "stool", "bar-table", "bin"],
-      "DiningRoom": ["dining-table", "chair", "round-table", "bench", "sideboard", "banquette"],
-      "LivingRoom": ["sofa", "armchair", "coffee-table", "tv-stand", "wall-tv", "rug", "side-table", "floor-lamp", "plant", "bookshelf", "ottoman", "console-table"],
-      "HomeOffice": ["room-divider"]
-    },
     "Hallway": {
       "LivingRoom": ["console-table", "plant", "basket", "side-table"],
       "Bathroom": ["stool"]
@@ -881,13 +873,6 @@
     "WalkInCloset": {
       "Bedroom": ["wardrobe", "chest-of-drawers", "dressing-table", "reading-chair", "laundry-hamper", "rug"],
       "LivingRoom": ["ottoman", "plant", "floor-lamp"]
-    },
-    "Studio": {
-      "Bedroom": ["double-bed", "nightstand", "wardrobe", "dresser"],
-      "Kitchen": ["base-cabinets", "upper-cabinets", "sink-unit", "cooker", "cooker-hood", "fridge", "dishwasher", "stool", "bar-table"],
-      "DiningRoom": ["round-table", "chair"],
-      "LivingRoom": ["sofa", "armchair", "coffee-table", "tv-stand", "wall-tv", "rug", "side-table", "floor-lamp", "plant", "bookshelf"],
-      "HomeOffice": ["desk", "room-divider"]
     }
   }
 }

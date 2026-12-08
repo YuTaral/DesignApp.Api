@@ -32,15 +32,13 @@ public static class StarterLayout
         ArgumentNullException.ThrowIfNull(catalog);
         var room = new LayoutRoom(width * 100, length * 100, height * 100, catalog);
         var wet = type is RoomType.Kitchen or RoomType.Bathroom or RoomType.Laundry;
-        // A worktop runs under the back windows of a kitchen, laundry, open-plan room or studio, so they sit above it.
-        var worktopBelow = wet || type is RoomType.OpenPlan or RoomType.Studio;
 
         room.Door();
         var dressed = wet
             ? new WindowCovering(CoveringKind.RollerBlind, HexColor.Parse(SL.CoveringColor), SL.BlindFabric, CurtainLength.Sill)
             : new WindowCovering(CoveringKind.Sheers, HexColor.Parse(SL.CoveringColor), SL.SheerFabric, CurtainLength.Floor);
 
-        room.Windows(worktopBelow ? SL.WetSill : SL.Sill, type is RoomType.Bathroom ? SL.BathroomGlassShare : SL.GlassShare, dressed);
+        room.Windows(wet ? SL.WetSill : SL.Sill, type is RoomType.Bathroom ? SL.BathroomGlassShare : SL.GlassShare, dressed);
 
         switch (type)
         {
@@ -65,9 +63,6 @@ public static class StarterLayout
             case RoomType.KidsRoom:
                 KidsRoom(room);
                 break;
-            case RoomType.OpenPlan:
-                OpenPlan(room);
-                break;
             case RoomType.Hallway:
                 Hallway(room);
                 break;
@@ -76,9 +71,6 @@ public static class StarterLayout
                 break;
             case RoomType.WalkInCloset:
                 WalkInCloset(room);
-                break;
-            case RoomType.Studio:
-                Studio(room);
                 break;
         }
 
@@ -89,9 +81,8 @@ public static class StarterLayout
 
     /// <summary>
     /// The ceiling lights a furnished room starts with: a grid of spotlights in a kitchen, bathroom or laundry (and two
-    /// pendants over a kitchen island), a chandelier over a dining table, a pendant in a living room, in an open-plan room
-    /// pendants over its island and the sofa and a chandelier over its table, and a flush ceiling lamp elsewhere, in the
-    /// room's middle unless over what they light.
+    /// pendants over a kitchen island), a chandelier over a dining table, a pendant in a living room, and a flush ceiling lamp
+    /// elsewhere, in the room's middle unless over what they light.
     /// </summary>
     /// <param name="type">The room type.</param>
     /// <param name="room">The room, furnished.</param>
@@ -100,7 +91,6 @@ public static class StarterLayout
         var (w, l) = (room.Width, room.Length);
         var table = room.Items.FirstOrDefault(i => i.Shape is ItemShape.Table);
         var island = room.Items.FirstOrDefault(i => i.Label.Contains(SL.IslandWord, StringComparison.Ordinal));
-        var sofa = room.Items.FirstOrDefault(i => i.Shape is ItemShape.Sofa);
         var overIsland = () =>
         {
             if (island is { } i)
@@ -115,16 +105,6 @@ public static class StarterLayout
             case RoomType.Kitchen or RoomType.Bathroom or RoomType.Laundry:
                 room.Light(SL.CeilingLightKeys[CeilingLight.Spotlights], w / 2, l / 2, width: w - 2 * SL.SpotInset, depth: l - 2 * SL.SpotInset);
                 overIsland();
-                break;
-            case RoomType.OpenPlan:
-                overIsland();
-
-                if (table is { } t)
-                {
-                    room.Light(SL.CeilingLightKeys[CeilingLight.Chandelier], t.X, t.Y);
-                }
-
-                room.Light(SL.CeilingLightKeys[CeilingLight.Pendant], w / 2, sofa is { } s ? (s.Y + l) / 2 - l / 4 : l * 0.75);
                 break;
             case RoomType.DiningRoom:
                 room.Light(SL.CeilingLightKeys[CeilingLight.Chandelier], table?.X ?? w / 2, table?.Y ?? l / 2);
@@ -285,8 +265,7 @@ public static class StarterLayout
     /// <summary>
     /// The back wall's kitchen run: the sink under the window with the dishwasher beside it, the cooker with its hood
     /// between the windows (or round the corner on the right wall when windows fill the back wall, as the hood can't hang
-    /// over glass), the fridge at the end, base cabinets between them and wall cabinets above them (a kitchen's, an
-    /// open-plan room's or a studio's).
+    /// over glass), the fridge at the end, base cabinets between them and wall cabinets above them.
     /// </summary>
     /// <param name="room">The room.</param>
     /// <returns>The fridge, if it fits.</returns>
@@ -353,7 +332,7 @@ public static class StarterLayout
 
     /// <summary>
     /// A kitchen island across the room, a kitchen aisle in front of the back run, with stools on its far side, when it
-    /// leaves a walkway before <paramref name="before"/> (the front wall, or what an open-plan room puts next).
+    /// leaves a walkway before <paramref name="before"/> (such as the front wall).
     /// </summary>
     /// <param name="room">The room.</param>
     /// <param name="before">Where the floor kept free for the island ends, down the plan.</param>
@@ -515,57 +494,6 @@ public static class StarterLayout
     }
 
     /// <summary>
-    /// Three zones from the back: the kitchen run on the back wall with an island (when the room is long enough for all
-    /// three), a dining table with chairs in the middle, and the sofa against the front wall facing the room, with a
-    /// coffee table, rug, armchair and lamp, the TV on the right wall and a sideboard on the left.
-    /// </summary>
-    /// <param name="room">The room.</param>
-    private static void OpenPlan(LayoutRoom room)
-    {
-        var (w, l) = (room.Width, room.Length);
-        var sofaDepth = room.Get("sofa")?.Depth ?? 95;
-        var tableDepth = room.Get("dining-table")?.Depth ?? 90;
-        var chairDepth = room.Get("chair")?.Depth ?? 52;
-        // Down the plan: the living zone takes the front, the dining zone the middle, the kitchen the rest.
-        var living = sofaDepth + SL.SofaToTable + 60 + SL.Walkway;
-        var dining = tableDepth + 2 * (chairDepth + SL.BehindChair);
-        var kitchenEnd = l - living - dining;
-
-        KitchenRun(room);
-        Island(room, kitchenEnd);
-
-        var sofa = room.Against("sofa", PlanWall.Front, w / 2, Math.Clamp(w - 2 * 100, 140, 220));
-
-        if (sofa is { } s)
-        {
-            var tableY = s.Y - sofaDepth / 2 - SL.SofaToTable - 30;
-
-            room.Place("coffee-table", s.X, tableY, 0, width: Math.Clamp(s.Width * 0.6, 80, 120));
-            room.Rug("rug", s.X, tableY + 10, Math.Min(s.Width + 60, w - 60), Math.Min(sofaDepth + 140, l - 60));
-            room.Against("side-table", PlanWall.Front, s.X + s.Width / 2 + 30);
-            room.Corner("floor-lamp", PlanWall.Front, PlanWall.Right);
-
-            if (room.Against("tv-stand", PlanWall.Right, tableY, 140) is { } tv)
-            {
-                room.Hang("wall-tv", PlanWall.Right, tv.Y);
-            }
-
-            room.Against("armchair", PlanWall.Left, tableY);
-        }
-
-        var diningY = l - living - dining / 2;
-        var tableLength = Math.Clamp(w - 2 * (chairDepth + SL.BehindChair) - 60, 120, 180);
-
-        if (diningY - dining / 2 >= 60 && room.Place("dining-table", w / 2, diningY, 0, width: tableLength) is not null)
-        {
-            room.Chairs("chair", w / 2, diningY, tableLength, tableDepth, 0);
-        }
-
-        room.Against("sideboard", PlanWall.Left, diningY);
-        room.Corner("plant", PlanWall.Front, PlanWall.Left);
-    }
-
-    /// <summary>
     /// A shoe cabinet with a mirror above it and a bench with coat hooks above it on the right wall, a console table on
     /// the back wall, a runner down the middle, a hall tree by the front corner, an umbrella stand by the door, and a plant.
     /// </summary>
@@ -658,45 +586,5 @@ public static class StarterLayout
         room.Rug("rug", w / 2, l / 2, Math.Min(160, w - 2 * depth - 20), Math.Min(240, l - 100));
         room.Hang("floor-mirror", PlanWall.Front, w - 50);
         room.Corner("floor-lamp", PlanWall.Back, PlanWall.Left);
-    }
-
-    /// <summary>
-    /// A kitchenette on the back wall, a bed against the right wall near the front with a nightstand, a sofa on the left
-    /// wall facing a coffee table and rug, a round table with chairs round it, a wardrobe by the bed, a lamp and a plant.
-    /// </summary>
-    /// <param name="room">The room.</param>
-    private static void Studio(LayoutRoom room)
-    {
-        var (w, l) = (room.Width, room.Length);
-        var bedWidth = room.Get("double-bed")?.Width ?? 160;
-        var bedLength = room.Get("double-bed")?.Depth ?? 210;
-        var nightstand = room.Get("nightstand")?.Width ?? 45;
-        var sofaDepth = room.Get("sofa")?.Depth ?? 95;
-
-        KitchenRun(room);
-
-        if (room.Against("double-bed", PlanWall.Right, l - bedWidth / 2 - nightstand - 20, bedWidth, bedLength) is { } bed)
-        {
-            room.Against("nightstand", PlanWall.Right, bed.Y - bedWidth / 2 - 5 - nightstand / 2);
-            room.Against("wardrobe", PlanWall.Front, w - bedLength - 100);
-        }
-
-        if (room.Against("sofa", PlanWall.Left, room.FreeAlongLeft * 0.6, Math.Clamp(room.FreeAlongLeft * 0.6, 140, 200)) is { } sofa)
-        {
-            var tableX = sofaDepth + SL.SofaToTable + 30;
-
-            room.Place("coffee-table", tableX, sofa.Y, 90, width: Math.Clamp(sofa.Width * 0.6, 80, 110));
-            room.Rug("rug", tableX - 10, sofa.Y, Math.Min(170, w - 100), Math.Min(sofa.Width + 40, l - 100));
-            room.Against("floor-lamp", PlanWall.Left, sofa.Y - sofa.Width / 2 - 25);
-        }
-
-        var tableY = 60 + SL.KitchenAisle + (room.Get("round-table")?.Depth ?? 90) / 2;
-
-        if (room.Place("round-table", w * 0.6, tableY, 0) is { } table)
-        {
-            room.Chairs("chair", table.X, table.Y, table.Width, table.Depth, 0);
-        }
-
-        room.Corner("plant", PlanWall.Front, PlanWall.Right);
     }
 }

@@ -118,7 +118,7 @@ public sealed class PlanDesigns(IDesignRepository designs, IPlanRepository plans
         return null;
     }
 
-    /// <summary>A new design's name: the plan's, or its room type in words ("Living room", "Open-plan living").</summary>
+    /// <summary>A new design's name: the plan's, or its room type in words ("Living room", "Home office").</summary>
     /// <param name="plan">The plan.</param>
     private static string NameOf(RoomPlan plan)
     {

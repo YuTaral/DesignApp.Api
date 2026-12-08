@@ -667,11 +667,9 @@ public class PlanTests
     }
 
     [Theory]
-    [InlineData(RoomType.OpenPlan, 6.0, 7.0, "sink base cabinet with a sink and tap", "three-seat sofa", "dining table")]
     [InlineData(RoomType.Hallway, 1.8, 4.5, "shoe cabinet", "entryway bench", "coat hook rail")]
     [InlineData(RoomType.Laundry, 2.4, 2.5, "washing machine", "tumble dryer", "utility base cabinet with a deep sink and tap")]
     [InlineData(RoomType.WalkInCloset, 3.0, 3.0, "built-in wardrobes", "open shelving with a hanging rail", "dressing table")]
-    [InlineData(RoomType.Studio, 5.0, 6.0, "double bed", "cooker", "three-seat sofa")]
     public void A_new_room_type_starts_with_its_main_furniture(RoomType type, double width, double length, string first, string second, string third)
     {
         var catalog = new EmbeddedObjectCatalog();
@@ -680,12 +678,10 @@ public class PlanTests
         Assert.All(new[] { first, second, third }, label => Assert.Contains(items, i => i.Label == label));
     }
 
-    [Theory]
-    [InlineData(RoomType.Kitchen)]
-    [InlineData(RoomType.OpenPlan)]
-    [InlineData(RoomType.Studio)]
-    public void A_cooker_always_gets_its_hood_even_when_windows_fill_the_back_wall(RoomType type)
+    [Fact]
+    public void A_cooker_always_gets_its_hood_even_when_windows_fill_the_back_wall()
     {
+        var type = RoomType.Kitchen;
         var catalog = new EmbeddedObjectCatalog();
 
         foreach (var (width, length) in new[] { (3.0, 3.5), (4.0, 5.0), (5.0, 6.0), (6.0, 7.0), (8.0, 4.0) })
@@ -704,17 +700,16 @@ public class PlanTests
     public void A_room_type_borrows_other_rooms_objects_and_is_named_in_words()
     {
         var catalog = new EmbeddedObjectCatalog();
-        var openPlan = catalog.ForRoom(RoomType.OpenPlan).Select(o => o.Key).ToList();
-        var kitchenSink = catalog.ForRoom(RoomType.Kitchen).Single(o => o.Key == "sink-unit");
-        var openPlanSink = catalog.ForRoom(RoomType.OpenPlan).Single(o => o.Key == "sink-unit");
+        var laundry = catalog.ForRoom(RoomType.Laundry).Select(o => o.Key).ToList();
+        var kitchenUnits = catalog.ForRoom(RoomType.Kitchen).Single(o => o.Key == "base-cabinets");
+        var laundryUnits = catalog.ForRoom(RoomType.Laundry).Single(o => o.Key == "base-cabinets");
 
-        // The open-plan room offers the kitchen's units, the dining room's table and the living room's sofa, as they are.
-        Assert.Contains("sink-unit", openPlan);
-        Assert.Contains("dining-table", openPlan);
-        Assert.Contains("sofa", openPlan);
-        Assert.Equal((kitchenSink.Label, kitchenSink.Width, kitchenSink.Worktop), (openPlanSink.Label, openPlanSink.Width, openPlanSink.Worktop));
+        // The laundry offers the kitchen's units, the bathroom's washing machine and the living room's plant, as they are.
+        Assert.Contains("base-cabinets", laundry);
+        Assert.Contains("washing-machine", laundry);
+        Assert.Contains("plant", laundry);
+        Assert.Equal((kitchenUnits.Label, kitchenUnits.Width, kitchenUnits.Worktop), (laundryUnits.Label, laundryUnits.Width, laundryUnits.Worktop));
         Assert.Equal("walk-in closet", PlanPrompt.RoomWords(RoomType.WalkInCloset));
-        Assert.Equal("kitchen, dining and living room in one open space", PlanPrompt.RoomWords(RoomType.OpenPlan));
         Assert.Equal("living room", PlanPrompt.RoomWords(RoomType.LivingRoom));
     }
 

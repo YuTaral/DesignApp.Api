@@ -14,7 +14,7 @@ namespace DesignApp.Infrastructure.Builder;
 /// its most common objects with their usual sizes (centimetres) and colors, after the windows and doors every room has.
 /// Each object comes in variations (shapes and sizes); the first one is the object as it is first offered. Its
 /// materials are a named list of the file's <c>materials</c> (such as "upholstery"), shared by objects alike. A room
-/// type can borrow another's objects by key (the file's <c>borrows</c>): an open-plan room offers the kitchen's units,
+/// type can borrow another's objects by key (the file's <c>borrows</c>): a laundry offers the kitchen's units,
 /// the dining room's table and the living room's sofa, each written once.
 /// </summary>
 internal sealed class EmbeddedObjectCatalog : IObjectCatalog

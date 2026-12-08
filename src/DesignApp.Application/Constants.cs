@@ -149,7 +149,7 @@ public static class Constants
             public const double ClosetAisle = 80;
             /// <summary>A window's height above the floor in a living room, bedroom, dining room, office or kids' room.</summary>
             public const double Sill = 90;
-            /// <summary>A window's height above the floor over a worktop or bath: a kitchen, bathroom, laundry, open-plan room or studio.</summary>
+            /// <summary>A window's height above the floor over a worktop or bath: a kitchen, bathroom or laundry.</summary>
             public const double WetSill = 110;
             /// <summary>The usual daylight rule: window glass of a tenth of the floor area.</summary>
             public const double GlassShare = 0.10;
@@ -212,16 +212,13 @@ public static class Constants
         /// </summary>
         public static readonly IReadOnlyDictionary<RoomType, string> RoomWords = new Dictionary<RoomType, string>
         {
-            [RoomType.OpenPlan] = "kitchen, dining and living room in one open space",
             [RoomType.Laundry] = "laundry room",
             [RoomType.WalkInCloset] = "walk-in closet",
-            [RoomType.Studio] = "studio apartment",
         };
 
         /// <summary>A new design's name for a room type, where its words (see <see cref="RoomWords"/>) are too long for one.</summary>
         public static readonly IReadOnlyDictionary<RoomType, string> DesignNames = new Dictionary<RoomType, string>
         {
-            [RoomType.OpenPlan] = "Open-plan living",
         };
 
         /// <summary>The wording of the photo prompt (see <c>Helpers/PlanPrompt</c>).</summary>
