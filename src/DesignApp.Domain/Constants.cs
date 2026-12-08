@@ -1365,6 +1365,96 @@ public static class Constants
 
         /// <summary>Saddle seat.</summary>
         SaddleStool,
+
+        /// <summary>Framed glass doors.</summary>
+        FramedGlassDisplay,
+
+        /// <summary>Black frame, glass sides.</summary>
+        MetalGlassDisplay,
+
+        /// <summary>Open shelving.</summary>
+        OpenDisplay,
+
+        /// <summary>Arched glass doors.</summary>
+        ArchedDisplay,
+
+        /// <summary>Reeded glass doors.</summary>
+        ReededGlassDisplay,
+
+        /// <summary>Glazed upper doors.</summary>
+        GlazedHutch,
+
+        /// <summary>Open plate rack.</summary>
+        PlateRackHutch,
+
+        /// <summary>Arched upper doors.</summary>
+        ArchedHutch,
+
+        /// <summary>Cross-bar glass doors.</summary>
+        CrossBarHutch,
+
+        /// <summary>Open shelves on metal posts.</summary>
+        OpenShelfHutch,
+
+        /// <summary>Drop-down flap.</summary>
+        FlapBar,
+
+        /// <summary>Glass doors.</summary>
+        GlassDoorBar,
+
+        /// <summary>Reeded doors.</summary>
+        ReededBar,
+
+        /// <summary>Open shelves, hanging glasses.</summary>
+        OpenShelfBar,
+
+        /// <summary>Arched glass doors.</summary>
+        ArchedBar,
+
+        /// <summary>Square cubbies.</summary>
+        CubbyWineRack,
+
+        /// <summary>Diamond lattice.</summary>
+        LatticeWineRack,
+
+        /// <summary>Open slatted tiers.</summary>
+        LayeredWineRack,
+
+        /// <summary>Glass door.</summary>
+        GlassDoorWineRack,
+
+        /// <summary>Cubbies over a drawer.</summary>
+        DrawerWineRack,
+
+        /// <summary>Padded back, tray.</summary>
+        TrayHighChair,
+
+        /// <summary>Adjustable wooden frame.</summary>
+        StepHighChair,
+
+        /// <summary>Spindle back, wooden tray.</summary>
+        SlattedHighChair,
+
+        /// <summary>Pedestal base.</summary>
+        PedestalHighChair,
+
+        /// <summary>Folding crossed legs.</summary>
+        FoldingHighChair,
+
+        /// <summary>Tripod legs.</summary>
+        TripodPlantStand,
+
+        /// <summary>Black metal frame.</summary>
+        FramePlantStand,
+
+        /// <summary>Pale column.</summary>
+        ColumnPlantStand,
+
+        /// <summary>Solid square plinth.</summary>
+        BlockPlantStand,
+
+        /// <summary>Gold hoop stand.</summary>
+        RingPlantStand,
     }
 
     /// <summary>How shiny an object's surface is.</summary>
