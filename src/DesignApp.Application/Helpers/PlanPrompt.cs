@@ -51,7 +51,7 @@ public static partial class PlanPrompt
         var camera = new PlanCamera(frame.Across, plan.Height * 100, frame.Pose);
         var standing = plan.Items
             .Where(i => i.Wall is null && !i.Shape.IsZone() && !i.Shape.IsCeilingLight() && !AtCamera(i, frame.Camera))
-            .Select(item => (Item: item, Seen: Look(Footprint(item), frame, camera)))
+            .Select(item => (Item: item, Seen: Look(Footprint(item), frame, camera, B.Camera.LeastShown)))
             .Where(seen => seen.Seen.Edges is not null)
             .ToList();
         var openings = plan.Items
@@ -494,11 +494,12 @@ public static partial class PlanPrompt
     /// <param name="points">Points on it: across and down the plan, and above the floor.</param>
     /// <param name="frame">The photo's frame.</param>
     /// <param name="camera">The camera.</param>
-    private static Seen Look(IEnumerable<(double X, double Y, double Height)> points, Frame frame, PlanCamera camera)
+    /// <param name="leastShare">The least share of the points the picture must show.</param>
+    private static Seen Look(IEnumerable<(double X, double Y, double Height)> points, Frame frame, PlanCamera camera, double leastShare = 0)
     {
         var all = points.ToList();
         var open = frame.Outline.IsRectangle ? all : all.Where(p => frame.Outline.Sees(frame.Camera, new OutlinePoint(p.X, p.Y))).ToList();
-        var edges = open.Count == 0 ? null : camera.Sees(open.Select(p => ToPhoto(frame, p)));
+        var edges = open.Count == 0 ? null : camera.Sees(open.Select(p => ToPhoto(frame, p)), leastShare);
 
         return new Seen(edges, edges is not null && open.Count < all.Count);
     }
@@ -1022,6 +1023,63 @@ public static partial class PlanPrompt
             ObjectStyle.PaddedSwivel => "a padded high back and loop armrests above a five-star caster base",
             ObjectStyle.HeadrestSwivel => "a split lumbar back and separate headrest on a five-star caster base",
             ObjectStyle.LowSwivel => "a low wraparound upholstered barrel back on a central swivel base",
+            ObjectStyle.ClawfootTub => "a rolled-rim oval tub raised on four metal claw feet",
+            ObjectStyle.SlipperTub => "one raised, curved slipper end rising above the rim",
+            ObjectStyle.PanelledTub => "a rectangular tub with three framed panels along its front apron",
+            ObjectStyle.SquareRimTub => "a rectangular freestanding shell with straight sides and a very thin rim",
+            ObjectStyle.SlattedTub => "an oval tub with a wooden rim and a skirt of vertical timber slats",
+            ObjectStyle.LinearDrainTray => "a flat floor with a long slot drain along its back edge",
+            ObjectStyle.CentreDrainTray => "a raised rounded rim around a round drain in the middle",
+            ObjectStyle.SlattedTray => "a deck of wooden slats set inside the tray's rim",
+            ObjectStyle.RidgedTray => "parallel raised anti-slip ridges and a drain strip at the back",
+            ObjectStyle.RaisedLipTray => "a wide raised lip and a square drain in the back corner",
+            ObjectStyle.FramelessGlass => "frameless clear glass with small metal clamps, a handle and a top brace bar",
+            ObjectStyle.GridGlass => "a slim black frame dividing the glass into a grid of rectangles",
+            ObjectStyle.FramedGlass => "a slim metal frame around the edges of each glass pane",
+            ObjectStyle.ReededGlass => "vertically reeded fluted glass under a metal top rail",
+            ObjectStyle.RainHeadGlass => "frameless glass with a large round rain shower head on a riser rail",
+            ObjectStyle.CloseCoupledToilet when item.Label == "wall-hung toilet" => "a tapered wall-hung pan with no visible cistern",
+            ObjectStyle.SlimSeatToilet when item.Label == "wall-hung toilet" => "a thin seat above a dark shadow gap and no visible cistern",
+            ObjectStyle.SlattedStool when item.Label == "step stool" => "two treads with grooves along the top one",
+            ObjectStyle.BlockStool when item.Label == "step stool" => "two treads on solid side panels",
+            ObjectStyle.WireLegStool when item.Label == "step stool" => "two treads on slim metal legs",
+            ObjectStyle.ShelfStool when item.Label == "step stool" => "two treads on legs joined by side braces",
+            ObjectStyle.SaddleStool when item.Label == "step stool" => "two treads with a dark non-slip grip pad on top",
+            ObjectStyle.CloseCoupledToilet => "a visible cistern with an overhanging lid and a side flush lever",
+            ObjectStyle.SkirtedToilet => "smooth enclosed skirted sides that hide the pipework",
+            ObjectStyle.SquareToilet => "a squared pan and seat with softly rounded corners",
+            ObjectStyle.SlimSeatToilet => "a thin seat above a dark shadow gap, with a shallow cistern",
+            ObjectStyle.SmartToilet => "an electric bidet seat with a raised rear housing and a side control arm",
+            ObjectStyle.DrawerVanity => "two wide stacked drawers with long metal bar pulls",
+            ObjectStyle.FramedVanity => "framed shaker doors with round metal knobs",
+            ObjectStyle.ReededVanity => "a front of rounded vertical reeding with slim edge pulls",
+            ObjectStyle.OpenShelfVanity => "a shallow drawer over an open lower shelf holding a folded towel, on square legs",
+            ObjectStyle.FloatingVanity => "a shallow handleless drawer unit hung clear of the floor",
+            ObjectStyle.RoundRungRail => "evenly spaced straight round rungs and a folded towel",
+            ObjectStyle.CurvedRungRail => "rungs bowing forward in a curve and a folded towel",
+            ObjectStyle.FlatBarRail => "flat rectangular bars in groups of three with gaps between, and a folded towel",
+            ObjectStyle.FlatPanelRail => "a smooth flat panel with one metal towel bar across it",
+            ObjectStyle.UprightTubeRail => "a row of vertical tubes joined at top and bottom with a towel over the top",
+            ObjectStyle.RoundRungLadder => "straight sides and round rungs with a draped towel",
+            ObjectStyle.TaperedLadder => "sides tapering to a narrow top with a draped towel",
+            ObjectStyle.ShelfLadder => "small flat shelves holding rolled towels between its rungs",
+            ObjectStyle.SlatLadder => "wide flat slat steps and a draped towel",
+            ObjectStyle.HookLadder => "slim metal rungs with small hanging hooks and a draped towel",
+            ObjectStyle.TwinMirrorCabinet => "two flush full-height mirror doors",
+            ObjectStyle.TripleMirrorCabinet => "three flush mirror doors side by side",
+            ObjectStyle.NicheMirrorCabinet => "mirror doors above an open shelf with small bottles",
+            ObjectStyle.FramedMirrorCabinet => "a wide frame, small handles and a projecting top cornice",
+            ObjectStyle.ArchedMirrorCabinet => "two tall arched mirror doors with rounded tops",
+            ObjectStyle.ChromeDoorWasher => "a round glass door in a chrome ring below a dial control panel",
+            ObjectStyle.DarkDoorWasher => "an extra-large round door with a thick black ring",
+            ObjectStyle.TouchPanelWasher => "a full-width black touch control panel with a display above its round door",
+            ObjectStyle.PedestalWasher => "a storage drawer pedestal built into its base",
+            ObjectStyle.IntegratedWasher => "a plain furniture door with a bar handle hiding the machine",
+            ObjectStyle.SlattedStool => "a seat of separate parallel slats on four legs",
+            ObjectStyle.BlockStool => "a solid sculpted one-piece form with no separate legs",
+            ObjectStyle.WireLegStool => "a flat seat on slim black hairpin wire legs",
+            ObjectStyle.ShelfStool => "a lower shelf holding a folded towel between its legs",
+            ObjectStyle.SaddleStool => "a curved saddle seat on two flat side supports",
             _ => item.Style?.ToString().ToLowerInvariant(),
         };
 

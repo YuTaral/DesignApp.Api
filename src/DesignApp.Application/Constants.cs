@@ -91,6 +91,11 @@ public static class Constants
             /// <summary>How many points are checked along each side of an object, to tell whether the camera sees it.</summary>
             public const int Samples = 5;
             /// <summary>
+            /// The least share of a floor object's points the picture must show for the prompt to name it. Named for a corner
+            /// of its box alone, which its rounded shape didn't reach, a toilet beside the camera was painted across the room.
+            /// </summary>
+            public const double LeastShown = 0.1;
+            /// <summary>
             /// The horizontal view from a near corner, in degrees: turned by <see cref="CornerTurn"/>, it reaches from the
             /// side wall the camera stands by to the near wall, so the whole room ahead is in the picture.
             /// </summary>

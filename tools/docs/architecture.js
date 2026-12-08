@@ -63,13 +63,13 @@ const children = [
   table(['Need', 'Classic server-side MVC', 'What DesignApp does'], [
     ['Drag furniture and look around in 3D', 'Each change is a request and a new page', 'The browser does it alone with three.js'],
     ['Swap or fake the AI', 'AI calls usually sit in controllers or services', 'Use cases talk to interfaces; adapters are swapped'],
-    ['Test without database or AI', 'Hard when logic lives in controllers', '246 unit tests run in memory in under a minute'],
+    ['Test without database or AI', 'Hard when logic lives in controllers', '247 unit tests run in memory in under a minute'],
     ['Future mobile app', 'Pages can\'t be reused', 'The same JSON API serves any client'],
   ], [2700, 3400, 3538]),
   p('**The trade-off:** this architecture is heavier. There are more projects and files, a change often touches several layers, and there is more indirection to follow. For a small app with simple forms, MVC or Razor Pages would be the simpler and better choice. Here it pays off because of the 3D builder, the swappable AI providers and the testing.'),
 
   h1('6. How it is tested'),
-  bullet('**Unit tests (246)** run the domain rules, use cases, image processing, guest ids, the 24-hour cleanup and the AI and Google request handling in memory, with fakes.'),
+  bullet('**Unit tests (247)** run the domain rules, use cases, image processing, guest ids, the 24-hour cleanup and the AI and Google request handling in memory, with fakes.'),
   bullet('**API tests (57)** start the real API against real Postgres and storage containers, with the fake AI: uploads, room plans, photos, accounts and guests, password reset and Google sign-in (with email and Google faked), designs, the sample houses and two writers saving the same room.'),
   bullet('**Browser tests** drive Firefox against the developer\'s own running app: building rooms, the catalog and shapes, openings, tiles and presets, photos and designs, the sample houses, accounts with a real reset through the test inbox, keyboard focus and requests abandoned mid-load.'),
   bullet('**Paid AI** is never called by tests. Real runs are done by hand, on purpose, with the AiLab tool or the app\'s Real AI switch.'),

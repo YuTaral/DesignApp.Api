@@ -756,6 +756,22 @@ public class PlanTests
     }
 
     [Fact]
+    public void An_object_with_only_a_corner_of_its_box_in_view_is_not_named()
+    {
+        var beside = new PlanItem("toilet", ItemShape.Rounded, 346, 235, 38, 65, 75, 90, Wall);
+        var inside = new PlanItem("toilet", ItemShape.Rounded, 346, 60, 38, 65, 75, 90, Wall);
+
+        var hidden = NewPlan(3.8, 3.4);
+        var shown = NewPlan(3.8, 3.4);
+
+        hidden.Update("", 3.8, 3.4, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [beside], Now);
+        shown.Update("", 3.8, 3.4, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [inside], Now);
+
+        Assert.DoesNotContain("toilet", PlanPrompt.Write(hidden), StringComparison.Ordinal);
+        Assert.Contains("toilet", PlanPrompt.Write(shown), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Bedroom_construction_is_stored_and_worded_for_the_photo_and_panorama()
     {
         var bed = new PlanItem("double bed", ItemShape.Bed, 175, 140, 160, 210, 100, 0, Floor, style: ObjectStyle.ChannelBed);

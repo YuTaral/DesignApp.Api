@@ -1215,6 +1215,156 @@ public static class Constants
         HeadrestSwivel,
         /// <summary>A low wraparound upholstered barrel back on a central swivel base.</summary>
         LowSwivel,
+
+        /// <summary>Roll top, claw feet.</summary>
+        ClawfootTub,
+
+        /// <summary>Slipper, raised back.</summary>
+        SlipperTub,
+
+        /// <summary>Built-in, panelled front.</summary>
+        PanelledTub,
+
+        /// <summary>Square, thin rim.</summary>
+        SquareRimTub,
+
+        /// <summary>Slatted wood surround.</summary>
+        SlattedTub,
+
+        /// <summary>Linear drain.</summary>
+        LinearDrainTray,
+
+        /// <summary>Centre drain, raised rim.</summary>
+        CentreDrainTray,
+
+        /// <summary>Timber duckboard.</summary>
+        SlattedTray,
+
+        /// <summary>Anti-slip ridges.</summary>
+        RidgedTray,
+
+        /// <summary>Deep lip, corner drain.</summary>
+        RaisedLipTray,
+
+        /// <summary>Frameless glass, clamps.</summary>
+        FramelessGlass,
+
+        /// <summary>Black grid frame.</summary>
+        GridGlass,
+
+        /// <summary>Slim metal frame.</summary>
+        FramedGlass,
+
+        /// <summary>Reeded glass.</summary>
+        ReededGlass,
+
+        /// <summary>Frameless, rain head.</summary>
+        RainHeadGlass,
+
+        /// <summary>Close-coupled, lever flush.</summary>
+        CloseCoupledToilet,
+
+        /// <summary>Skirted, smooth sides.</summary>
+        SkirtedToilet,
+
+        /// <summary>Square pan.</summary>
+        SquareToilet,
+
+        /// <summary>Slim seat, slim cistern.</summary>
+        SlimSeatToilet,
+
+        /// <summary>Bidet seat, side controls.</summary>
+        SmartToilet,
+
+        /// <summary>Two drawers, bar pulls.</summary>
+        DrawerVanity,
+
+        /// <summary>Framed doors, knobs.</summary>
+        FramedVanity,
+
+        /// <summary>Reeded front.</summary>
+        ReededVanity,
+
+        /// <summary>Drawer, open shelf.</summary>
+        OpenShelfVanity,
+
+        /// <summary>Wall-hung, handleless.</summary>
+        FloatingVanity,
+
+        /// <summary>Straight round rungs.</summary>
+        RoundRungRail,
+
+        /// <summary>Curved rungs.</summary>
+        CurvedRungRail,
+
+        /// <summary>Flat bars in groups.</summary>
+        FlatBarRail,
+
+        /// <summary>Flat panel, single bar.</summary>
+        FlatPanelRail,
+
+        /// <summary>Vertical tubes.</summary>
+        UprightTubeRail,
+
+        /// <summary>Round rungs.</summary>
+        RoundRungLadder,
+
+        /// <summary>Tapered, narrow top.</summary>
+        TaperedLadder,
+
+        /// <summary>Ladder with shelves.</summary>
+        ShelfLadder,
+
+        /// <summary>Wide flat slats.</summary>
+        SlatLadder,
+
+        /// <summary>Metal rungs, hooks.</summary>
+        HookLadder,
+
+        /// <summary>Two mirror doors.</summary>
+        TwinMirrorCabinet,
+
+        /// <summary>Three mirror doors.</summary>
+        TripleMirrorCabinet,
+
+        /// <summary>Mirror doors, open shelf.</summary>
+        NicheMirrorCabinet,
+
+        /// <summary>Framed doors, cornice.</summary>
+        FramedMirrorCabinet,
+
+        /// <summary>Arched mirror doors.</summary>
+        ArchedMirrorCabinet,
+
+        /// <summary>Chrome ring door.</summary>
+        ChromeDoorWasher,
+
+        /// <summary>Large dark door.</summary>
+        DarkDoorWasher,
+
+        /// <summary>Black touch panel.</summary>
+        TouchPanelWasher,
+
+        /// <summary>Pedestal drawer.</summary>
+        PedestalWasher,
+
+        /// <summary>Integrated cabinet door.</summary>
+        IntegratedWasher,
+
+        /// <summary>Slatted seat.</summary>
+        SlattedStool,
+
+        /// <summary>Solid block.</summary>
+        BlockStool,
+
+        /// <summary>Wire hairpin legs.</summary>
+        WireLegStool,
+
+        /// <summary>Lower shelf.</summary>
+        ShelfStool,
+
+        /// <summary>Saddle seat.</summary>
+        SaddleStool,
     }
 
     /// <summary>How shiny an object's surface is.</summary>

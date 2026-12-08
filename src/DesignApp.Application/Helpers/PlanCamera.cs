@@ -47,20 +47,22 @@ public sealed class PlanCamera
     }
 
     /// <summary>
-    /// How much of a thing the picture shows, from points on it: null when none of them is in the picture, else the
-    /// picture's edges that cut it (none when it is all in view).
+    /// How much of a thing the picture shows, from points on it: null when none of them (or too small a share) is in the
+    /// picture, else the picture's edges that cut it (none when it is all in view).
     /// </summary>
     /// <param name="points">Points on it: across from the left wall, from the far wall, and above the floor.</param>
+    /// <param name="leastShare">The least share of the points that must be in the picture; any one point by default.</param>
     /// <returns>The edges cutting it ("left", "right", "bottom", "top"), or null when it is out of view.</returns>
-    public IReadOnlyList<string>? Sees(IEnumerable<(double FromLeft, double FromFar, double Height)> points)
+    public IReadOnlyList<string>? Sees(IEnumerable<(double FromLeft, double FromFar, double Height)> points, double leastShare = 0)
     {
         ArgumentNullException.ThrowIfNull(points);
         string[] names = [P.LeftEdge, P.RightEdge, P.BottomEdge, P.TopEdge];
-        var seen = false;
+        var (shown, total) = (0, 0);
         var edges = new SortedSet<int>();
 
         foreach (var (fromLeft, fromFar, height) in points)
         {
+            total++;
             // To the right of the camera and ahead of it, before turning; then ahead and sideways as it looks.
             var (right, ahead) = (fromLeft - _middle, _stand - fromFar);
             var distance = right * _sin + ahead * _cos;
@@ -99,10 +101,13 @@ public sealed class PlanCamera
                 outside = true;
             }
 
-            seen |= !outside;
+            if (!outside)
+            {
+                shown++;
+            }
         }
 
-        return seen ? edges.Select(e => names[e]).ToList() : null;
+        return shown > 0 && shown >= total * leastShare ? edges.Select(e => names[e]).ToList() : null;
     }
 
     /// <summary>Evenly spread steps from one end to the other, both included.</summary>
