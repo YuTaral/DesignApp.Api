@@ -477,9 +477,31 @@ public class PlanTests
         Assert.Contains("dividers alternating left and right", prompt, StringComparison.Ordinal);
         Assert.Contains("four slim legs", prompt, StringComparison.Ordinal);
         Assert.Contains("soundbar directly below the screen", prompt, StringComparison.Ordinal);
-        Assert.Contains("Add no new windows or doors", prompt, StringComparison.Ordinal);
+        Assert.Contains("retain every plain wall", prompt, StringComparison.Ordinal);
         Assert.DoesNotContain("Roman hour numerals", prompt, StringComparison.Ordinal);
-        Assert.Contains("zero windows and zero doors", prompt, StringComparison.Ordinal);
+        Assert.Contains("Every wall in view is one continuous surface", prompt, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(PhotoLook.Exact)]
+    [InlineData(PhotoLook.Realistic)]
+    public void A_view_without_windows_or_doors_never_names_them(PhotoLook look)
+    {
+        var plan = NewPlan();
+        var window = new PlanItem("window", ItemShape.Window, 100, 0, 120, 10, 140, 0, Wall, (int)PlanWall.Back, 90);
+
+        plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [Sofa()], Now);
+        var bare = PlanPrompt.Write(plan, look: look);
+
+        Assert.Contains("Every wall in view is one continuous surface", bare, StringComparison.Ordinal);
+        Assert.DoesNotContain("door", bare, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("window", bare, StringComparison.OrdinalIgnoreCase);
+
+        plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [Sofa(), window], Now);
+        var windowed = PlanPrompt.Write(plan, look: look);
+
+        Assert.DoesNotContain("Every wall in view is one continuous surface", windowed, StringComparison.Ordinal);
+        Assert.Contains("casings around the doors and windows", windowed, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -862,7 +884,7 @@ public class PlanTests
 
         // The style names no colors, so it can't recolor the objects. It and the user's own words come right after the
         // opening (at the end they were ignored), and the objects' colors are confirmed last.
-        Assert.Contains("the color it has in the render. Style every object as boho: rattan and cane panels, woven textures, macramé and fringes, turned wood. Give each object the handles, legs, fronts, trims and textures of this style, so the style is clearly visible, while it keeps its place, outline and size. Each object's own color comes first: where the style's usual materials or finishes would change it, the object keeps its color and takes only the style's shapes and details. Appliances are not styled. Whatever the style, the sofa stays warm grey. The photo must also show: evening light, candles on the table. The room is ", text, StringComparison.Ordinal);
+        Assert.Contains("the color it has in the render. Style every object as boho: rattan and cane panels, woven textures, macramé and fringes, turned wood. Give each object the handles, legs, fronts, trims and textures of this style, so the style is clearly visible, while it keeps its place, outline and size. Each object's own color comes first: where the style's usual materials or finishes would change it, the object keeps its color and takes only the style's shapes and details. Appliances are not styled. Whatever the style, the sofa stays warm grey. The photo must also show: evening light, candles on the table. Every wall in view is one continuous surface", text, StringComparison.Ordinal);
         // An appliance is marked so the style leaves it plain; other objects are not.
         var fridge = new PlanItem("American fridge freezer", ItemShape.Box, 300, 40, 90, 70, 180, 0, HexColor.Parse("#C8C8C8"));
 

@@ -98,12 +98,18 @@ public static partial class PlanPrompt
             text.Append(culture, $" {B.Prompt.Extra(extra)}");
         }
 
+        if (openings.Count == 0)
+        {
+            text.Append(culture, $" {B.Prompt.UninterruptedWalls}");
+        }
+
         if (construction || details.Count > 0)
         {
             text.Append(culture, $" {B.Prompt.KeepConstruction}");
-            if (openings.Count == 0)
+
+            if (openings.Count > 0)
             {
-                text.Append(culture, $" {B.Prompt.UninterruptedWalls}");
+                text.Append(culture, $" {B.Prompt.KeepOpenings}");
             }
 
             if (visible.Any(item => item.Style is >= ObjectStyle.SlabBarFront))
@@ -125,7 +131,7 @@ public static partial class PlanPrompt
             text.Append(culture, $" {B.Prompt.Shape(walls)}");
         }
 
-        text.Append(culture, $" {Surfaces(plan, frame)} {Light(plan)}");
+        text.Append(culture, $" {Surfaces(plan, frame, openings.Count > 0)} {Light(plan)}");
         text.Append(Zones(plan, frame, camera));
         text.Append(culture, $" {frame.CameraPlace.Sentence(frame.Pose)}");
         text.Append(culture, $" {(realistic ? B.Prompt.RealisticContents : decorated ? B.Prompt.WithDecorations : B.Prompt.Undecorated)}");
@@ -137,10 +143,10 @@ public static partial class PlanPrompt
             text.Append('.');
         }
 
-        text.Append(' ');
-        text.Append(openings.Count == 0
-            ? B.Prompt.NoOpenings
-            : $"{B.Prompt.OpeningsHeading}{string.Join("; ", openings.Select(seen => OnWall(seen.Item, frame) + Cut(seen.Seen) + Decorations(seen.Item)))}.");
+        if (openings.Count > 0)
+        {
+            text.Append(culture, $" {B.Prompt.OpeningsHeading}{string.Join("; ", openings.Select(seen => OnWall(seen.Item, frame) + Cut(seen.Seen) + Decorations(seen.Item)))}.");
+        }
 
         if (mounted.Count > 0)
         {
@@ -167,15 +173,17 @@ public static partial class PlanPrompt
     /// </summary>
     /// <param name="plan">The room.</param>
     /// <param name="frame">The photo's frame.</param>
-    private static string Surfaces(RoomPlan plan, Frame frame)
+    /// <param name="openings">Whether a window or door is shown: only then are their casings named.</param>
+    private static string Surfaces(RoomPlan plan, Frame frame, bool openings)
     {
-        return Surfaces(plan, frame.Name);
+        return Surfaces(plan, frame.Name, openings);
     }
 
     /// <summary>The walls (with those in their own finish, named as the view sees them), the ceiling and its light, the trim, and the floor.</summary>
     /// <param name="plan">The room.</param>
     /// <param name="wallName">Names a wall by its number; <c>null</c> for a wall the view doesn't show.</param>
-    internal static string Surfaces(RoomPlan plan, Func<int, string?> wallName)
+    /// <param name="openings">Whether a window or door is shown: only then are their casings named.</param>
+    internal static string Surfaces(RoomPlan plan, Func<int, string?> wallName, bool openings)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(wallName);
@@ -189,7 +197,7 @@ public static partial class PlanPrompt
 
         var surfaces = B.Prompt.Surfaces(walls, string.Join(B.Prompt.OwnWallsJoin, own), Color(finish.CeilingColor), Color(finish.TrimColor),
             B.Prompt.FloorWords(plan.FloorType, finish.FloorMaterial), Color(plan.FloorColor));
-        var more = string.Join(" ", new[] { Details(finish), Fittings(plan) }.Where(s => s.Length > 0));
+        var more = string.Join(" ", new[] { Details(finish, openings), Fittings(plan) }.Where(s => s.Length > 0));
 
         return more.Length == 0 ? surfaces : $"{surfaces} {more}";
     }
@@ -247,14 +255,15 @@ public static partial class PlanPrompt
     /// wainscoting and casings with the trim's color (none when the room has none of them).
     /// </summary>
     /// <param name="finish">The room's finish.</param>
-    internal static string Details(RoomFinish finish)
+    /// <param name="openings">Whether a window or door is shown: only then are their casings named.</param>
+    internal static string Details(RoomFinish finish, bool openings)
     {
         ArgumentNullException.ThrowIfNull(finish);
 
         var details = finish.Details;
         var ceiling = B.Prompt.CeilingShape(details.Ceiling, Color(details.BeamColor));
         var parts = details.Mouldings.Select(B.Prompt.MouldingWords).ToList();
-        var casing = B.Prompt.CasingWords(details.Casing);
+        var casing = openings ? B.Prompt.CasingWords(details.Casing) : "";
 
         if (details.Wainscot != Wainscot.None)
         {

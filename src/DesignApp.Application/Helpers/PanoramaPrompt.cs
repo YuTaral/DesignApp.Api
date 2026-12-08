@@ -50,7 +50,7 @@ public static class PanoramaPrompt
         }
 
         text.Append(culture, $" {P.Room(PlanPrompt.Cm(plan.Width * 100), PlanPrompt.Cm(plan.Length * 100), PlanPrompt.Cm(plan.Height * 100))}");
-        text.Append(culture, $" {PlanPrompt.Surfaces(plan, wall => P.OwnWall(plan.Outline.Walls[wall].Side))} {PlanPrompt.Light(plan)}");
+        text.Append(culture, $" {PlanPrompt.Surfaces(plan, wall => P.OwnWall(plan.Outline.Walls[wall].Side), plan.Items.Any(i => i.Shape.IsOpening()))} {PlanPrompt.Light(plan)}");
         text.Append(culture, $" {(realistic ? B.Prompt.RealisticContents : P.Contents)} {P.Objects(string.Join("; ", objects))}");
 
         if (areas.Count > 0)

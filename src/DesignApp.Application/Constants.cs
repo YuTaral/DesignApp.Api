@@ -331,7 +331,10 @@ public static class Constants
             /// <summary>Constrains photographic changes when the visible room has a construction preset.</summary>
             public const string KeepConstruction =
                 "Keep the designed construction of each object. Preserve separate cushions, gaps, dividers, support legs and hardware where visible. " +
-                "Keep the same number and arrangement of parts, and retain every plain wall and existing opening. Keep any fully visible object inside the frame. Add no new windows or doors.";
+                "Keep the same number and arrangement of parts, and retain every plain wall. Keep any fully visible object inside the frame.";
+
+            /// <summary>Added to <see cref="KeepConstruction"/> when a window or door is in view.</summary>
+            public const string KeepOpenings = "Retain every existing opening and add no new windows or doors.";
 
             /// <summary>Gives the kitchen object preset precedence over room-wide fittings.</summary>
             public const string KitchenConstruction = "Use the specified construction for each kitchen object. Apply room-wide fittings only where a product has no local choice for that feature. Preserve the selected product type, appliance layout, basin count and worktop finish.";
@@ -378,10 +381,13 @@ public static class Constants
             /// <summary>Introduces visible construction details that are particularly easy to lose.</summary>
             public const string ConstructionHeading = " Match these designed details exactly: ";
 
-            /// <summary>Keeps off-camera openings out of views with uninterrupted walls.</summary>
+            /// <summary>
+            /// For a view with no window or door. It names neither: told "no doorways", the image model painted some in
+            /// (December 2026 test).
+            /// </summary>
             public const string UninterruptedWalls =
-                "This camera view shows zero windows and zero doors. Keep each visible wall uninterrupted. " +
-                "Daylight comes only from outside the frame; show no glass, window frames, wall openings or doorways.";
+                "Every wall in view is one continuous surface, unbroken from corner to corner and from floor to ceiling. " +
+                "Daylight comes only from outside the frame.";
 
             /// <summary>Preserves the bookcase's solid side when the open front faces away from the camera.</summary>
             public const string AsymmetricBookcaseSide = "Keep the bookcase turned as shown. Its visible side is a single solid panel from top to bottom; the compartments are on the front and stay out of view.";
@@ -1203,9 +1209,6 @@ public static class Constants
 
             /// <summary>Before the windows and doors.</summary>
             public const string OpeningsHeading = "Windows and doors, and no others: ";
-
-            /// <summary>When no window or door is in view.</summary>
-            public const string NoOpenings = "There are no windows or doors in view.";
 
             /// <summary>Where a window or door on the far wall is.</summary>
             /// <param name="fromLeft">Its middle's distance from the left wall.</param>
