@@ -38,12 +38,11 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var desk = objects.Single(o => o.GetProperty("key").GetString() == "desk").GetProperty("variants").EnumerateArray().ToList();
 
         Assert.Equal(("L-shaped", "LShaped"), (desk[2].GetProperty("name").GetString(), desk[2].GetProperty("form").GetString()));
-        // Each piece of furniture offers its five most popular decorations; a rug and a lamp offer none.
-        var bed = objects.Single(o => o.GetProperty("key").GetString() == "double-bed").GetProperty("decorations").EnumerateArray().Select(d => d.GetString()).ToList();
+        // Furniture comes with its usual decorations; a rug has none.
+        var bed = objects.Single(o => o.GetProperty("key").GetString() == "double-bed").GetProperty("dressing").EnumerateArray().Select(d => d.GetString()).ToList();
 
-        Assert.Equal(5, bed.Count);
-        Assert.Contains("throw blanket", bed);
-        Assert.Equal(0, objects.Single(o => o.GetProperty("key").GetString() == "rug").GetProperty("decorations").GetArrayLength());
+        Assert.Equal(["decorative pillows", "throw blanket"], bed);
+        Assert.Equal(0, objects.Single(o => o.GetProperty("key").GetString() == "rug").GetProperty("dressing").GetArrayLength());
         // Each offers what it is usually made of, and starts in one of them.
         var bedFrame = objects.Single(o => o.GetProperty("key").GetString() == "double-bed");
 

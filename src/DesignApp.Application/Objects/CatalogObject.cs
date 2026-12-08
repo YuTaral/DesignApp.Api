@@ -21,10 +21,10 @@ namespace DesignApp.Application.Objects;
 /// Its variations, the first being the object itself (the size and outline above); <c>null</c> for an object the AI
 /// described, which has none.
 /// </param>
-/// <param name="Decorations">The most popular small things to put on it (up to five), offered when it is added; none for most rugs and lamps.</param>
+/// <param name="Decorations">The most popular small things to put on it (up to five), that can be read from a photo; none for most rugs and lamps.</param>
 /// <param name="Materials">What it is usually made of or covered in, to choose from (such as "linen" or "velvet"); none for an object the AI described.</param>
 /// <param name="Material">The material it starts in, one of <paramref name="Materials"/>; empty when it has none.</param>
-/// <param name="Dressing">The decorations it has in a furnished new room, some of <paramref name="Decorations"/>; none when missing.</param>
+/// <param name="Dressing">The decorations it has in a furnished new room and when added, some of <paramref name="Decorations"/>; none when missing.</param>
 /// <param name="Worktop">Where its worktop is, for a kitchen unit that has one; <c>null</c> for other objects.</param>
 public sealed record CatalogObject(string Key, string Label, ItemShape Shape, double Width, double Depth, double Height, HexColor Color, double Elevation = 0,
     ItemForm Form = ItemForm.Standard, IReadOnlyList<CatalogVariant>? Variants = null, IReadOnlyList<string>? Decorations = null,
