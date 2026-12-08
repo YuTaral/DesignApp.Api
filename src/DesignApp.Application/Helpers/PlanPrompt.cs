@@ -739,11 +739,35 @@ public static partial class PlanPrompt
             return Describe(item, B.Prompt.InBox(Cm(item.Width), null, seen));
         }
 
+        if (HasChairs(item))
+        {
+            var chairs = SeenSideways(frame.Facing(item.Rotation)) ? B.Prompt.ChairsNearAndFar : B.Prompt.ChairsLeftAndRight;
+
+            return Describe(item, B.Prompt.InBox(Cm(item.Width), Cm(item.Depth), chairs));
+        }
+
         var turned = item.Shape is not (ItemShape.Rug or ItemShape.Cylinder or ItemShape.Plant or ItemShape.Lamp or ItemShape.Table) && !item.Shape.IsCeilingLight();
         var facing = turned ? frame.Facing(item.Rotation) : "";
-        var side = facing is B.Prompt.FacingLeft or B.Prompt.FacingRight or B.Prompt.FacingLeftWall or B.Prompt.FacingRightWall;
+        var angle = SeenSideways(facing) ? $"{facing}, {B.Prompt.SeenSideOn}" : facing;
 
-        return Describe(item, B.Prompt.InBox(Cm(item.Width), Cm(item.Depth), side ? $"{facing}, {B.Prompt.SeenSideOn}" : facing));
+        return Describe(item, B.Prompt.InBox(Cm(item.Width), Cm(item.Depth), angle));
+    }
+
+    /// <summary>Whether an object is a kids' table drawn with its two chairs, one on each side of it.</summary>
+    /// <param name="item">The object.</param>
+    /// <returns>Whether it has the chairs.</returns>
+    internal static bool HasChairs(PlanItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return B.Prompt.KidsTablesWithChairs.Any(ending => item.Label.EndsWith(ending, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Whether an object facing this way shows the view its side.</summary>
+    /// <param name="facing">The words for which way it faces.</param>
+    private static bool SeenSideways(string facing)
+    {
+        return facing is B.Prompt.FacingLeft or B.Prompt.FacingRight or B.Prompt.FacingLeftWall or B.Prompt.FacingRightWall;
     }
 
     /// <summary>An object in a few words with something about it between its name and its decorations, such as its width.</summary>
@@ -1161,6 +1185,71 @@ public static partial class PlanPrompt
             ObjectStyle.DrawerLadderShelf => "leaning rails with a drawer in the lowest shelf",
             ObjectStyle.DeskLadderShelf => "leaning rails with one extra-deep middle board used as a small desk",
             ObjectStyle.BoxLadderShelf => "box shelves with raised edges between upright back rails and leaning front rails",
+            ObjectStyle.LadderBunk => "open slatted guard rails",
+            ObjectStyle.PanelBunk => "solid panel guards around the beds",
+            ObjectStyle.HouseBunk => "a pitched house-shaped roof frame over the top",
+            ObjectStyle.MetalBunk => "a slim black metal tube frame",
+            ObjectStyle.CurtainBunk => "gathered fabric curtains at the head and foot of the open side",
+            ObjectStyle.SlattedCrib => "round spindles on all four sides",
+            ObjectStyle.PanelEndCrib => "solid flat end panels and spindle sides",
+            ObjectStyle.RoundedCrib => "big rounded end boards and spindle sides",
+            ObjectStyle.ClearSideCrib => "clear acrylic side panels",
+            ObjectStyle.RockerCrib => "curved wooden rockers underneath",
+            ObjectStyle.LidChest => "a wooden lid and one front handle",
+            ObjectStyle.HandHoleChest => "rounded corners and two dark hand holes in the front",
+            ObjectStyle.PanelledChest => "two framed front panels under a wooden lid",
+            ObjectStyle.CushionChest => "a thick blue seat cushion as its lid",
+            ObjectStyle.OpenFrontChest => "an open top, a low front and a middle divider",
+            ObjectStyle.BinGridUnit => "nine coloured pull-out bins in a three by three frame",
+            ObjectStyle.SlopedBinUnit => "three rows of tilted coloured bins between two side panels",
+            ObjectStyle.DoorToyUnit => "two rows of small cupboard doors under an open top row",
+            ObjectStyle.DrawerToyUnit => "nine coloured drawer fronts with white pulls",
+            ObjectStyle.OpenShelfToyUnit => "nine open cubbies",
+            ObjectStyle.PearBeanbag => "a slouched pear shape with a raised back",
+            ObjectStyle.PuffBeanbag => "a round puffed pouf shape",
+            ObjectStyle.ChairBeanbag => "a beanbag chair shape with a back and two padded arms",
+            ObjectStyle.CubeBeanbag => "a soft cube shape with two piped seams",
+            ObjectStyle.PanelledBeanbag => "a round shape in alternating colored and white panels",
+            ObjectStyle.RoundLegPlayTable => "splayed round wooden legs",
+            ObjectStyle.PanelSidePlayTable => "two solid side panels and a middle rail",
+            ObjectStyle.DrawerPlayTable => "a blue drawer under the top",
+            ObjectStyle.PedestalPlayTable => "one central wooden column on a round foot",
+            ObjectStyle.RimTrayPlayTable => "a raised wooden rim around the top",
+            ObjectStyle.PlainTent => "plain fabric and a simple door opening",
+            ObjectStyle.StripedTent => "blue stripes on the fabric",
+            ObjectStyle.ScallopTent => "a scalloped fabric trim across the front",
+            ObjectStyle.WindowTent => "round framed windows beside or above the door",
+            ObjectStyle.PompomTent => "coloured pompoms on top and by the door",
+            ObjectStyle.LedgeBookRack => "three stepped front-facing ledges between rounded side panels",
+            ObjectStyle.SlingBookRack => "three front-facing fabric slings on wooden rods",
+            ObjectStyle.BinBaseBookRack => "two book ledges above two pull-out bins",
+            ObjectStyle.HouseBookRack => "book ledges under a pitched house-shaped frame",
+            ObjectStyle.SideFrameBookRack => "book ledges between slim wooden A-frame sides",
+            ObjectStyle.FabricBinCubes => "coloured fabric bins in every other cube",
+            ObjectStyle.WickerBinCubes => "woven wicker baskets in the cubes",
+            ObjectStyle.BottomBinCubes => "a bottom row of coloured fabric bins under open cubes",
+            ObjectStyle.DoorBinCubes => "a bottom row of white doors under bins and open cubes",
+            ObjectStyle.LeggedBinCubes => "short splayed wooden legs and coloured bins",
+            ObjectStyle.BranchTreeShelf => "angled branches carrying small shelves",
+            ObjectStyle.StaggeredTreeShelf => "shelves alternating left and right up the trunk",
+            ObjectStyle.TriangleTreeShelf => "shelves narrowing upwards into a triangular fir tree outline",
+            ObjectStyle.BoxTreeShelf => "paired shelves with upright ends along the trunk",
+            ObjectStyle.PotTreeShelf => "paired shelves on a trunk standing in a coral pot",
+            ObjectStyle.StarStickers => "scattered five-pointed star stickers",
+            ObjectStyle.RainbowStickers => "one large rainbow of four arches",
+            ObjectStyle.BalloonStickers => "coloured balloons with strings",
+            ObjectStyle.CloudStickers => "scattered cloud stickers",
+            ObjectStyle.DotStickers => "scattered coloured dots",
+            ObjectStyle.RulerChart => "a plain ruler board with black measuring marks",
+            ObjectStyle.ArrowChart => "an arrow shape with a pointed top and measuring marks",
+            ObjectStyle.GiraffeChart => "a yellow giraffe with brown spots, its neck carrying the measuring marks",
+            ObjectStyle.TreeChart => "a trunk with measuring marks and a round green leafy top",
+            ObjectStyle.RocketChart => "a rocket with a pointed nose, a round window and fins, with measuring marks",
+            ObjectStyle.MountainMural => "a painted scene of mountains under a sun",
+            ObjectStyle.ForestMural => "a painted row of pine trees",
+            ObjectStyle.SpaceMural => "a painted night sky with planets, stars and a rocket",
+            ObjectStyle.RainbowMural => "a painted rainbow resting on two clouds",
+            ObjectStyle.WaveMural => "painted layered sea waves under a sun",
             _ => item.Style?.ToString().ToLowerInvariant(),
         };
 

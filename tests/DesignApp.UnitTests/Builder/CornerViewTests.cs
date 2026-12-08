@@ -75,6 +75,23 @@ public class CornerViewTests
     }
 
     [Fact]
+    public void A_kids_tables_box_says_where_its_two_chairs_are_in_that_view_and_copies_no_other_view()
+    {
+        var plan = Room(ViewCorner.None);
+        var table = new PlanItem("kids' play table with two small chairs", ItemShape.Table, 200, 250, 80, 60, 50, 0, Grey);
+
+        plan.Update("", plan.Outline, 2.6, Wall, Floor, FloorType.Wood, new PlanView((int)PlanWall.Back, ViewCorner.None), [table], Now);
+        var back = PlanPrompt.InView(plan, table, new PlanShot((int)PlanWall.Back, ViewCorner.None));
+        var right = PlanPrompt.InView(plan, table, new PlanShot((int)PlanWall.Right, ViewCorner.None));
+        var box = new ItemBox(0, 0.2, 0.2, 0.6, 0.6);
+        var layout = PlanPhotos.Layout(plan, box, [box], new PlanShot((int)PlanWall.Right, ViewCorner.None));
+
+        Assert.Contains("one small chair at its left and one at its right", back, StringComparison.Ordinal);
+        Assert.Contains("one small chair in front of it and one behind it", right, StringComparison.Ordinal);
+        Assert.Null(layout.FromReference);
+    }
+
+    [Fact]
     public void Furniture_the_camera_would_stand_in_is_left_out_of_the_photo()
     {
         var plan = Room(ViewCorner.None);

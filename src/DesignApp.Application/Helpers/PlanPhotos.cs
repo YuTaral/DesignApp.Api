@@ -68,7 +68,8 @@ public sealed partial class PlanPhotos(IRoomRepository rooms, ICurrentUser curre
 
         var item = plan.Items[box.Item];
         var there = references?.FirstOrDefault(r => r.Item == box.Item);
-        var from = there is null ? null : new SourceBox(there.Left, there.Top, there.Right, there.Bottom);
+        // A kids' table is not copied from its place in the other photo: its chairs would stay at that photo's sides.
+        var from = there is null || PlanPrompt.HasChairs(item) ? null : new SourceBox(there.Left, there.Top, there.Right, there.Bottom);
         // In one view, the box says the object's real size and angle, so it isn't drawn to fill a box seen at an angle.
         var words = shot is null ? PlanPrompt.Describe(item) : PlanPrompt.InView(plan, item, shot);
 

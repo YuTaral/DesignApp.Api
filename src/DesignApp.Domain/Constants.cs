@@ -1590,6 +1590,201 @@ public static class Constants
 
         /// <summary>Box shelves, upright back.</summary>
         BoxLadderShelf,
+
+        /// <summary>Open guard rails.</summary>
+        LadderBunk,
+
+        /// <summary>Solid panel guards.</summary>
+        PanelBunk,
+
+        /// <summary>House-shaped roof.</summary>
+        HouseBunk,
+
+        /// <summary>Black metal frame.</summary>
+        MetalBunk,
+
+        /// <summary>Side curtains.</summary>
+        CurtainBunk,
+
+        /// <summary>Spindle sides.</summary>
+        SlattedCrib,
+
+        /// <summary>Solid end panels.</summary>
+        PanelEndCrib,
+
+        /// <summary>Rounded end boards.</summary>
+        RoundedCrib,
+
+        /// <summary>Clear side panels.</summary>
+        ClearSideCrib,
+
+        /// <summary>Wooden rockers.</summary>
+        RockerCrib,
+
+        /// <summary>Wooden lid.</summary>
+        LidChest,
+
+        /// <summary>Rounded, hand holes.</summary>
+        HandHoleChest,
+
+        /// <summary>Panelled front.</summary>
+        PanelledChest,
+
+        /// <summary>Cushion seat lid.</summary>
+        CushionChest,
+
+        /// <summary>Open top, low front.</summary>
+        OpenFrontChest,
+
+        /// <summary>Coloured bins.</summary>
+        BinGridUnit,
+
+        /// <summary>Tilted bins.</summary>
+        SlopedBinUnit,
+
+        /// <summary>Doors, open top row.</summary>
+        DoorToyUnit,
+
+        /// <summary>Coloured drawers.</summary>
+        DrawerToyUnit,
+
+        /// <summary>Open cubbies.</summary>
+        OpenShelfToyUnit,
+
+        /// <summary>Pear shape.</summary>
+        PearBeanbag,
+
+        /// <summary>Round pouf.</summary>
+        PuffBeanbag,
+
+        /// <summary>Chair with arms.</summary>
+        ChairBeanbag,
+
+        /// <summary>Soft cube.</summary>
+        CubeBeanbag,
+
+        /// <summary>Two-tone panels.</summary>
+        PanelledBeanbag,
+
+        /// <summary>Splayed round legs.</summary>
+        RoundLegPlayTable,
+
+        /// <summary>Panel sides.</summary>
+        PanelSidePlayTable,
+
+        /// <summary>Drawer under top.</summary>
+        DrawerPlayTable,
+
+        /// <summary>Pedestal base.</summary>
+        PedestalPlayTable,
+
+        /// <summary>Raised rim top.</summary>
+        RimTrayPlayTable,
+
+        /// <summary>Plain fabric.</summary>
+        PlainTent,
+
+        /// <summary>Stripes.</summary>
+        StripedTent,
+
+        /// <summary>Scalloped trim.</summary>
+        ScallopTent,
+
+        /// <summary>Round windows.</summary>
+        WindowTent,
+
+        /// <summary>Pompoms.</summary>
+        PompomTent,
+
+        /// <summary>Stepped ledges.</summary>
+        LedgeBookRack,
+
+        /// <summary>Fabric slings.</summary>
+        SlingBookRack,
+
+        /// <summary>Ledges over bins.</summary>
+        BinBaseBookRack,
+
+        /// <summary>House-shaped top.</summary>
+        HouseBookRack,
+
+        /// <summary>A-frame sides.</summary>
+        SideFrameBookRack,
+
+        /// <summary>Fabric bins.</summary>
+        FabricBinCubes,
+
+        /// <summary>Woven baskets.</summary>
+        WickerBinCubes,
+
+        /// <summary>Bottom-row bins.</summary>
+        BottomBinCubes,
+
+        /// <summary>Bottom doors.</summary>
+        DoorBinCubes,
+
+        /// <summary>Splayed legs.</summary>
+        LeggedBinCubes,
+
+        /// <summary>Angled branches.</summary>
+        BranchTreeShelf,
+
+        /// <summary>Alternating shelves.</summary>
+        StaggeredTreeShelf,
+
+        /// <summary>Triangle fir shape.</summary>
+        TriangleTreeShelf,
+
+        /// <summary>Book-end branches.</summary>
+        BoxTreeShelf,
+
+        /// <summary>Pot base.</summary>
+        PotTreeShelf,
+
+        /// <summary>Stars.</summary>
+        StarStickers,
+
+        /// <summary>Rainbow.</summary>
+        RainbowStickers,
+
+        /// <summary>Balloons.</summary>
+        BalloonStickers,
+
+        /// <summary>Clouds.</summary>
+        CloudStickers,
+
+        /// <summary>Polka dots.</summary>
+        DotStickers,
+
+        /// <summary>Plain ruler.</summary>
+        RulerChart,
+
+        /// <summary>Arrow.</summary>
+        ArrowChart,
+
+        /// <summary>Giraffe.</summary>
+        GiraffeChart,
+
+        /// <summary>Tree.</summary>
+        TreeChart,
+
+        /// <summary>Rocket.</summary>
+        RocketChart,
+
+        /// <summary>Mountains.</summary>
+        MountainMural,
+
+        /// <summary>Pine forest.</summary>
+        ForestMural,
+
+        /// <summary>Space.</summary>
+        SpaceMural,
+
+        /// <summary>Rainbow.</summary>
+        RainbowMural,
+
+        /// <summary>Sea waves.</summary>
+        WaveMural,
     }
 
     /// <summary>How shiny an object's surface is.</summary>

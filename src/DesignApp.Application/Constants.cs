@@ -1180,6 +1180,15 @@ public static class Constants
             public const string SeenSideOn = "seen side-on";
             /// <summary>Said of a thing in a box hung on a side wall, which the photo sees at an angle.</summary>
             public const string SeenAtAngle = "seen at an angle";
+            /// <summary>Said of a kids' table in a box when the view sees its two chairs at its sides.</summary>
+            public const string ChairsLeftAndRight = "one small chair at its left and one at its right, no chair in front of it or behind it";
+            /// <summary>
+            /// Said of a kids' table in a box when the view sees one chair before it and one beyond it. Without this, a later
+            /// view copied the chairs at the table's sides from the first photo as well, and drew four.
+            /// </summary>
+            public const string ChairsNearAndFar = "one small chair in front of it and one behind it, no chair at its left or right";
+            /// <summary>The endings of the catalog names of the kids' tables that come with two chairs.</summary>
+            public static readonly IReadOnlyList<string> KidsTablesWithChairs = ["table with two small chairs", "table with chairs"];
             /// <summary>Said of a thing in a box hung on the far wall.</summary>
             public const string FacingOnFarWall = "on the far wall, facing the camera";
 
