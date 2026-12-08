@@ -145,7 +145,7 @@ public class MaterialsTests
     [Fact]
     public void Every_material_of_the_catalog_is_one_a_name_can_say()
     {
-        var all = Enum.GetValues<RoomType>().SelectMany(_catalog.ForRoom).SelectMany(o => o.Materials ?? []).ToHashSet();
+        var all = Enum.GetValues<RoomType>().SelectMany(_catalog.ForRoom).SelectMany(o => o.Variants ?? []).SelectMany(v => v.Materials ?? []).ToHashSet();
 
         Assert.Subset(DesignApp.Application.Constants.Builder.Prompt.NameMaterials.ToHashSet(), all);
     }

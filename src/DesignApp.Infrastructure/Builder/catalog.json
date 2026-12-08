@@ -13,6 +13,7 @@
     "basket": ["rattan", "wicker", "seagrass", "cotton rope"],
     "planter": ["terracotta pot", "ceramic pot", "concrete planter", "woven basket"],
     "appliance": ["stainless steel", "brushed steel", "enamel", "matt finish"],
+    "pottery": ["ceramic", "matt ceramic", "terrazzo", "concrete"],
     "sanitary": ["ceramic", "matt ceramic", "acrylic", "stone resin", "Carrara marble", "terrazzo", "concrete"],
     "metal": ["brushed steel", "brass", "chrome", "powder-coated metal", "polished brass", "copper", "blackened steel"],
     "frame": ["painted wood", "oak", "walnut", "metal", "brass", "white oak", "brushed brass", "blackened steel"],
@@ -810,9 +811,9 @@
         {"key": "pole", "name": "Coat stand", "label": "coat stand", "width": 45, "depth": 45, "height": 180, "shape": "Cylinder"}
       ], "decorations": ["coats", "hats", "umbrella", "bag", "scarves"] },
       { "key": "umbrella-stand", "shape": "Cylinder", "color": "#8A8580", "materials": "basket", "dressing": ["umbrellas"], "variants": [
-        {"key": "standard", "name": "Umbrella stand", "label": "umbrella stand", "width": 25, "depth": 25, "height": 55},
+        {"key": "standard", "name": "Umbrella stand", "label": "umbrella stand", "width": 25, "depth": 25, "height": 55, "materials": "metal"},
         {"key": "basket", "name": "Basket", "label": "tall woven basket", "width": 35, "depth": 35, "height": 50},
-        {"key": "ceramic", "name": "Ceramic", "label": "ceramic umbrella stand", "width": 30, "depth": 30, "height": 50}
+        {"key": "ceramic", "name": "Ceramic", "label": "ceramic umbrella stand", "width": 30, "depth": 30, "height": 50, "materials": "pottery"}
       ], "decorations": ["umbrellas", "walking stick", "rain boots", "dried pampas grass", "dog leash"] },
       { "key": "runner", "shape": "Rug", "color": "#C9B48F", "materials": "rug", "variants": [
         {"key": "standard", "name": "Runner", "label": "runner rug", "width": 80, "depth": 250, "height": 1},

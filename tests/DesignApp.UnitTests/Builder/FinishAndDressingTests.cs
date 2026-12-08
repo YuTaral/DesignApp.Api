@@ -127,6 +127,7 @@ public class FinishAndDressingTests
             Assert.All(objects, o => Assert.All(o.Dressing ?? [], name => Assert.Contains(name, o.Decorations!)));
             // A material never names a color (the object's color does, and "a charcoal white frame" contradicts itself);
             // white oak and white marble are kinds of wood and stone.
+            Assert.All(objects.SelectMany(o => o.Variants ?? []).Where(v => v.Materials is { Count: > 0 }), v => Assert.Contains(v.Material, v.Materials!));
             Assert.All(objects.SelectMany(o => o.Materials ?? []).Except(["white oak", "white marble"]),
                 name => Assert.DoesNotMatch(@"\b(white|black|grey|gray|cream)\b", name));
         });
@@ -134,6 +135,19 @@ public class FinishAndDressingTests
 
         Assert.Contains("velvet", sofa.Materials!);
         Assert.Equal("linen", sofa.Material);
+    }
+
+    [Fact]
+    public void Each_umbrella_stand_type_offers_what_it_is_made_of()
+    {
+        var stand = _catalog.ForRoom(RoomType.Hallway).Single(o => o.Key == "umbrella-stand");
+        var byKey = stand.Variants!.ToDictionary(v => v.Key);
+
+        Assert.Equal("brushed steel", byKey["standard"].Material);
+        Assert.Equal("rattan", byKey["basket"].Material);
+        Assert.Equal("ceramic", byKey["ceramic"].Material);
+        Assert.DoesNotContain("rattan", byKey["ceramic"].Materials!);
+        Assert.Equal(byKey["standard"].Material, stand.Material);
     }
 
     [Fact]

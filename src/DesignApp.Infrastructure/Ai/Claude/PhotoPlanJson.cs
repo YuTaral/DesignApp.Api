@@ -48,8 +48,9 @@ internal static class PhotoPlanJson
         foreach (var o in catalog)
         {
             var variants = (o.Variants ?? []).Select(v => $"{v.Key} = {v.Label} {v.Width} x {v.Depth} x {v.Height}");
+            var materials = (o.Variants ?? []).SelectMany(v => v.Materials ?? []).Union(o.Materials ?? []).ToList();
 
-            text.AppendLine(P.CatalogLine(o.Key, variants, o.Materials ?? [], o.Decorations ?? []));
+            text.AppendLine(P.CatalogLine(o.Key, variants, materials, o.Decorations ?? []));
         }
 
         foreach (var line in P.Surfaces)

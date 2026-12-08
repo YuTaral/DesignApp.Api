@@ -176,7 +176,8 @@ public static class PhotoPlanReader
         var (label, shape, form) = variant is null ? (found.Label, found.Shape, found.Form) : (variant.Label, variant.Shape, variant.Form);
         var onWall = shape.IsOnWall();
         var color = HexColor.TryParse(o.Color, out var parsed) ? parsed : found.Color;
-        var material = (found.Materials ?? []).Contains(o.Material) ? o.Material : found.Material;
+        var (offered, usual) = variant is null ? (found.Materials, found.Material) : (variant.Materials, variant.Material);
+        var material = (offered ?? []).Contains(o.Material) ? o.Material : usual;
         var (wall, along) = o.Wall is { } given ? (given, o.Along) : NearestWall(o.X, o.Y, width, length);
         var shown = (o.Decorations ?? []).Where(d => (found.Decorations ?? []).Contains(d)).Distinct().Take(Plans.MaxDecorations).ToList();
         var decorations = shown.Count > 0 ? new ItemDecorations(shown) : null;

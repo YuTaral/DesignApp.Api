@@ -13,7 +13,8 @@ namespace DesignApp.Infrastructure.Builder;
 /// The room builder's common objects, read once from the embedded <c>Builder/catalog.json</c>: for each room type,
 /// its most common objects with their usual sizes (centimetres) and colors, after the windows and doors every room has.
 /// Each object comes in variations (shapes and sizes); the first one is the object as it is first offered. Its
-/// materials are a named list of the file's <c>materials</c> (such as "upholstery"), shared by objects alike. A room
+/// materials are a named list of the file's <c>materials</c> (such as "upholstery"), shared by objects alike; a variation
+/// made of something else names its own list. A room
 /// type can borrow another's objects by key (the file's <c>borrows</c>): a laundry offers the kitchen's units,
 /// the dining room's table and the living room's sofa, each written once.
 /// </summary>
@@ -80,12 +81,16 @@ internal sealed class EmbeddedObjectCatalog : IObjectCatalog
     /// </exception>
     private static CatalogObject ToObject(CatalogFileObject o, Dictionary<string, List<string>> materials)
     {
-        var made = o.Materials is null
-            ? []
-            : materials.TryGetValue(o.Materials, out var list) ? list : throw new InvalidDataException($"The catalog's {o.Key} has unknown materials {o.Materials}.");
+        var made = MaterialsNamed(o.Key, o.Materials, materials);
         var material = o.Material ?? made.FirstOrDefault() ?? "";
         var variants = o.Variants
-            .Select(v => new CatalogVariant(v.Key, v.Name, v.Label, v.Shape ?? o.Shape, v.Width, v.Depth, v.Height, v.Elevation, v.Form, v.ToCeiling))
+            .Select(v =>
+            {
+                var own = v.Materials is null ? made : MaterialsNamed(o.Key, v.Materials, materials);
+                var start = v.Materials is null ? material : own.FirstOrDefault() ?? "";
+
+                return new CatalogVariant(v.Key, v.Name, v.Label, v.Shape ?? o.Shape, v.Width, v.Depth, v.Height, v.Elevation, v.Form, v.ToCeiling, own.AsReadOnly(), start);
+            })
             .ToList()
             .AsReadOnly();
         var first = variants.FirstOrDefault() ?? throw new InvalidDataException($"The catalog's {o.Key} has no variations.");
@@ -101,7 +106,22 @@ internal sealed class EmbeddedObjectCatalog : IObjectCatalog
         }
 
         return new CatalogObject(o.Key, first.Label, first.Shape, first.Width, first.Depth, first.Height, HexColor.Parse(o.Color), first.Elevation, first.Form, variants,
-            (o.Decorations ?? []).AsReadOnly(), made.AsReadOnly(), material, (o.Dressing ?? []).AsReadOnly(), o.Worktop);
+            (o.Decorations ?? []).AsReadOnly(), first.Materials, first.Material, (o.Dressing ?? []).AsReadOnly(), o.Worktop);
+    }
+
+    /// <summary>One of the file's material lists.</summary>
+    /// <param name="key">The object naming it.</param>
+    /// <param name="name">The list's name; none for an object without materials.</param>
+    /// <param name="materials">The file's named material lists.</param>
+    /// <exception cref="InvalidDataException">The file has no list of that name.</exception>
+    private static List<string> MaterialsNamed(string key, string? name, Dictionary<string, List<string>> materials)
+    {
+        if (name is null)
+        {
+            return [];
+        }
+
+        return materials.TryGetValue(name, out var list) ? list : throw new InvalidDataException($"The catalog's {key} has unknown materials {name}.");
     }
 
     /// <summary>The file: the objects every room has (windows and doors), and each room type's own.</summary>
@@ -136,6 +156,7 @@ internal sealed class EmbeddedObjectCatalog : IObjectCatalog
     /// <param name="Elevation">How high its bottom is above the floor, in centimetres (windows).</param>
     /// <param name="Form">Its outline from above.</param>
     /// <param name="ToCeiling">Whether it reaches the ceiling (a column).</param>
+    /// <param name="Materials">The name of its own material list, when not made of what the object is.</param>
     private sealed record CatalogFileVariant(string Key, string Name, string Label, double Width, double Depth, double Height, ItemShape? Shape = null,
-        double Elevation = 0, ItemForm Form = ItemForm.Standard, bool ToCeiling = false);
+        double Elevation = 0, ItemForm Form = ItemForm.Standard, bool ToCeiling = false, string? Materials = null);
 }

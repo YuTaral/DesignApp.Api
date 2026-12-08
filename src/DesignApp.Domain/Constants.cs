@@ -1785,6 +1785,171 @@ public static class Constants
 
         /// <summary>Sea waves.</summary>
         WaveMural,
+
+        /// <summary>Louvred doors.</summary>
+        LouvreShoe,
+
+        /// <summary>Framed panel doors.</summary>
+        FramedShoe,
+
+        /// <summary>Flat doors, splayed legs.</summary>
+        LeggedShoe,
+
+        /// <summary>Fluted doors.</summary>
+        FlutedShoe,
+
+        /// <summary>Open slanted shelves.</summary>
+        ShelfShoe,
+
+        /// <summary>Long bar pulls.</summary>
+        BarPullTilt,
+
+        /// <summary>On wooden legs.</summary>
+        LeggedTilt,
+
+        /// <summary>Drawer on top.</summary>
+        DrawerTopTilt,
+
+        /// <summary>Slatted flaps.</summary>
+        SlatTilt,
+
+        /// <summary>Cane flaps.</summary>
+        CaneTilt,
+
+        /// <summary>Splayed round legs.</summary>
+        SplayedBench,
+
+        /// <summary>Panel sides.</summary>
+        PanelSideBench,
+
+        /// <summary>Slatted seat.</summary>
+        SlatSeatBench,
+
+        /// <summary>Black metal frame.</summary>
+        MetalBench,
+
+        /// <summary>Drawers under seat.</summary>
+        DrawerHallBench,
+
+        /// <summary>Hooks on a board.</summary>
+        BoardHooks,
+
+        /// <summary>Knob-ended pegs.</summary>
+        KnobHooks,
+
+        /// <summary>Double hooks.</summary>
+        DoubleHooks,
+
+        /// <summary>Hooks on a metal rod.</summary>
+        BarHooks,
+
+        /// <summary>Fold-down blocks.</summary>
+        BlockHooks,
+
+        /// <summary>Plank shelf, side supports.</summary>
+        PlankHookShelf,
+
+        /// <summary>Slatted shelf, guard rail.</summary>
+        SlatHookShelf,
+
+        /// <summary>Cubbies under shelf.</summary>
+        CubbyHookShelf,
+
+        /// <summary>Black metal brackets.</summary>
+        BracketHookShelf,
+
+        /// <summary>Mirror panel.</summary>
+        MirrorHookShelf,
+
+        /// <summary>Round pegs.</summary>
+        RoundPegRail,
+
+        /// <summary>Knob pegs.</summary>
+        KnobPegRail,
+
+        /// <summary>Square pegs.</summary>
+        SquarePegRail,
+
+        /// <summary>Scalloped board.</summary>
+        ScallopPegRail,
+
+        /// <summary>Disc pegs.</summary>
+        DiscPegRail,
+
+        /// <summary>Panelled back.</summary>
+        PanelHallTree,
+
+        /// <summary>Slatted back.</summary>
+        SlatHallTree,
+
+        /// <summary>Black metal frame.</summary>
+        MetalHallTree,
+
+        /// <summary>Mirror back.</summary>
+        MirrorHallTree,
+
+        /// <summary>Cubbies under seat.</summary>
+        CubbyHallTree,
+
+        /// <summary>Straight tube frame.</summary>
+        TubeClothesRail,
+
+        /// <summary>Wooden A-frame.</summary>
+        AFrameClothesRail,
+
+        /// <summary>Slatted bottom shelf.</summary>
+        ShelfClothesRail,
+
+        /// <summary>Arched top.</summary>
+        ArchClothesRail,
+
+        /// <summary>Double bar.</summary>
+        DoubleClothesRail,
+
+        /// <summary>Tripod feet.</summary>
+        TripodCoatStand,
+
+        /// <summary>Round weighted base.</summary>
+        DiscCoatStand,
+
+        /// <summary>Spiral pegs.</summary>
+        BranchCoatStand,
+
+        /// <summary>Upturned arms.</summary>
+        CurvedCoatStand,
+
+        /// <summary>Square post, cross base.</summary>
+        CrossCoatStand,
+
+        /// <summary>Solid drum, band.</summary>
+        DrumUmbrella,
+
+        /// <summary>Open wire frame.</summary>
+        WireUmbrella,
+
+        /// <summary>Slotted sides.</summary>
+        SlottedUmbrella,
+
+        /// <summary>Square open frame.</summary>
+        SquareFrameUmbrella,
+
+        /// <summary>Ribbed drum.</summary>
+        RibbedUmbrella,
+
+        /// <summary>Straight cylinder.</summary>
+        StraightCeramic,
+
+        /// <summary>Flared top.</summary>
+        FlaredCeramic,
+
+        /// <summary>White bands.</summary>
+        BandedCeramic,
+
+        /// <summary>Rounded belly.</summary>
+        BellyCeramic,
+
+        /// <summary>Square.</summary>
+        SquareCeramic,
     }
 
     /// <summary>How shiny an object's surface is.</summary>
