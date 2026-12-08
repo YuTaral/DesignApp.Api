@@ -62,6 +62,7 @@ internal static class AccountSetup
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
         services.AddScoped<PasswordResets>();
+        services.AddSingleton<ResetEmailCooldown>();
         services.AddScoped<GoogleAccounts>();
 
         return services;

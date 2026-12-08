@@ -187,6 +187,24 @@ public partial class SignInHelpApiTests(ApiFactory factory) : IClassFixture<ApiF
         Assert.False((await AccountAsync(other)).SignedIn);
     }
 
+    [Fact]
+    public async Task Asking_again_within_a_minute_sends_nothing_more()
+    {
+        var email = NewEmail();
+        using var browser = factory.CreateClient();
+
+        await SignUpAsync(browser, email);
+
+        using var first = await browser.PostAsJsonAsync("/api/account/forgot-password", new { email });
+        using var again = await factory.CreateClient().PostAsJsonAsync("/api/account/forgot-password", new { email });
+
+        Assert.Equal(HttpStatusCode.NoContent, again.StatusCode);
+
+        var message = Assert.Single(factory.Emails, m => m.To == email);
+
+        Assert.Contains(">" + DesignApp.Api.Constants.Messages.ResetButton + "</a>", message.Html, StringComparison.Ordinal);
+    }
+
     /// <summary>The newest reset link emailed to the address.</summary>
     /// <param name="email">The recipient.</param>
     private (string Url, string Email, string Token) LinkTo(string email)

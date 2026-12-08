@@ -1,6 +1,6 @@
 using System.Text;
+using DesignApp.Api.Helpers;
 using DesignApp.Application.Interfaces;
-using DesignApp.Application.Objects;
 using DesignApp.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
@@ -11,13 +11,15 @@ namespace DesignApp.Api.Services;
 /// <param name="users">The accounts.</param>
 /// <param name="email">Sends the link.</param>
 /// <param name="configuration">Where the web app is.</param>
+/// <param name="cooldown">Spaces out the emails to one account.</param>
 /// <param name="logger">Records emails that couldn't be sent.</param>
 internal sealed partial class PasswordResets(
-    UserManager<AppUser> users, IEmailSender email, IConfiguration configuration, ILogger<PasswordResets> logger)
+    UserManager<AppUser> users, IEmailSender email, IConfiguration configuration, ResetEmailCooldown cooldown,
+    ILogger<PasswordResets> logger)
 {
     /// <summary>
     /// Sends the link when the address has an account. The caller learns nothing either way, so the answer never says
-    /// which emails have accounts; a failure to send is only logged.
+    /// which emails have accounts; a failure to send is only logged. A second ask within a minute sends nothing.
     /// </summary>
     /// <param name="address">The email typed in.</param>
     /// <param name="cancellationToken">Cancels the sending.</param>
@@ -41,11 +43,16 @@ internal sealed partial class PasswordResets(
             return;
         }
 
+        if (!cooldown.TryStart(user.Id))
+        {
+            return;
+        }
+
         var token = await users.GeneratePasswordResetTokenAsync(user);
         var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
         // In the fragment, which browsers don't send to servers, so the code stays out of their logs.
         var link = $"{web.TrimEnd('/')}{Constants.Accounts.ResetPage}#email={Uri.EscapeDataString(user.Email)}&token={code}";
-        var message = new EmailMessage(user.Email, Constants.Messages.ResetSubject, Constants.Messages.ResetBody(link));
+        var message = ResetPasswordEmail.Create(user.Email, link);
 
         try
         {
@@ -53,6 +60,7 @@ internal sealed partial class PasswordResets(
         }
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
+            cooldown.End(user.Id);
             LogNotSent(exception);
         }
     }

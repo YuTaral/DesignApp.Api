@@ -250,6 +250,9 @@ public static class Constants
         /// <summary>How long an emailed password reset link works.</summary>
         public static readonly TimeSpan ResetLinkLifetime = TimeSpan.FromHours(1);
 
+        /// <summary>How long after a reset email before the same account gets another.</summary>
+        public static readonly TimeSpan ResetEmailCooldown = TimeSpan.FromMinutes(1);
+
         /// <summary>The web app's page for choosing a new password.</summary>
         public const string ResetPage = "/reset-password";
 
@@ -504,14 +507,36 @@ public static class Constants
         /// <summary>The subject of the password reset email.</summary>
         public const string ResetSubject = "Reset your DesignApp password";
 
-        /// <summary>The password reset email.</summary>
-        /// <param name="link">The link to choose a new password.</param>
-        /// <returns>The body.</returns>
-        public static string ResetBody(string link)
+        /// <summary>The reset email's heading.</summary>
+        public const string ResetHeading = "Reset your password";
+
+        /// <summary>The reset email's greeting.</summary>
+        public const string ResetGreeting = "Hello,";
+
+        /// <summary>The reset email's button.</summary>
+        public const string ResetButton = "Choose a new password";
+
+        /// <summary>What to do when the button doesn't work.</summary>
+        public const string ResetCopyLink = "If the button doesn't work, copy this link into your browser:";
+
+        /// <summary>For someone who didn't ask.</summary>
+        public const string ResetNotYou = "Didn't ask for this? You can safely ignore this email. Your password won't change.";
+
+        /// <summary>The reset email's signature.</summary>
+        public const string ResetSignature = "The DesignApp team";
+
+        /// <summary>The reset email's footer.</summary>
+        public const string ResetFooter = "DesignApp, the AI room styler. This is an automated message.";
+
+        /// <summary>How long the reset link works.</summary>
+        public static readonly string ResetExpiry = $"For your security, this link works once and expires in {Accounts.ResetLinkLifetime.TotalMinutes} minutes.";
+
+        /// <summary>Why the email was sent.</summary>
+        /// <param name="email">The account's email.</param>
+        /// <returns>The sentence.</returns>
+        public static string ResetReason(string email)
         {
-            return "Someone asked to reset the password of your DesignApp account.\n\n"
-                + $"Choose a new password here (the link works once, for {Accounts.ResetLinkLifetime.TotalMinutes} minutes):\n{link}\n\n"
-                + "If it wasn't you, ignore this email: your password stays as it is.\n";
+            return $"We received a request to reset the password of the DesignApp account for {email}.";
         }
 
         /// <summary>The real AI was chosen but has no keys.</summary>

@@ -23,7 +23,7 @@ var storage = builder.AddContainer(Constants.Resources.Storage, Constants.Resour
     .WithVolume(Constants.Resources.StorageVolume, Constants.Resources.StorageDataPath)
     .WithLifetime(ContainerLifetime.Persistent);
 
-// Emails go to a local test inbox (nothing leaves the PC); its page is linked from the dashboard.
+// A local test inbox, linked from the dashboard, gets the emails until a mail server is set in the API's user secrets.
 var mail = builder.AddContainer(Constants.Resources.Mail, Constants.Resources.MailImage, Constants.Resources.MailTag)
     .WithEndpoint(targetPort: Constants.Resources.SmtpPort, name: Constants.Resources.SmtpEndpoint, scheme: "tcp")
     .WithHttpEndpoint(port: Constants.Resources.InboxPort, targetPort: Constants.Resources.InboxPort, name: Constants.Resources.InboxEndpoint)

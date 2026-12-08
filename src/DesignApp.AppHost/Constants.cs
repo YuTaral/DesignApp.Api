@@ -84,11 +84,11 @@ public static class Constants
         /// <summary>The port of the inbox's web page, fixed so the test passes can read it.</summary>
         public const int InboxPort = 8025;
 
-        /// <summary>The API's mail server setting. Mirrors the <c>Email</c> section of the API.</summary>
-        public const string EmailHostVariable = "Email__Host";
+        /// <summary>The API's test inbox setting. Mirrors the <c>Email</c> section of the API.</summary>
+        public const string EmailHostVariable = "Email__TestHost";
 
-        /// <summary>The API's mail port setting.</summary>
-        public const string EmailPortVariable = "Email__Port";
+        /// <summary>The API's test inbox port setting.</summary>
+        public const string EmailPortVariable = "Email__TestPort";
 
         /// <summary>The API's setting for the web app's address. Mirrors <c>DesignApp.Api.Constants.Http.WebPublicUrlKey</c>.</summary>
         public const string WebPublicUrlVariable = "Web__PublicUrl";

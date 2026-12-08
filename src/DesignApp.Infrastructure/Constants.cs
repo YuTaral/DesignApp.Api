@@ -16,8 +16,8 @@ public static class Constants
         /// <summary>The sender when none is configured.</summary>
         public const string DefaultFrom = "DesignApp <no-reply@designapp.local>";
 
-        /// <summary>The kind of the body.</summary>
-        public const string PlainText = "plain";
+        /// <summary>Domains reserved for examples and tests, where no mail can arrive.</summary>
+        public static readonly string[] MadeUpDomains = ["example.com", "example.org", "example.net", "test", "example", "invalid"];
 
         /// <summary>Why sending fails without a server.</summary>
         public const string NotSetUp = "Email isn't set up: set Email:Host.";

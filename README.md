@@ -91,7 +91,7 @@ DesignApp/
 dotnet run --project src/DesignApp.AppHost
 ```
 
-The Aspire dashboard opens with links to the API, the API docs (`/scalar`), the web app, the storage console and the test inbox (http://localhost:8025), which catches every email the app sends. Postgres and storage run as persistent containers, so data survives restarts. The database is migrated automatically on startup in Development.
+The Aspire dashboard opens with links to the API, the API docs (`/scalar`), the web app, the storage console and the test inbox (http://localhost:8025), which catches the emails the app sends until a mail server is set. Postgres and storage run as persistent containers, so data survives restarts. The database is migrated automatically on startup in Development.
 
 ### Endpoints
 
@@ -159,7 +159,15 @@ Visitors can build rooms and read photos without an account: each browser gets i
 
 Accounts are ASP.NET Core Identity users in Postgres, signed in with a 30-day sliding cookie (`designapp.session`). Both cookies are HTTP-only, Secure and SameSite=Lax, so other sites can't send them with a form post. Passwords need at least 8 characters; 5 wrong passwords in a row lock an account for 5 minutes, and each address gets 20 sign-up or sign-in attempts per 10 minutes (`RateLimits:AccountAttemptsPer10Minutes`). A wrong email and a wrong password get the same answer. There is no email confirmation at sign-up yet.
 
-**Password reset:** "Forgot password?" emails a link that works once, for an hour, and gives the same answer for any email (5 per hour per address, `RateLimits:EmailsPerHour`). The link leads to `Web:PublicUrl`. A new password signs out the account's other browsers within 30 minutes. Email goes over SMTP (`Email:Host`, `Port`, `From`, `UserName`, `Password`); locally the AppHost points it at a Mailpit test inbox, so nothing leaves the PC.
+**Password reset:** "Forgot password?" emails a link that works once, for an hour, and gives the same answer for any email (one email a minute per account, and 5 requests per hour per address, `RateLimits:EmailsPerHour`). The link leads to `Web:PublicUrl`. A new password signs out the account's other browsers within 30 minutes. Email goes over SMTP. Locally every email lands in a Mailpit test inbox, so nothing leaves the PC, until a mail server is set (made-up addresses such as `@example.com` still go to the inbox, so the browser tests keep working). For Brevo, with a verified sender as `From` and an SMTP key (not an API key) as the password:
+
+```bash
+dotnet user-secrets --project src/DesignApp.Api set Email:Host smtp-relay.brevo.com
+dotnet user-secrets --project src/DesignApp.Api set Email:Port 587
+dotnet user-secrets --project src/DesignApp.Api set Email:From "DesignApp <verified sender>"
+dotnet user-secrets --project src/DesignApp.Api set Email:UserName <SMTP login>
+dotnet user-secrets --project src/DesignApp.Api set Email:Password <SMTP key>
+```
 
 **Google sign-in:** off until `Google:ClientId` is set. Create an OAuth client ID of type "Web application" in Google Cloud Console with the web app's address as an authorized JavaScript origin (`http://localhost:5173` and `http://localhost` locally); no client secret is needed:
 
