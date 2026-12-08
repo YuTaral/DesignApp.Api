@@ -10,7 +10,9 @@ using DesignApp.Infrastructure.Ai.Fakes;
 using DesignApp.Infrastructure.Ai.Fal;
 using DesignApp.Infrastructure.Background;
 using DesignApp.Infrastructure.Database;
+using DesignApp.Infrastructure.Email;
 using DesignApp.Infrastructure.FileStorage;
+using DesignApp.Infrastructure.Identity;
 using DesignApp.Infrastructure.Library;
 using DesignApp.Infrastructure.Builder;
 using DesignApp.Infrastructure.Palettes;
@@ -55,6 +57,11 @@ public static class DependencyInjection
         builder.Services.AddSingleton<IPhotoColors, SkiaPhotoColors>();
         builder.Services.AddSingleton<ILibrary, EmbeddedLibrary>();
         builder.Services.AddSingleton<IPaletteCatalog, EmbeddedPaletteCatalog>();
+
+        builder.Services.AddOptions<EmailOptions>().Bind(builder.Configuration.GetSection(Constants.Config.EmailSection));
+        builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        builder.Services.AddOptions<GoogleOptions>().Bind(builder.Configuration.GetSection(Constants.Config.GoogleSection));
+        builder.Services.AddHttpClient<IGoogleTokenVerifier, GoogleTokenVerifier>();
 
         AddAiPipeline(builder);
 

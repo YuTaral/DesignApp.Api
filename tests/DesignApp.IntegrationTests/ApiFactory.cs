@@ -1,7 +1,11 @@
+using DesignApp.Application.Interfaces;
+using DesignApp.Application.Objects;
+using DesignApp.Infrastructure.Identity;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Testcontainers.PostgreSql;
@@ -14,6 +18,9 @@ namespace DesignApp.IntegrationTests;
 /// </summary>
 public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    /// <summary>The web address emailed links lead to in tests.</summary>
+    public const string WebAddress = "https://designapp.test";
+
     private const int S3Port = 9000;
     private const string StorageUser = "integration";
     private const string StoragePassword = "integration-secret";
@@ -37,6 +44,14 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         ClientOptions.BaseAddress = new Uri("https://localhost");
     }
 
+    private readonly FakeEmailSender _email = new();
+
+    /// <summary>The emails the API sent, oldest first.</summary>
+    public IEnumerable<EmailMessage> Emails => _email.Sent;
+
+    /// <summary>Stands in for Google sign-in.</summary>
+    public FakeGoogleTokenVerifier Google { get; } = new();
+
     /// <summary>Starts both containers before the first test.</summary>
     public Task InitializeAsync()
     {
@@ -57,6 +72,14 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Storage:Bucket", "integration-tests");
         builder.UseSetting("Ai:UseFakes", "true"); // never call paid AI from tests
         builder.UseSetting("RateLimits:AccountAttemptsPer10Minutes", "1000"); // every test client shares one address
+        builder.UseSetting("RateLimits:EmailsPerHour", "1000");
+        builder.UseSetting("Web:PublicUrl", WebAddress);
+        // No emails leave the tests, and no call to Google.
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<IEmailSender>(_email);
+            services.AddSingleton<IGoogleTokenVerifier>(Google);
+        });
     }
 
     /// <summary>Backdates a room's upload time in the database, as if it had been uploaded then.</summary>

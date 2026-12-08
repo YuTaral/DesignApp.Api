@@ -28,7 +28,7 @@ Every AI provider sits behind an interface, with free fakes for development and 
 - PostgreSQL via EF Core (snake_case schema, migrations in `Infrastructure/Database/Migrations`)
 - S3-compatible storage for photos and masks through the AWS SDK: RustFS locally, any S3 service in the cloud
 - SkiaSharp for photo processing: uploads are validated, turned upright, scaled to at most 4096 px, converted to sRGB JPEG and stripped of metadata (including GPS location)
-- ASP.NET Core Identity accounts (email and password) in a secure cookie, with a private guest id per browser before sign-in
+- ASP.NET Core Identity accounts (email and password, or Google) with password reset by email, in a secure cookie, with a private guest id per browser before sign-in
 - Rate-limited uploads and sign-in attempts, RFC 9457 problem details for every error
 - xUnit unit tests, and integration tests against real Postgres and RustFS containers (Testcontainers); CI on GitHub Actions
 
@@ -91,7 +91,7 @@ DesignApp/
 dotnet run --project src/DesignApp.AppHost
 ```
 
-The Aspire dashboard opens with links to the API, the API docs (`/scalar`), the web app and the storage console. Postgres and storage run as persistent containers, so data survives restarts. The database is migrated automatically on startup in Development.
+The Aspire dashboard opens with links to the API, the API docs (`/scalar`), the web app, the storage console and the test inbox (http://localhost:8025), which catches every email the app sends. Postgres and storage run as persistent containers, so data survives restarts. The database is migrated automatically on startup in Development.
 
 ### Endpoints
 
@@ -100,6 +100,9 @@ The full list, with request and response shapes, is in the Scalar docs at `/scal
 | Method | Path | What it does |
 |---|---|---|
 | `GET` | `/api/account` | Whether the browser is signed in, and as whom |
+| `GET` | `/api/account/options` | The other ways to sign in: Google's client id, when set up |
+| `POST` | `/api/account/google` | Sign in with Google's token, creating or linking the account |
+| `POST` | `/api/account/forgot-password`, `/reset-password` | Email a link to choose a new password, and set it |
 | `POST` | `/api/account/sign-up`, `/sign-in`, `/sign-out` | Create an account or sign in (email and password; the browser's guest rooms move into the account), or sign out |
 | `POST` | `/api/rooms` | Upload a photo (multipart field `photo`; JPEG, PNG or WebP up to 15 MB; optional `ai`) and create a room; nothing runs on it yet |
 | `GET` | `/api/rooms/{id}` | The room: its photo, size, AI and the plan, photos or panorama it has |
@@ -154,7 +157,17 @@ that every listed layout has a readable photo of the size listed.
 
 Visitors can build rooms and read photos without an account: each browser gets its own random guest id in an HTTP-only cookie (`designapp.guest`), so guests never see each other's rooms. Signing up or signing in moves that browser's rooms into the account, so nothing made before signing in is lost; signing in from several browsers brings all their rooms together. Saving designs needs an account.
 
-Accounts are ASP.NET Core Identity users in Postgres, signed in with a 30-day sliding cookie (`designapp.session`). Both cookies are HTTP-only, Secure and SameSite=Lax, so other sites can't send them with a form post. Passwords need at least 8 characters; 5 wrong passwords in a row lock an account for 5 minutes, and each address gets 20 sign-up or sign-in attempts per 10 minutes (`RateLimits:AccountAttemptsPer10Minutes`). A wrong email and a wrong password get the same answer. There is no email confirmation or password reset yet.
+Accounts are ASP.NET Core Identity users in Postgres, signed in with a 30-day sliding cookie (`designapp.session`). Both cookies are HTTP-only, Secure and SameSite=Lax, so other sites can't send them with a form post. Passwords need at least 8 characters; 5 wrong passwords in a row lock an account for 5 minutes, and each address gets 20 sign-up or sign-in attempts per 10 minutes (`RateLimits:AccountAttemptsPer10Minutes`). A wrong email and a wrong password get the same answer. There is no email confirmation at sign-up yet.
+
+**Password reset:** "Forgot password?" emails a link that works once, for an hour, and gives the same answer for any email (5 per hour per address, `RateLimits:EmailsPerHour`). The link leads to `Web:PublicUrl`. A new password signs out the account's other browsers within 30 minutes. Email goes over SMTP (`Email:Host`, `Port`, `From`, `UserName`, `Password`); locally the AppHost points it at a Mailpit test inbox, so nothing leaves the PC.
+
+**Google sign-in:** off until `Google:ClientId` is set. Create an OAuth client ID of type "Web application" in Google Cloud Console with the web app's address as an authorized JavaScript origin (`http://localhost:5173` and `http://localhost` locally); no client secret is needed:
+
+```bash
+dotnet user-secrets --project src/DesignApp.Api set Google:ClientId <client id>
+```
+
+Google joins an existing account only for addresses it runs (Gmail, Google Workspace). If that account's email was never proven, its password is removed, since someone else may have signed up with the address.
 
 ### Database migrations
 

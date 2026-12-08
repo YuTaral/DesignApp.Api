@@ -39,6 +39,18 @@ public static class Constants
         /// <summary>Sign out, under <see cref="Account"/>.</summary>
         public const string SignOut = "/sign-out";
 
+        /// <summary>The other ways to sign in, under <see cref="Account"/>.</summary>
+        public const string AccountOptions = "/options";
+
+        /// <summary>Sign in with Google, under <see cref="Account"/>.</summary>
+        public const string GoogleSignIn = "/google";
+
+        /// <summary>Asking for a password reset email, under <see cref="Account"/>.</summary>
+        public const string ForgotPassword = "/forgot-password";
+
+        /// <summary>Choosing a new password, under <see cref="Account"/>.</summary>
+        public const string ResetPassword = "/reset-password";
+
         /// <summary>One item of a group, by its id.</summary>
         public const string ById = "/{id:guid}";
 
@@ -235,6 +247,15 @@ public static class Constants
         /// <summary>How long a locked account stays locked.</summary>
         public static readonly TimeSpan LockoutTime = TimeSpan.FromMinutes(5);
 
+        /// <summary>How long an emailed password reset link works.</summary>
+        public static readonly TimeSpan ResetLinkLifetime = TimeSpan.FromHours(1);
+
+        /// <summary>The web app's page for choosing a new password.</summary>
+        public const string ResetPage = "/reset-password";
+
+        /// <summary>The name Google sign-ins are stored under.</summary>
+        public const string Google = "Google";
+
         /// <summary>The Identity error codes the API words itself.</summary>
         public static class ErrorCodes
         {
@@ -252,6 +273,9 @@ public static class Constants
 
             /// <summary>The password is too short.</summary>
             public const string PasswordTooShort = "PasswordTooShort";
+
+            /// <summary>A reset link that is wrong, used or too old.</summary>
+            public const string InvalidToken = "InvalidToken";
         }
     }
 
@@ -266,6 +290,18 @@ public static class Constants
 
         /// <summary>The policy for sign-up and sign-in.</summary>
         public const string AccountsPolicy = "accounts";
+
+        /// <summary>The policy for password reset emails.</summary>
+        public const string EmailsPolicy = "emails";
+
+        /// <summary>The setting for reset emails per hour per address.</summary>
+        public const string EmailsPerHourKey = "RateLimits:EmailsPerHour";
+
+        /// <summary>Reset emails per hour per address when not configured.</summary>
+        public const int DefaultEmailsPerHour = 5;
+
+        /// <summary>The window of the email limit.</summary>
+        public static readonly TimeSpan EmailsWindow = TimeSpan.FromHours(1);
 
         /// <summary>The policy for removing objects from photos (each one a paid AI call with the real AI).</summary>
         public const string RemovalsPolicy = "removals";
@@ -333,6 +369,9 @@ public static class Constants
 
         /// <summary>The CORS policy for the web app.</summary>
         public const string WebCorsPolicy = "web";
+
+        /// <summary>The setting for the web app's address, used in emailed links.</summary>
+        public const string WebPublicUrlKey = "Web:PublicUrl";
 
         /// <summary>The setting that lists the web app's origins.</summary>
         public const string WebOriginsKey = "Cors:WebOrigins";
@@ -404,6 +443,9 @@ public static class Constants
         /// <summary>Sign-in failed.</summary>
         public const string SignInFailed = "Couldn't sign in";
 
+        /// <summary>A password reset failed.</summary>
+        public const string ResetFailed = "Couldn't reset the password";
+
         /// <summary>An unknown AI was chosen.</summary>
         public const string InvalidAi = "Invalid AI";
 
@@ -449,6 +491,28 @@ public static class Constants
 
         /// <summary>The password is too short.</summary>
         public static readonly string PasswordTooShort = $"Use a password of at least {Accounts.MinPasswordLength} characters.";
+
+        /// <summary>A reset link that is wrong, used or too old.</summary>
+        public const string ResetLinkInvalid = "This link doesn't work anymore. Ask for a new one.";
+
+        /// <summary>Google's token couldn't be accepted.</summary>
+        public const string GoogleFailed = "Google sign-in didn't work. Try again.";
+
+        /// <summary>The email has an account and Google can't vouch for who has the mailbox.</summary>
+        public const string GoogleUsePassword = "This email already has an account. Sign in with its password, or use \"Forgot password?\".";
+
+        /// <summary>The subject of the password reset email.</summary>
+        public const string ResetSubject = "Reset your DesignApp password";
+
+        /// <summary>The password reset email.</summary>
+        /// <param name="link">The link to choose a new password.</param>
+        /// <returns>The body.</returns>
+        public static string ResetBody(string link)
+        {
+            return "Someone asked to reset the password of your DesignApp account.\n\n"
+                + $"Choose a new password here (the link works once, for {Accounts.ResetLinkLifetime.TotalMinutes} minutes):\n{link}\n\n"
+                + "If it wasn't you, ignore this email: your password stays as it is.\n";
+        }
 
         /// <summary>The real AI was chosen but has no keys.</summary>
         public const string RealAiNotSetUp = "The real AI isn't set up yet: add the Anthropic and fal.ai keys to the API's user secrets.";

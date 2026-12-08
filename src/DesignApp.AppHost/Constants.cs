@@ -63,6 +63,36 @@ public static class Constants
         /// <summary>Where the storage keeps its data.</summary>
         public const string StorageDataPath = "/data";
 
+        /// <summary>The local test inbox that catches the app's emails.</summary>
+        public const string Mail = "mail";
+
+        /// <summary>The test inbox's image.</summary>
+        public const string MailImage = "axllent/mailpit";
+
+        /// <summary>The test inbox's version.</summary>
+        public const string MailTag = "v1.34.1";
+
+        /// <summary>The inbox's SMTP endpoint.</summary>
+        public const string SmtpEndpoint = "smtp";
+
+        /// <summary>The inbox's SMTP port.</summary>
+        public const int SmtpPort = 1025;
+
+        /// <summary>The inbox's web page.</summary>
+        public const string InboxEndpoint = "inbox";
+
+        /// <summary>The port of the inbox's web page, fixed so the test passes can read it.</summary>
+        public const int InboxPort = 8025;
+
+        /// <summary>The API's mail server setting. Mirrors the <c>Email</c> section of the API.</summary>
+        public const string EmailHostVariable = "Email__Host";
+
+        /// <summary>The API's mail port setting.</summary>
+        public const string EmailPortVariable = "Email__Port";
+
+        /// <summary>The API's setting for the web app's address. Mirrors <c>DesignApp.Api.Constants.Http.WebPublicUrlKey</c>.</summary>
+        public const string WebPublicUrlVariable = "Web__PublicUrl";
+
         /// <summary>The API project.</summary>
         public const string Api = "api";
 

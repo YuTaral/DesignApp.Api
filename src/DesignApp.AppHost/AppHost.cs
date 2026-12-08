@@ -1,7 +1,7 @@
 using DesignApp.AppHost;
 
 // Aspire AppHost: the one project to run for local development. It starts Postgres, the photo
-// storage, the API and the web app, wires them together and opens the Aspire dashboard.
+// storage, a test inbox, the API and the web app, wires them together and opens the Aspire dashboard.
 var builder = DistributedApplication.CreateBuilder(args);
 
 var postgres = builder.AddPostgres(Constants.Resources.Postgres)
@@ -23,6 +23,13 @@ var storage = builder.AddContainer(Constants.Resources.Storage, Constants.Resour
     .WithVolume(Constants.Resources.StorageVolume, Constants.Resources.StorageDataPath)
     .WithLifetime(ContainerLifetime.Persistent);
 
+// Emails go to a local test inbox (nothing leaves the PC); its page is linked from the dashboard.
+var mail = builder.AddContainer(Constants.Resources.Mail, Constants.Resources.MailImage, Constants.Resources.MailTag)
+    .WithEndpoint(targetPort: Constants.Resources.SmtpPort, name: Constants.Resources.SmtpEndpoint, scheme: "tcp")
+    .WithHttpEndpoint(port: Constants.Resources.InboxPort, targetPort: Constants.Resources.InboxPort, name: Constants.Resources.InboxEndpoint)
+    .WithLifetime(ContainerLifetime.Persistent);
+var smtp = mail.GetEndpoint(Constants.Resources.SmtpEndpoint);
+
 var api = builder.AddProject<Projects.DesignApp_Api>(Constants.Resources.Api)
     .WithReference(database)
     .WaitFor(database)
@@ -30,6 +37,9 @@ var api = builder.AddProject<Projects.DesignApp_Api>(Constants.Resources.Api)
     .WithEnvironment(Constants.Resources.StorageAccessKeySetting, storageUser)
     .WithEnvironment(Constants.Resources.StorageSecretKeySetting, storagePassword)
     .WaitFor(storage)
+    .WithEnvironment(Constants.Resources.EmailHostVariable, smtp.Property(EndpointProperty.Host))
+    .WithEnvironment(Constants.Resources.EmailPortVariable, smtp.Property(EndpointProperty.Port))
+    .WaitFor(mail)
     .WithExternalHttpEndpoints();
 
 // The frontend is a separate repository. Clone DesignApp.Web next to DesignApp.Api
@@ -50,6 +60,8 @@ if (Directory.Exists(webPath))
     // Only needed if the web app is pointed straight at the API (VITE_API_URL). Index 1 keeps
     // the appsettings origin (index 0) allowed too.
     api.WithEnvironment(Constants.Resources.WebOriginVariable, web.GetEndpoint(Constants.Resources.WebEndpoint));
+    // Emailed links lead to the web app.
+    api.WithEnvironment(Constants.Resources.WebPublicUrlVariable, web.GetEndpoint(Constants.Resources.WebEndpoint));
 }
 
 builder.Build().Run();

@@ -30,7 +30,10 @@ internal static class AccountSetup
                 options.Lockout.DefaultLockoutTimeSpan = Constants.Accounts.LockoutTime;
             })
             .AddEntityFrameworkStores<AppDbContext>()
-            .AddSignInManager();
+            .AddSignInManager()
+            .AddDefaultTokenProviders();
+
+        services.Configure<DataProtectionTokenProviderOptions>(options => options.TokenLifespan = Constants.Accounts.ResetLinkLifetime);
 
         services.ConfigureApplicationCookie(options =>
         {
@@ -58,6 +61,8 @@ internal static class AccountSetup
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpCurrentUser>();
+        services.AddScoped<PasswordResets>();
+        services.AddScoped<GoogleAccounts>();
 
         return services;
     }

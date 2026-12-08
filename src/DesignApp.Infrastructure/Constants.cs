@@ -7,6 +7,41 @@ namespace DesignApp.Infrastructure;
 /// </summary>
 public static class Constants
 {
+    /// <summary>Sending email.</summary>
+    public static class Email
+    {
+        /// <summary>The usual port of mail submission.</summary>
+        public const int DefaultPort = 587;
+
+        /// <summary>The sender when none is configured.</summary>
+        public const string DefaultFrom = "DesignApp <no-reply@designapp.local>";
+
+        /// <summary>The kind of the body.</summary>
+        public const string PlainText = "plain";
+
+        /// <summary>Why sending fails without a server.</summary>
+        public const string NotSetUp = "Email isn't set up: set Email:Host.";
+
+        /// <summary>How long the mail server may take for one step.</summary>
+        public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15);
+    }
+
+    /// <summary>Google sign-in.</summary>
+    public static class Google
+    {
+        /// <summary>The addresses Google runs itself.</summary>
+        public const string MailDomain = "@gmail.com";
+
+        /// <summary>Where Google says which app an access token was made for; the token follows.</summary>
+        public const string TokenInfoUrl = "https://oauth2.googleapis.com/tokeninfo?access_token=";
+
+        /// <summary>Where Google says who an access token belongs to.</summary>
+        public const string UserInfoUrl = "https://openidconnect.googleapis.com/v1/userinfo";
+
+        /// <summary>How the token is sent.</summary>
+        public const string AuthScheme = "Bearer";
+    }
+
     /// <summary>Configuration sections and keys.</summary>
     public static class Config
     {
@@ -15,6 +50,12 @@ public static class Constants
 
         /// <summary>The section of the <c>StorageOptions</c> settings.</summary>
         public const string StorageSection = "Storage";
+
+        /// <summary>The section of the <c>EmailOptions</c> settings.</summary>
+        public const string EmailSection = "Email";
+
+        /// <summary>The section of the <c>GoogleOptions</c> settings.</summary>
+        public const string GoogleSection = "Google";
 
         /// <summary>Whether pending migrations run when the API starts.</summary>
         public const string MigrateOnStartup = "Database:MigrateOnStartup";
