@@ -27,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<GetProducts>();
         services.AddScoped<DeleteProduct>();
         services.AddScoped<UpdateProduct>();
+        services.AddScoped<SuggestProductDetails>();
         services.AddScoped<DescribePlanObject>();
         services.AddScoped<GeneratePlanRoom>();
         services.AddScoped<GeneratePlanPanorama>();

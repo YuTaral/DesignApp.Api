@@ -1717,6 +1717,12 @@ public static class Constants
             return $"The photo of room {roomId} is missing from storage.";
         }
 
+        /// <summary>Asking the AI for suggestions without an account.</summary>
+        public const string ProductSuggestSignIn = "Sign in to let the AI suggest details.";
+
+        /// <summary>A product photo the AI couldn't read.</summary>
+        public const string ProductSuggestFailed = "The AI couldn't read this product. Fill the details in yourself.";
+
         /// <summary>Uploading a product without an account: what is shared is shared under a name.</summary>
         public const string ProductSignIn = "Sign in to upload products: everyone can use them.";
 

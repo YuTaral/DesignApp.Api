@@ -88,6 +88,7 @@ public static class DependencyInjection
 
         builder.Services.AddSingleton<FakeRoomBuilderAi>();
         builder.Services.AddSingleton<FakePhotoPlanner>();
+        builder.Services.AddSingleton<FakeProductDescriber>();
         builder.Services.AddSingleton<FakeImageGenerator>();
         builder.Services.AddSingleton<IAiProviders, AiProviders>();
         builder.Services.AddSingleton<IAiSettingsStore, AiSettingsStore>();
@@ -105,6 +106,7 @@ public static class DependencyInjection
             builder.Services.AddSingleton<ClaudeCodeAsker>();
             builder.Services.AddKeyedSingleton<IRoomBuilderAi, ClaudeCodeRoomBuilderAi>(Constants.Ai.RealKey);
             builder.Services.AddKeyedSingleton<IPhotoPlanner, ClaudeCodePhotoPlanner>(Constants.Ai.RealKey);
+            builder.Services.AddKeyedSingleton<IProductDescriber, ClaudeCodeProductDescriber>(Constants.Ai.RealKey);
         }
         else
         {
@@ -133,6 +135,7 @@ public static class DependencyInjection
         });
         builder.Services.AddKeyedSingleton<IRoomBuilderAi, ClaudeRoomBuilderAi>(Constants.Ai.RealKey);
         builder.Services.AddKeyedSingleton<IPhotoPlanner, ClaudePhotoPlanner>(Constants.Ai.RealKey);
+        builder.Services.AddKeyedSingleton<IProductDescriber, ClaudeProductDescriber>(Constants.Ai.RealKey);
     }
 
     /// <summary>

@@ -38,6 +38,14 @@ internal sealed class AiProviders(IServiceProvider services, IOptions<AiOptions>
     }
 
     /// <inheritdoc/>
+    public IProductDescriber ProductDescriber(AiMode mode)
+    {
+        return mode is AiMode.Fake
+            ? services.GetRequiredService<FakeProductDescriber>()
+            : services.GetKeyedService<IProductDescriber>(Constants.Ai.RealKey) ?? throw NotSetUp();
+    }
+
+    /// <inheritdoc/>
     public IImageGenerator Images(AiMode mode)
     {
         return mode is AiMode.Fake

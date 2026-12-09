@@ -28,6 +28,12 @@ internal static class ProductEndpoints
                 "Everyone can then choose the product; only a signed-in user can share one.")
             .DisableAntiforgery() // the cookies are SameSite=Lax, so another site's form posts arrive without them
             .RequireRateLimiting(Constants.RateLimits.UploadsPolicy);
+        products.MapPost(Constants.Routes.ProductSuggest, SuggestAsync)
+            .WithName("SuggestProduct")
+            .WithSummary("Lets the AI of a plan suggest a product's details from its cropped photo. Nothing is saved.")
+            .WithDescription($"Send multipart form data: `image` (JPEG, PNG or WebP up to {Application.Constants.Photos.MaxUploadMegabytes} MB) and `planId` (the plan being built; its AI mode decides who reads the photo). Only signed-in users; the real AI costs a cent or two.")
+            .DisableAntiforgery()
+            .RequireRateLimiting(Constants.RateLimits.UploadsPolicy);
         products.MapPut(Constants.Routes.ById, UpdateAsync)
             .WithName("UpdateProduct")
             .WithSummary("Changes a product the user shared.")
@@ -79,6 +85,31 @@ internal static class ProductEndpoints
         var product = outcome.Value;
 
         return TypedResults.Created(Constants.Routes.ProductImageUrl(product.Id, product.UpdatedAt), UploadedProductResponse.From(product, currentUser.Id));
+    }
+
+    /// <summary><c>POST /api/products/suggest</c>: the plan's AI reads the photo into suggested details.</summary>
+    /// <param name="image">The cropped photo.</param>
+    /// <param name="planId">The plan being built.</param>
+    /// <param name="suggest">The use case.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
+    /// <returns>200 with the suggestion, 400 when it can't be made, 404 when the user has no such plan, or 413 for a too large image.</returns>
+    private static async Task<Results<Ok<ProductSuggestionResponse>, ProblemHttpResult, NotFound>> SuggestAsync(
+        IFormFile image, [FromForm(Name = "planId")] Guid planId, SuggestProductDetails suggest, CancellationToken cancellationToken)
+    {
+        if (image.Length > Application.Constants.Photos.MaxUploadBytes)
+        {
+            return TypedResults.Problem(Constants.Messages.PhotoTooLarge, statusCode: StatusCodes.Status413PayloadTooLarge, title: Constants.Titles.PhotoTooLarge);
+        }
+
+        await using var content = image.OpenReadStream();
+        var outcome = await suggest.HandleAsync(planId, content, cancellationToken);
+
+        if (outcome is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        return outcome.Succeeded ? TypedResults.Ok(ProductSuggestionResponse.From(outcome.Value)) : Problems.BadRequest(outcome.Error, Constants.Titles.ProductFailed);
     }
 
     /// <summary><c>PUT /api/products/{id}</c>: changes one of the user's products.</summary>

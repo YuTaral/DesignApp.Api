@@ -111,6 +111,9 @@ public static class Constants
         /// <summary>A product's cropped image.</summary>
         public const string ProductImage = "/{id:guid}/image";
 
+        /// <summary>The AI's suggestion of a product's details from its photo.</summary>
+        public const string ProductSuggest = "/suggest";
+
         /// <summary>The photo a product was marked on.</summary>
         public const string ProductSource = "/{id:guid}/source";
 

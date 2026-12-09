@@ -133,6 +133,32 @@ public class ProductApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.NotFound, refused.StatusCode);
     }
 
+    [Fact]
+    public async Task The_plans_ai_suggests_the_details_from_a_photo_for_signed_in_users_only()
+    {
+        using var owner = await SignedInAsync();
+        using var plan = await owner.PostAsJsonAsync("/api/plans", new { name = "Lounge", roomType = "LivingRoom", width = 4.0, length = 5.0, height = 2.6, wallColor = "#E8E2D6", floorColor = "#B89B7A" });
+        var planId = (await plan.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+        using var suggested = await owner.PostAsync("/api/products/suggest", Suggest(planId));
+        var suggestion = await suggested.Content.ReadFromJsonAsync<JsonElement>();
+        using var elsewhere = await owner.PostAsync("/api/products/suggest", Suggest(Guid.NewGuid()));
+        using var guest = factory.CreateClient();
+        using var refused = await guest.PostAsync("/api/products/suggest", Suggest(planId));
+
+        Assert.Equal(HttpStatusCode.OK, suggested.StatusCode);
+        Assert.Equal(("Walnut sideboard", "Storage", "Box"), (suggestion.GetProperty("name").GetString(), suggestion.GetProperty("category").GetString(), suggestion.GetProperty("shape").GetString()));
+        Assert.Matches("^#[0-9A-F]{6}$", suggestion.GetProperty("color").GetString()!);
+        Assert.Equal(HttpStatusCode.NotFound, elsewhere.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
+    }
+
+    /// <summary>A request for suggestions: a cropped photo and the plan.</summary>
+    private static MultipartFormDataContent Suggest(Guid planId)
+    {
+        return new MultipartFormDataContent { { new ByteArrayContent(TestImages.Create(300, 200)), "image", "product.jpg" }, { new StringContent(planId.ToString()), "planId" } };
+    }
+
     /// <summary>The details of a product as form fields, without the images.</summary>
     private static MultipartFormDataContent Form(string name, string width)
     {

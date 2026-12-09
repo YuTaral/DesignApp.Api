@@ -337,6 +337,60 @@ public static class Constants
                 public const string PhotoPlanFailed = "The AI couldn't read this photo into a room. Try another photo of the room.";
             }
 
+            /// <summary>Reading the photo of one product into the upload form's details (a short vision task, so Haiku is enough).</summary>
+            public static class ProductPhoto
+            {
+                /// <summary>The model.</summary>
+                public const string Model = "claude-haiku-5-5";
+
+                /// <summary>The most tokens the answer may have.</summary>
+                public const int MaxTokens = 1024;
+
+                /// <summary>The instructions.</summary>
+                public const string System =
+                    "You look at a photo of one piece of furniture or decor and fill in a form for a simple 3D room planner. " +
+                    "Give a short name (one to four words), the closest category from the list, how it is drawn (Box for most things " +
+                    "standing on the floor, Cylinder for round ones such as a pouf, a round table or a floor lamp, WallBox for things " +
+                    "hung on a wall), its real-world width, depth and height in centimetres (a photo has no scale: use the typical " +
+                    "size of such a thing), its main color as #RRGGBB, and what it looks made of (one or two words, or empty). " +
+                    "Width is the side facing the viewer. Answer only with the JSON the schema asks for.";
+
+                /// <summary>The message sent with the photo.</summary>
+                public const string Message = "Fill in the form for the product in this photo.";
+
+                /// <summary>The answer's field names.</summary>
+                public static class Fields
+                {
+                    /// <summary>Its name.</summary>
+                    public const string Name = "name";
+                    /// <summary>Its category.</summary>
+                    public const string Category = "category";
+                    /// <summary>How it is drawn.</summary>
+                    public const string Shape = "shape";
+                    /// <summary>Its width.</summary>
+                    public const string Width = "width";
+                    /// <summary>Its depth.</summary>
+                    public const string Depth = "depth";
+                    /// <summary>Its height.</summary>
+                    public const string Height = "height";
+                    /// <summary>Its color.</summary>
+                    public const string Color = "color";
+                    /// <summary>What it is made of.</summary>
+                    public const string Material = "material";
+                }
+
+                /// <summary>What the fake suggests for every photo.</summary>
+                public static class Fake
+                {
+                    /// <summary>The name.</summary>
+                    public const string Name = "Walnut sideboard";
+                    /// <summary>The material.</summary>
+                    public const string Material = "walnut";
+                    /// <summary>The color.</summary>
+                    public const string Color = "#7A5230";
+                }
+            }
+
             /// <summary>Reading a room photo into a plan (a vision task, so a stronger model than the short text tasks).</summary>
             public static class Photo
             {
