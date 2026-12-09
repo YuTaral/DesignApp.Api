@@ -2043,6 +2043,51 @@ public static class Constants
 
         /// <summary>Open niche, board showing.</summary>
         OpenNicheBoard,
+
+        /// <summary>Side panels and shelves.</summary>
+        PanelClosetRail,
+
+        /// <summary>Black steel posts.</summary>
+        PostClosetRail,
+
+        /// <summary>Chrome wire shelves.</summary>
+        WireClosetRail,
+
+        /// <summary>Wall track and brackets.</summary>
+        TrackClosetRail,
+
+        /// <summary>Rolling rack on casters.</summary>
+        RollingClosetRail,
+
+        /// <summary>Flat grooved fronts.</summary>
+        FlatDrawerIsland,
+
+        /// <summary>Framed fronts with knobs.</summary>
+        ShakerDrawerIsland,
+
+        /// <summary>Flat fronts with bar pulls.</summary>
+        BarPullIsland,
+
+        /// <summary>Drawers over an open bay.</summary>
+        OpenBayIsland,
+
+        /// <summary>Slim legs and shallow drawers.</summary>
+        LeggedIsland,
+
+        /// <summary>Slanted shelves.</summary>
+        SlantShoeShelves,
+
+        /// <summary>Cubby grid.</summary>
+        CubbyShoeShelves,
+
+        /// <summary>Slatted shelves.</summary>
+        SlatShoeShelves,
+
+        /// <summary>Chrome wire shelves.</summary>
+        WireShoeShelves,
+
+        /// <summary>Black frame with rod rests.</summary>
+        RodShoeShelves,
     }
 
     /// <summary>How shiny an object's surface is.</summary>
