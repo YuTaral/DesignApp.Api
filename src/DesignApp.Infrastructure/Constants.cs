@@ -831,6 +831,9 @@ public static class Constants
             /// <summary>A design's rooms.</summary>
             public const string DesignRooms = "design_rooms";
 
+            /// <summary>The products users shared.</summary>
+            public const string UploadedProducts = "uploaded_products";
+
             /// <summary>The one-row AI settings table.</summary>
             public const string AiSettings = "ai_settings";
         }
@@ -873,8 +876,11 @@ public static class Constants
             $"This photo has too many pixels. Use one under {Application.Constants.Photos.MaxSourceMegapixels} megapixels.";
 
         /// <summary>A photo that is too small.</summary>
-        public static readonly string PhotoTooSmall =
-            $"This photo is too small. Use one at least {Application.Constants.Photos.MinShortEdge} pixels on each side.";
+        /// <param name="minShortEdge">The fewest pixels the shorter side needs.</param>
+        public static string PhotoTooSmall(int minShortEdge)
+        {
+            return $"This photo is too small. Use one at least {minShortEdge} pixels on each side.";
+        }
 
         /// <summary>A photo that can't be decoded.</summary>
         public const string DamagedPhoto = "This photo is damaged and can't be read.";

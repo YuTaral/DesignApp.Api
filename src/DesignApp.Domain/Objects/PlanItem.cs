@@ -77,6 +77,9 @@ public sealed record PlanItem
     /// <summary>The chosen design style; null for the catalog appearance.</summary>
     public ObjectStyle? Style { get; }
 
+    /// <summary>The uploaded product (see <see cref="Entities.UploadedProduct"/>) it was made from, whose image is drawn on it; <c>null</c> for everything else.</summary>
+    public Guid? ProductId { get; }
+
     /// <summary>Creates an object.</summary>
     /// <param name="label">What it is.</param>
     /// <param name="shape">How it is drawn.</param>
@@ -98,10 +101,11 @@ public sealed record PlanItem
     /// <param name="lit">Whether a light is switched on; <c>null</c> to follow the time of day.</param>
     /// <param name="style">The design style, if chosen.</param>
     /// <param name="sheen">How shiny it is; <c>null</c> when not said.</param>
+    /// <param name="productId">The uploaded product it was made from, if any.</param>
     /// <exception cref="DomainException">The name, a side, the position, the shape, the turn, the wall, the outline, a part or the material is invalid.</exception>
     public PlanItem(string label, ItemShape shape, double x, double y, double width, double depth, double height, int rotation, HexColor color,
         int? wall = null, double elevation = 0, ItemForm form = ItemForm.Standard, ItemParts? parts = null, ItemDecorations? decorations = null,
-        string? material = null, WindowCovering? covering = null, Worktop? worktop = null, bool? lit = null, Sheen? sheen = null, ObjectStyle? style = null)
+        string? material = null, WindowCovering? covering = null, Worktop? worktop = null, bool? lit = null, Sheen? sheen = null, ObjectStyle? style = null, Guid? productId = null)
     {
         var made = (material ?? "").Trim();
 
@@ -180,6 +184,11 @@ public sealed record PlanItem
             throw new DomainException(Constants.Messages.PlanObjectStyle);
         }
 
+        if (productId == Guid.Empty || (productId.HasValue && shape is not (ItemShape.Box or ItemShape.Cylinder or ItemShape.WallBox)))
+        {
+            throw new DomainException(Constants.Messages.PlanItemProduct);
+        }
+
         if (sheen is { } given && !Enum.IsDefined(given))
         {
             throw new DomainException(Constants.Messages.PlanSheen);
@@ -216,7 +225,7 @@ public sealed record PlanItem
         }
 
         (Wall, Elevation, Form, Parts, Decorations, Material) = (wall, elevation, form, parts, decorations ?? ItemDecorations.None, made);
-        (Covering, Worktop, Lit, Sheen, Style) = (covering, worktop, lit, sheen, style);
+        (Covering, Worktop, Lit, Sheen, Style, ProductId) = (covering, worktop, lit, sheen, style, productId);
     }
 
     /// <summary>Whether a zone's material is one of its kind's: a floor type for a floor area, a wall finish for a wall area.</summary>

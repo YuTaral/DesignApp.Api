@@ -75,5 +75,6 @@ api.MapRoomEndpoints();
 api.MapLibraryEndpoints();
 api.MapPaletteEndpoints();
 api.MapPlanEndpoints();
+api.MapProductEndpoints();
 
 app.Run();

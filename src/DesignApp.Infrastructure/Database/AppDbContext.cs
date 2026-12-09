@@ -23,6 +23,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     /// <summary>The photos of rooms to choose from.</summary>
     public DbSet<PhotoTake> PhotoTakes => Set<PhotoTake>();
 
+    /// <summary>The products users shared from their photos.</summary>
+    public DbSet<UploadedProduct> UploadedProducts => Set<UploadedProduct>();
+
     /// <summary>The one-row table of AI settings (see <see cref="Ai.AiSettings"/>).</summary>
     public DbSet<AiSettings> AiSettings => Set<AiSettings>();
 

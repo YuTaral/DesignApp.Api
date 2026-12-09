@@ -176,7 +176,7 @@ internal static class RoomEndpoints
     {
         var room = await getRoom.HandleAsync(id, cancellationToken);
 
-        return room is null ? TypedResults.NotFound() : await StreamImmutableAsync(room.PhotoKey, storage, response, cancellationToken);
+        return room is null ? TypedResults.NotFound() : await ImmutableFiles.StreamAsync(room.PhotoKey, storage, response, cancellationToken);
     }
 
     /// <summary><c>GET /api/rooms/{id}/takes</c>: lists the room's photos to choose from.</summary>
@@ -205,7 +205,7 @@ internal static class RoomEndpoints
         var takes = await getTakes.HandleAsync(id, cancellationToken);
         var take = takes?.FirstOrDefault(t => t.Id == takeId);
 
-        return take is null ? TypedResults.NotFound() : await StreamImmutableAsync(take.Key, storage, response, cancellationToken);
+        return take is null ? TypedResults.NotFound() : await ImmutableFiles.StreamAsync(take.Key, storage, response, cancellationToken);
     }
 
     /// <summary><c>POST /api/rooms/{id}/takes/{takeId}/change</c>: has the AI make a changed version of a photo.</summary>
@@ -235,7 +235,7 @@ internal static class RoomEndpoints
     {
         var room = await getRoom.HandleAsync(id, cancellationToken);
 
-        return room?.Panorama is { } panorama ? await StreamImmutableAsync(panorama.Key, storage, response, cancellationToken) : TypedResults.NotFound();
+        return room?.Panorama is { } panorama ? await ImmutableFiles.StreamAsync(panorama.Key, storage, response, cancellationToken) : TypedResults.NotFound();
     }
 
     /// <summary><c>POST /api/rooms/{id}/panorama/views</c>: saves a view of the room's 360-degree photo as one of its photos.</summary>
@@ -330,29 +330,5 @@ internal static class RoomEndpoints
         return result.Succeeded
             ? TypedResults.Ok(RoomResponse.From(result.Value))
             : Problems.BadRequest(result.Error, title);
-    }
-
-    /// <summary>Streams a stored file that never changes once written.</summary>
-    /// <param name="key">The file's storage key.</param>
-    /// <param name="storage">Where the file is stored.</param>
-    /// <param name="response">Used to set the caching headers.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the file, or 404 when it is missing.</returns>
-    private static async Task<Results<FileStreamHttpResult, NotFound>> StreamImmutableAsync(
-        string key, IFileStorage storage, HttpResponse response, CancellationToken cancellationToken)
-    {
-        var file = await storage.OpenReadAsync(key, cancellationToken);
-
-        if (file is null)
-        {
-            return TypedResults.NotFound();
-        }
-
-        // These files never change, so browsers can keep them for good. Vary on Origin so a copy
-        // cached by a plain <img> is never reused for a CORS request (the 3D view's textures), which would fail.
-        response.Headers.CacheControl = Constants.Http.ImmutableCache;
-        response.Headers.Vary = Constants.Http.Origin;
-
-        return TypedResults.Stream(file.Content, file.ContentType);
     }
 }

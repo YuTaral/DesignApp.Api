@@ -192,6 +192,28 @@ public static class Constants
         public const double MinWallSegmentCentimetres = 20;
     }
 
+    /// <summary>Limits of a product users upload from a photo to share.</summary>
+    public static class Products
+    {
+        /// <summary>The longest product name.</summary>
+        public const int MaxNameLength = 60;
+
+        /// <summary>The longest name of what a product is made of.</summary>
+        public const int MaxMaterialLength = 40;
+
+        /// <summary>The longest notes of a product.</summary>
+        public const int MaxNotesLength = 300;
+
+        /// <summary>The smallest a product's side may be, in centimetres.</summary>
+        public const double MinSize = 2;
+
+        /// <summary>The biggest a product's side may be, in centimetres.</summary>
+        public const double MaxSize = 400;
+
+        /// <summary>The most products one user may upload.</summary>
+        public const int MaxPerOwner = 100;
+    }
+
     /// <summary>The messages shown when a domain rule is broken.</summary>
     public static class Messages
     {
@@ -345,6 +367,27 @@ public static class Constants
         /// <summary>A 360-degree photo for a room that holds no plan's photos.</summary>
         public const string PanoramaNeedsPlan = "Only a room made in the room builder can have a 360° photo.";
 
+        /// <summary>A product with no usable name, image, owner or category.</summary>
+        public static readonly string ProductFields = $"A product needs a name of up to {Products.MaxNameLength} characters, an image and a category.";
+
+        /// <summary>A product with a text that is too long.</summary>
+        public static readonly string ProductText = $"A product's material can be up to {Products.MaxMaterialLength} characters and its notes up to {Products.MaxNotesLength}.";
+
+        /// <summary>A product with a shape that can't stand for an uploaded thing.</summary>
+        public const string ProductShape = "A product stands on the floor as a block or a round shape, or hangs on a wall as a block.";
+
+        /// <summary>A plan object made from an uploaded product with a bad id or a shape a product can't have.</summary>
+        public const string PlanItemProduct = "An object made from an uploaded product must stand on the floor as a block or a round shape, or hang on a wall as a block.";
+
+        /// <summary>A product's selection that doesn't lie inside its photo.</summary>
+        public const string ProductSelection = "The marked part of a product's photo must lie inside the photo.";
+
+        /// <summary>A product that doesn't exist or isn't the user's.</summary>
+        public const string ProductMissing = "That product isn't yours to change, or it was removed.";
+
+        /// <summary>A product with a side that is too small or too big.</summary>
+        public static readonly string ProductSize = $"Each side of a product must be between {Products.MinSize} and {Products.MaxSize} cm.";
+
     }
 
     /// <summary>Which AI a room or plan uses: to read a photo into a plan, describe an object, and make and change photos.</summary>
@@ -436,6 +479,31 @@ public static class Constants
         Archway,
         /// <summary>A recess in a wall, square or arched (its form), sometimes with shelves; it can hold decorations.</summary>
         Niche,
+    }
+
+    /// <summary>What kind of thing an uploaded product is, to find it among the others.</summary>
+    public enum ProductCategory
+    {
+        /// <summary>Sofas, chairs, tables, beds and other furniture.</summary>
+        Furniture,
+
+        /// <summary>Cabinets, shelves, baskets and boxes.</summary>
+        Storage,
+
+        /// <summary>Lamps and lights.</summary>
+        Lighting,
+
+        /// <summary>Vases, frames, mirrors and other things to look at.</summary>
+        Decor,
+
+        /// <summary>Rugs, curtains, cushions and throws.</summary>
+        Textiles,
+
+        /// <summary>Plants and planters.</summary>
+        Plants,
+
+        /// <summary>Anything else.</summary>
+        Other,
     }
 
     /// <summary>How a built room's ceiling is shaped under its paint.</summary>

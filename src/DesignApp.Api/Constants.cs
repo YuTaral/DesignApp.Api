@@ -105,6 +105,15 @@ public static class Constants
         /// <summary>A view of a room's 360-degree photo, saved as one of its photos.</summary>
         public const string RoomPanoramaViews = "/{id:guid}/panorama/views";
 
+        /// <summary>The products users share from their photos, under <see cref="Api"/>.</summary>
+        public const string Products = "/products";
+
+        /// <summary>A product's cropped image.</summary>
+        public const string ProductImage = "/{id:guid}/image";
+
+        /// <summary>The photo a product was marked on.</summary>
+        public const string ProductSource = "/{id:guid}/source";
+
         /// <summary>The built-in library of ready-made designs.</summary>
         public const string Library = "/library";
 
@@ -146,6 +155,25 @@ public static class Constants
         public static string LibraryLayoutThumbnailUrl(string designId, string roomId, string layoutId)
         {
             return $"{Api}{Library}/{designId}/{roomId}/{layoutId}/thumbnail";
+        }
+
+        /// <summary>The URL of a product's image.</summary>
+        /// <param name="id">The product's id.</param>
+        /// <returns>The path of the image.</returns>
+        /// <param name="version">When the product was last changed: the address changes with it, so a new crop is not served from a browser's cache.</param>
+        public static string ProductImageUrl(Guid id, DateTimeOffset version)
+        {
+            return $"{Api}{Products}/{id}/image?v={version.ToUnixTimeMilliseconds()}";
+        }
+
+        /// <summary>The URL of the photo a product was marked on.</summary>
+        /// <param name="id">The product's id.</param>
+        /// <param name="version">When the product was last changed (see <see cref="ProductImageUrl"/>).</param>
+        /// <param name="kept">Whether the photo was kept; a product shared before that has only its crop.</param>
+        /// <returns>The path of the photo, or of the crop when the photo was not kept.</returns>
+        public static string ProductSourceUrl(Guid id, DateTimeOffset version, bool kept)
+        {
+            return kept ? $"{Api}{Products}/{id}/source?v={version.ToUnixTimeMilliseconds()}" : ProductImageUrl(id, version);
         }
 
         /// <summary>The URL of a design.</summary>
@@ -401,6 +429,9 @@ public static class Constants
         /// <summary>The room builder endpoints' tag.</summary>
         public const string PlansTag = "Room builder";
 
+        /// <summary>The shared products' tag.</summary>
+        public const string ProductsTag = "Products";
+
         /// <summary>The library endpoints' tag.</summary>
         public const string LibraryTag = "Library";
 
@@ -411,6 +442,9 @@ public static class Constants
     {
         /// <summary>A request the domain or the framework rejected.</summary>
         public const string InvalidRequest = "Invalid request";
+
+        /// <summary>A product couldn't be shared.</summary>
+        public const string ProductFailed = "Can't share the product";
 
         /// <summary>An object couldn't be made from a description.</summary>
         public const string DescribeFailed = "Can't make the object";

@@ -1647,6 +1647,36 @@ public static class Constants
 
     }
 
+    /// <summary>Products users upload from photos to share.</summary>
+    public static class Products
+    {
+        /// <summary>The fewest pixels the shorter side of a product's cropped image may have (a lamp in a wide photo is small).</summary>
+        public const int MinImageEdge = 24;
+
+        /// <summary>How many products a list holds when the caller doesn't say.</summary>
+        public const int PageSize = 40;
+
+        /// <summary>The most products one list may hold.</summary>
+        public const int MaxPageSize = 100;
+
+        /// <summary>The most products one request may ask for by id.</summary>
+        public const int MaxIds = 100;
+
+        /// <summary>Storage key of a product's cropped image.</summary>
+        /// <param name="productId">The product's id.</param>
+        public static string ImageKey(Guid productId)
+        {
+            return $"products/{productId}.jpg";
+        }
+
+        /// <summary>Storage key of the photo a product was marked on.</summary>
+        /// <param name="productId">The product's id.</param>
+        public static string SourceKey(Guid productId)
+        {
+            return $"products/{productId}-source.jpg";
+        }
+    }
+
     /// <summary>The built-in library of ready-made designs.</summary>
     public static class Library
     {
@@ -1686,6 +1716,12 @@ public static class Constants
         {
             return $"The photo of room {roomId} is missing from storage.";
         }
+
+        /// <summary>Uploading a product without an account: what is shared is shared under a name.</summary>
+        public const string ProductSignIn = "Sign in to upload products: everyone can use them.";
+
+        /// <summary>A user who already has the most products.</summary>
+        public static readonly string ProductLimit = $"You can upload up to {Domain.Constants.Products.MaxPerOwner} products. Remove one first.";
 
         /// <summary>A description of an object that is empty or too long.</summary>
         public static readonly string ObjectDescription = $"Describe the object in up to {Builder.MaxDescriptionLength} characters.";

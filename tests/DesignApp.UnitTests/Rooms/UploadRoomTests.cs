@@ -74,7 +74,7 @@ public class UploadRoomTests
         /// <summary>When set, every file is refused with this message.</summary>
         public string? Refusal { get; set; }
 
-        public Result<ProcessedPhoto> Process(Stream upload)
+        public Result<ProcessedPhoto> Process(Stream upload, int minShortEdge)
         {
             return Refusal is null ? new ProcessedPhoto([0xFF, 0xD8], 1600, 1200) : Result.Failure<ProcessedPhoto>(Refusal);
         }

@@ -8,7 +8,7 @@ namespace DesignApp.Infrastructure.Photos;
 internal sealed class SkiaPhotoProcessor : IPhotoProcessor
 {
     /// <inheritdoc/>
-    public Result<ProcessedPhoto> Process(Stream upload)
+    public Result<ProcessedPhoto> Process(Stream upload, int minShortEdge = Application.Constants.Photos.MinShortEdge)
     {
         using var buffer = new MemoryStream();
 
@@ -34,9 +34,9 @@ internal sealed class SkiaPhotoProcessor : IPhotoProcessor
             return Result.Failure<ProcessedPhoto>(Constants.Messages.TooManyPixels);
         }
 
-        if (Math.Min(source.Width, source.Height) < Application.Constants.Photos.MinShortEdge)
+        if (Math.Min(source.Width, source.Height) < minShortEdge)
         {
-            return Result.Failure<ProcessedPhoto>(Constants.Messages.PhotoTooSmall);
+            return Result.Failure<ProcessedPhoto>(Constants.Messages.PhotoTooSmall(minShortEdge));
         }
 
         // Phones store photos sideways and record how to turn them in EXIF. Bake that in, because
