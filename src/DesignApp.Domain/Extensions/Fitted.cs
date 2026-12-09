@@ -48,6 +48,17 @@ public static partial class Fitted
         return plan.Items.Any(i => i.Wall is null && Sink().IsMatch(i.Label));
     }
 
+    /// <summary>Whether the room has sink units and every one is an apron-front (butler or Belfast) sink.</summary>
+    /// <param name="plan">The room.</param>
+    public static bool HasOnlyApronSinks(this RoomPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+
+        var sinks = plan.Items.Where(i => i.Wall is null && Sink().IsMatch(i.Label)).ToList();
+
+        return sinks.Count > 0 && sinks.All(i => ApronSink().IsMatch(i.Label));
+    }
+
     /// <summary>Whether the room has a vanity, with its basin.</summary>
     /// <param name="plan">The room.</param>
     public static bool HasVanity(this RoomPlan plan)
@@ -89,6 +100,9 @@ public static partial class Fitted
 
     [GeneratedRegex(Plans.SinkWords, RegexOptions.IgnoreCase)]
     private static partial Regex Sink();
+
+    [GeneratedRegex(Plans.ApronSinkWords, RegexOptions.IgnoreCase)]
+    private static partial Regex ApronSink();
 
     [GeneratedRegex(Plans.VanityWords, RegexOptions.IgnoreCase)]
     private static partial Regex Vanity();

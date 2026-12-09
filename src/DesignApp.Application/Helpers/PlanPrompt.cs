@@ -222,7 +222,9 @@ public static partial class PlanPrompt
 
         if (plan.HasSink())
         {
-            sentences.Add(B.Prompt.Sink(fit.Sink, fit.Tap));
+            var sink = plan.HasOnlyApronSinks() ? KitchenSink.Farmhouse : fit.Sink;
+
+            sentences.Add(B.Prompt.Sink(sink, fit.Tap));
         }
 
         if (plan.HasVanity())
@@ -1305,6 +1307,36 @@ public static partial class PlanPrompt
             ObjectStyle.BandedCeramic => "a straight glazed cylinder with white horizontal bands",
             ObjectStyle.BellyCeramic => "a glazed vase shape with a rounded belly and narrower mouth",
             ObjectStyle.SquareCeramic => "a square glazed shape with softened corners",
+            ObjectStyle.PanelLaundryShelves => "solid side panels and flat open shelves",
+            ObjectStyle.SlatLaundryShelves => "slatted shelves on slim posts",
+            ObjectStyle.MetalLaundryShelves => "a black metal frame with side braces and flat shelves",
+            ObjectStyle.WireLaundryShelves => "open chrome wire shelves on round chrome posts",
+            ObjectStyle.LadderLaundryShelves => "leaning ladder sides and shelves that get shallower towards the top",
+            ObjectStyle.ConcertinaAirer => "folding concertina side arms carrying horizontal bars",
+            ObjectStyle.FrameAirer => "one rectangular frame of horizontal bars tilted out from the wall at the top",
+            ObjectStyle.LadderWallAirer => "a flat wooden ladder of round rungs fixed upright to the wall",
+            ObjectStyle.RetractLineAirer => "a white retractable line case on the left and thin lines stretched to a metal bar on the right",
+            ObjectStyle.FanAirer => "seven rods fanning upwards from one small wall hub",
+            ObjectStyle.WingedAirer => "a flat middle rack, two raised fold-out wings and crossed legs",
+            ObjectStyle.TowerAirer => "three flat drying shelves stacked between four upright posts",
+            ObjectStyle.AFrameAirer => "an A-frame shape with bars down both sloping sides",
+            ObjectStyle.FlatTopAirer => "one flat table-height rack of bars on crossed legs",
+            ObjectStyle.ScissorAirer => "a tall scissor lattice of crossed struts carrying bars",
+            ObjectStyle.ArchEndPulley => "black arched iron end brackets carrying four flat wooden laths, hung on cords",
+            ObjectStyle.FlatEndPulley => "two flat wooden end boards joined by five round wooden rods, hung on cords",
+            ObjectStyle.TubePulley => "a flat rectangular tube frame with bars, hung on cords",
+            ObjectStyle.TwoTierPulley => "black end brackets with wooden rods on two levels, hung on cords",
+            ObjectStyle.OvalPulley => "a flat oval hoop with three bars across it, hung on cords",
+            ObjectStyle.XLegBoard => "a pointed nose and crossed metal tube legs",
+            ObjectStyle.TBaseBoard => "a pointed nose on one thick central column with a flat H-shaped foot",
+            ObjectStyle.WoodLegBoard => "a pointed nose and thick crossed wooden legs",
+            ObjectStyle.ShelfBoard => "a pointed nose, crossed legs and a wire shelf between them",
+            ObjectStyle.IronRestBoard => "a pointed nose, crossed legs and a wire iron rest extending from the square end",
+            ObjectStyle.FlatDoorBoard => "a closed flat door with one small knob",
+            ObjectStyle.ShakerDoorBoard => "a closed framed panel door with one small knob",
+            ObjectStyle.MirrorDoorBoard => "a closed full-height mirrored door",
+            ObjectStyle.SlatDoorBoard => "a closed door faced with vertical wooden slats",
+            ObjectStyle.OpenNicheBoard => "an open niche with the white ironing board folded upright inside above a small shelf",
             _ => item.Style?.ToString().ToLowerInvariant(),
         };
 

@@ -164,6 +164,9 @@ public static class Constants
         /// <summary>The word naming a kitchen sink unit in an object's name.</summary>
         public const string SinkWords = @"\bsink\b";
 
+        /// <summary>The words naming a ceramic apron-front sink, whatever sink the room is fitted with.</summary>
+        public const string ApronSinkWords = @"\b(butler|belfast) sink\b";
+
         /// <summary>The words naming a bathroom vanity (with its basin) in an object's name.</summary>
         public const string VanityWords = @"\b(vanity|vanities)\b";
 
@@ -1950,6 +1953,96 @@ public static class Constants
 
         /// <summary>Square.</summary>
         SquareCeramic,
+
+        /// <summary>Solid side panels.</summary>
+        PanelLaundryShelves,
+
+        /// <summary>Slatted shelves, square posts.</summary>
+        SlatLaundryShelves,
+
+        /// <summary>Black metal frame.</summary>
+        MetalLaundryShelves,
+
+        /// <summary>Chrome wire shelves.</summary>
+        WireLaundryShelves,
+
+        /// <summary>Leaning ladder.</summary>
+        LadderLaundryShelves,
+
+        /// <summary>Concertina arms.</summary>
+        ConcertinaAirer,
+
+        /// <summary>Tilt-out frame.</summary>
+        FrameAirer,
+
+        /// <summary>Wooden wall ladder.</summary>
+        LadderWallAirer,
+
+        /// <summary>Retractable lines.</summary>
+        RetractLineAirer,
+
+        /// <summary>Fan of arms.</summary>
+        FanAirer,
+
+        /// <summary>Fold-out wings.</summary>
+        WingedAirer,
+
+        /// <summary>Three-tier tower.</summary>
+        TowerAirer,
+
+        /// <summary>A-frame.</summary>
+        AFrameAirer,
+
+        /// <summary>Flat top, crossed legs.</summary>
+        FlatTopAirer,
+
+        /// <summary>Scissor tower.</summary>
+        ScissorAirer,
+
+        /// <summary>Arched iron ends, laths.</summary>
+        ArchEndPulley,
+
+        /// <summary>Wooden end boards.</summary>
+        FlatEndPulley,
+
+        /// <summary>Tube frame.</summary>
+        TubePulley,
+
+        /// <summary>Two levels.</summary>
+        TwoTierPulley,
+
+        /// <summary>Oval hoop.</summary>
+        OvalPulley,
+
+        /// <summary>Crossed metal legs.</summary>
+        XLegBoard,
+
+        /// <summary>Single column, H foot.</summary>
+        TBaseBoard,
+
+        /// <summary>Crossed wooden legs.</summary>
+        WoodLegBoard,
+
+        /// <summary>Wire shelf underneath.</summary>
+        ShelfBoard,
+
+        /// <summary>Wire iron rest.</summary>
+        IronRestBoard,
+
+        /// <summary>Flat door.</summary>
+        FlatDoorBoard,
+
+        /// <summary>Framed door.</summary>
+        ShakerDoorBoard,
+
+        /// <summary>Mirrored door.</summary>
+        MirrorDoorBoard,
+
+        /// <summary>Slatted door.</summary>
+        SlatDoorBoard,
+
+        /// <summary>Open niche, board showing.</summary>
+        OpenNicheBoard,
     }
 
     /// <summary>How shiny an object's surface is.</summary>

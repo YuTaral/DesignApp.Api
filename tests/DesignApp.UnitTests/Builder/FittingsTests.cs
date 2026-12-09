@@ -93,6 +93,20 @@ public class FittingsTests
         Assert.Contains("The cabinets have flat slab fronts with slim bar handles; handles, taps and fittings are brushed stainless steel.", plainKitchen);
     }
 
+    [Theory]
+    [InlineData("base cabinet with a ceramic Belfast sink")]
+    [InlineData("base cabinet with a ceramic butler sink")]
+    public void A_butler_or_Belfast_sink_is_worded_with_its_apron_whatever_the_rooms_sink(string label)
+    {
+        var unit = new PlanItem(label, ItemShape.Box, 100, 30, 80, 60, 90, 0, White);
+
+        var alone = PlanPrompt.Write(Room(RoomType.Laundry, RoomFittings.Default, FloorType.Wood, unit));
+        var mixed = PlanPrompt.Write(Room(RoomType.Laundry, RoomFittings.Default, FloorType.Wood, unit, SinkUnit()));
+
+        Assert.Contains("farmhouse sink with an apron front", alone);
+        Assert.Contains("undermount sink", mixed);
+    }
+
     [Fact]
     public void Fittings_are_stored_and_a_finish_stored_before_them_reads_as_the_default()
     {
