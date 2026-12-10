@@ -23,7 +23,8 @@ public static class PhotoRegionsOf
 
         var objects = plan.Items
             .Select((item, index) => (item, id: index + 1))
-            .Where(o => !o.item.Shape.IsZone() && !Constants.Builder.UncorrectedShapes.Contains(o.item.Shape))
+            // Uploaded objects have multiple source colors; a crop's average color is a fallback for the planner.
+            .Where(o => !o.item.ProductId.HasValue && !o.item.Shape.IsZone() && !Constants.Builder.UncorrectedShapes.Contains(o.item.Shape))
             .Select(o => o.id)
             .ToHashSet();
         var floors = new List<HexColor> { plan.FloorColor };

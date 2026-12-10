@@ -319,6 +319,9 @@ public static class Constants
                     "Full-frame camera, 24 mm lens.";
             }
 
+            /// <summary>The most uploaded product images used as appearance references in a photo.</summary>
+            public const int MaxUploadReferences = 12;
+
             /// <summary>Explains the independent product crops supplied to a later Realistic view.</summary>
             public static string RealisticIntroWithProductReferences(string room)
             {
@@ -327,6 +330,12 @@ public static class Constants
                     "Draw each product only in its target box and respect all occlusion in image one. " +
                     "Leave the bare floor and walls of image one empty.";
             }
+
+            /// <summary>Describes a marked product photo as a source of appearance and construction only.</summary>
+            public const string UploadedProductReference =
+                "Draw each uploaded product as a physical object from image one's camera. Use the matched crop for the product's visible construction, " +
+                "materials and finish. Keep open spaces between legs, rails and shelves clear. Treat the crop's floor, wall, shadows and original perspective " +
+                "as background. Use the room and camera in image one. Any simplified outline there gives placement and size only.";
 
             /// <summary>
             /// What a Realistic photo holds, instead of <see cref="Undecorated"/> or <see cref="WithDecorations"/>: the room as

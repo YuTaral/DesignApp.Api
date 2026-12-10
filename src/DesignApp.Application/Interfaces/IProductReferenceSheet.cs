@@ -11,4 +11,10 @@ public interface IProductReferenceSheet
     /// <param name="source">The visible object boxes of the first view, including objects absent from the target.</param>
     /// <returns>The sheet and remapped target, or null when no reliable crop can be made.</returns>
     ProductReferenceSheet? Build(byte[] photo, IReadOnlyList<LayoutBox> target, IReadOnlyList<ItemBox> source);
+
+    /// <summary>Packs marked product images without including any previous room photo.</summary>
+    /// <param name="images">The product crops indexed by their target layout position.</param>
+    /// <param name="target">The layout for this view.</param>
+    /// <returns>The sheet and remapped target, or null when no product images are available.</returns>
+    ProductReferenceSheet? BuildUploads(IReadOnlyDictionary<int, byte[]> images, IReadOnlyList<LayoutBox> target);
 }

@@ -33,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<GeneratePlanPanorama>();
         services.AddScoped<SaveRoomPanoramaView>();
         services.AddScoped<PlanPhotos>();
+        services.AddScoped<UploadedPhotoReferences>();
         services.AddScoped<GetRoomTakes>();
         services.AddScoped<ChangeRoomTake>();
         services.AddScoped<ChooseRoomTake>();

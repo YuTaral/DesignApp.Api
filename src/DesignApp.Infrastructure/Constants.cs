@@ -627,6 +627,32 @@ public static class Constants
             public const double MaxOverlap = 0.10;
             /// <summary>Quality argument for lossless PNG encoding.</summary>
             public const int PngQuality = 100;
+            /// <summary>Largest edge of a product cutout.</summary>
+            public const int CutoutMaxEdge = 480;
+            /// <summary>Smallest edge that can safely be sampled.</summary>
+            public const int CutoutMinEdge = 24;
+            /// <summary>Per-row edge sample width as a fraction of the crop's width.</summary>
+            public const int CutoutEdgeDivisor = 20;
+            /// <summary>Smallest number of pixels sampled at an edge.</summary>
+            public const int CutoutMinSamples = 2;
+            /// <summary>Largest number of pixels sampled at an edge.</summary>
+            public const int CutoutMaxSamples = 6;
+            /// <summary>Largest RGB channel difference allowed between the two background samples.</summary>
+            public const int CutoutEdgeAgreement = 27;
+            /// <summary>Maximum shift in a bright background under a shadow.</summary>
+            public const int CutoutShadowLimit = 62;
+            /// <summary>Minimum brightness of a channel in a sampled light background.</summary>
+            public const int CutoutLightBackground = 150;
+            /// <summary>Largest change in the relative channel strengths under a shadow.</summary>
+            public const int CutoutChromaTolerance = 10;
+            /// <summary>Channel difference below which a pixel matches the background.</summary>
+            public const int CutoutBackgroundDistance = 8;
+            /// <summary>Channel difference across which the mask fades to an opaque foreground.</summary>
+            public const double CutoutFade = 12;
+            /// <summary>Smallest accepted foreground share.</summary>
+            public const double CutoutMinForeground = 0.24;
+            /// <summary>Largest accepted foreground share; below this much improvement keep the source.</summary>
+            public const double CutoutMaxForeground = 0.96;
         }
 
         /// <summary>Turning a built room's 3D view into a realistic photo with an image model on fal.ai (FLUX 3 Image Klein).</summary>

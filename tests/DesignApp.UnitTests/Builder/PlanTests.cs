@@ -508,6 +508,72 @@ public class PlanTests
 
     }
 
+    [Fact]
+    public void Product_cutout_removes_a_shadowed_wall_including_the_gaps()
+    {
+        using var bitmap = new SKBitmap(100, 100);
+        using var canvas = new SKCanvas(bitmap);
+        using var gradient = SKShader.CreateLinearGradient(new SKPoint(0, 0), new SKPoint(100, 0),
+            [new SKColor(230, 225, 219), new SKColor(179, 173, 166)], null, SKShaderTileMode.Clamp);
+        using var background = new SKPaint { Shader = gradient };
+        using var foreground = new SKPaint { Color = SKColors.SaddleBrown };
+
+        canvas.DrawRect(0, 0, 100, 100, background);
+        canvas.DrawRect(23, 8, 15, 84, foreground);
+        canvas.DrawRect(62, 8, 15, 84, foreground);
+        canvas.DrawRect(25, 32, 50, 20, foreground);
+        canvas.Flush();
+        using var image = SKImage.FromBitmap(bitmap);
+        using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
+        var bytes = new SkiaProductCutout().Create(encoded.ToArray());
+
+        Assert.NotNull(bytes);
+        using var cutout = SKBitmap.Decode(bytes);
+
+        Assert.Equal(0, cutout.GetPixel(10, 45).Alpha);
+        Assert.Equal(0, cutout.GetPixel(48, 65).Alpha);
+        Assert.Equal(SKColors.SaddleBrown, cutout.GetPixel(30, 45));
+    }
+
+    [Fact]
+    public async Task Realistic_uploaded_product_uses_its_crop_for_both_camera_angles()
+    {
+        var products = new FakeProducts();
+        var plan = NewPlan();
+        var images = new RecordingImageGenerator();
+        var generator = Generator(images: images, products: products);
+        var guide = TestImages.Create(1024, 768);
+        var productId = Guid.CreateVersion7();
+        var product = UploadedProduct.Create(productId, "another-user", "tree shelf", ProductCategory.Storage,
+            ItemShape.Box, 80, 35, 155, Wall, "painted wood", null, "product-crop", "product-source", new ProductSelection(0, 0, 1, 1), Now);
+        var item = new PlanItem("tree shelf", ItemShape.Box, 200, 125, 80, 35, 155, 0, Wall, productId: productId);
+        var firstBox = new ItemBox(0, 0.2, 0.25, 0.5, 0.7);
+        var cornerBox = new ItemBox(0, 0.55, 0.28, 0.85, 0.74);
+
+        products.Saved.Add(product);
+        _storage.Files[product.ImageKey] = (TestImages.Create(80, 160), "image/png");
+        _plans.Add(plan);
+        plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [item], Now);
+
+        var first = await generator.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7, [firstBox],
+            new PlanShot((int)PlanWall.Back, ViewCorner.None), new PhotoRun(null, "straight", Look: PhotoLook.Realistic), CancellationToken.None);
+
+        Assert.True(first!.Succeeded, first.Error);
+        var second = await generator.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7, [cornerBox],
+            new PlanShot((int)PlanWall.Back, ViewCorner.Right),
+            new PhotoRun(first.Value.Id, "corner", ReferenceBoxes: [firstBox], Look: PhotoLook.Realistic), CancellationToken.None);
+
+        Assert.True(second!.Succeeded, second.Error);
+        Assert.Equal(images.References[0], images.References[1]);
+        using var sheet = SKBitmap.Decode(images.References[1]!);
+        Assert.Equal((256, 256), (sheet.Width, sheet.Height));
+        var target = Assert.Single(images.Calls[1].Boxes!);
+
+        Assert.Equal((cornerBox.Left, cornerBox.Top, cornerBox.Right, cornerBox.Bottom), (target.Left, target.Top, target.Right, target.Bottom));
+        Assert.Contains("crop's floor, wall, shadows and original perspective", images.Calls[1].Prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("photograph of this same room", images.Calls[1].Prompt, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(PhotoLook.Exact)]
     [InlineData(PhotoLook.Realistic)]
@@ -1000,12 +1066,13 @@ public class PlanTests
     /// <summary>The generate use case with the fake AI and a real photo processor.</summary>
     /// <param name="user">The current user.</param>
     /// <param name="images">The image model, if not the fake one.</param>
-    private GeneratePlanRoom Generator(string user = "user-1", IImageGenerator? images = null)
+    /// <param name="products">The shared products, if the test uses uploaded images.</param>
+    private GeneratePlanRoom Generator(string user = "user-1", IImageGenerator? images = null, IProductRepository? products = null)
     {
         var clock = new FixedClock(Now);
         var takes = new TakeStore(new SkiaPhotoProcessor(), _storage, clock);
 
         return new GeneratePlanRoom(_plans, _rooms, new FixedUser(user), Ai(images), takes,
-            new PlanPhotos(_rooms, new FixedUser(user), new PlanDesigns(_designs, _plans, clock), new RoomRemover(_rooms, _storage, NullLogger<RoomRemover>.Instance), NullLogger<PlanPhotos>.Instance), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), clock, new SkiaProductReferenceSheet());
+            new PlanPhotos(_rooms, new FixedUser(user), new PlanDesigns(_designs, _plans, clock), new RoomRemover(_rooms, _storage, NullLogger<RoomRemover>.Instance), NullLogger<PlanPhotos>.Instance), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), clock, new SkiaProductReferenceSheet(), new UploadedPhotoReferences(products ?? new FakeProducts(), _storage, new SkiaProductReferenceSheet()));
     }
 }

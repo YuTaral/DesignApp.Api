@@ -41,10 +41,11 @@ public static partial class PlanPrompt
     /// </param>
     /// <param name="productReferences">Whether the second image is a product contact sheet.</param>
     /// <param name="visibleBoxes">The current view's mask-derived visible objects, when supplied for placement.</param>
+    /// <param name="uploadedReferences">Whether the contact sheet contains marked uploaded products.</param>
     /// <returns>The prompt.</returns>
     public static string Write(
         RoomPlan plan, PhotoStyle style = PhotoStyle.AsBuilt, string? instructions = null, PlanShot? shot = null, bool referenced = false,
-        PhotoLook look = PhotoLook.Exact, bool productReferences = false, IReadOnlyList<ItemBox>? visibleBoxes = null)
+        PhotoLook look = PhotoLook.Exact, bool productReferences = false, IReadOnlyList<ItemBox>? visibleBoxes = null, bool uploadedReferences = false)
     {
         ArgumentNullException.ThrowIfNull(plan);
         var culture = CultureInfo.InvariantCulture;
@@ -92,6 +93,11 @@ public static partial class PlanPrompt
             (false, true) => B.Prompt.IntroWithReference(room),
             _ => B.Prompt.Intro(room),
         });
+
+        if (uploadedReferences)
+        {
+            text.Append(culture, $" {B.Prompt.UploadedProductReference}");
+        }
 
         if (obscured is { Length: > 0 })
         {

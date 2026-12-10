@@ -244,6 +244,6 @@ public class PhotoTakeTests
     /// <param name="user">The current user.</param>
     private GeneratePlanRoom Generator(string user)
     {
-        return new GeneratePlanRoom(_plans, _rooms, new FixedUser(user), Ai(), Takes(), Photos(user), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), _clock, new SkiaProductReferenceSheet());
+        return new GeneratePlanRoom(_plans, _rooms, new FixedUser(user), Ai(), Takes(), Photos(user), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), _clock, new SkiaProductReferenceSheet(), new UploadedPhotoReferences(new FakeProducts(), _storage, new SkiaProductReferenceSheet()));
     }
 }

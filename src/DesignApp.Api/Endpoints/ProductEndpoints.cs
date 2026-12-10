@@ -184,17 +184,43 @@ internal static class ProductEndpoints
 
     /// <summary><c>GET /api/products/{id}/image</c>: streams a product's cropped image.</summary>
     /// <param name="id">The product's id.</param>
+    /// <param name="cutout">Whether to request the transparent product preview when available.</param>
     /// <param name="getProducts">The use case.</param>
     /// <param name="storage">Where the image is stored.</param>
+    /// <param name="cutouts">Derives a transparent preview from the crop.</param>
     /// <param name="response">Used to set the caching headers.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>200 with the JPEG, or 404 when the product or its image is missing.</returns>
-    private static async Task<Results<FileStreamHttpResult, NotFound>> GetImageAsync(
-        Guid id, GetProducts getProducts, IFileStorage storage, HttpResponse response, CancellationToken cancellationToken)
+    /// <returns>200 with the product image, or 404 when it is missing.</returns>
+    private static async Task<Results<FileStreamHttpResult, FileContentHttpResult, NotFound>> GetImageAsync(
+        Guid id, [FromQuery] bool? cutout, GetProducts getProducts, IFileStorage storage, IProductCutout cutouts, HttpResponse response,
+        CancellationToken cancellationToken)
     {
         var product = await getProducts.FindAsync(id, cancellationToken);
 
-        return product is null ? TypedResults.NotFound() : await ImmutableFiles.StreamAsync(product.ImageKey, storage, response, cancellationToken);
+        if (product is null)
+        {
+            return TypedResults.NotFound();
+        }
+
+        var stored = await ImmutableFiles.StreamAsync(product.ImageKey, storage, response, cancellationToken);
+
+        if (stored.Result is not FileStreamHttpResult file)
+        {
+            return TypedResults.NotFound();
+        }
+
+        if (cutout is not true)
+        {
+            return file;
+        }
+
+        await using var stream = file.FileStream;
+        using var bytes = new MemoryStream();
+        await stream.CopyToAsync(bytes, cancellationToken);
+        var original = bytes.ToArray();
+        var foreground = cutouts.Create(original);
+
+        return foreground is null ? TypedResults.File(original, file.ContentType) : TypedResults.File(foreground, Constants.Http.Png);
     }
 
     /// <summary><c>GET /api/products/{id}/source</c>: streams the photo a product was marked on.</summary>

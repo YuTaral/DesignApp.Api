@@ -26,10 +26,11 @@ namespace DesignApp.Application.UseCases;
 /// <param name="planPhotos">Checks the request, and puts the room into the plan's design or a replaced room's place.</param>
 /// <param name="colors">Brings the photo's colors back to the room as planned.</param>
 /// <param name="clock">When the room is made.</param>
-/// <param name="productReferenceSheet">Packs reliable product crops for the alternate Realistic approach.</param>
+/// <param name="productReferenceSheet">Packs reliable product crops from preceding views.</param>
+/// <param name="uploadedPhotoReferences">Packs the marked product images from the catalog.</param>
 public sealed class GeneratePlanRoom(
     IPlanRepository plans, IRoomRepository rooms, ICurrentUser currentUser, IAiProviders ai, TakeStore takes, PlanPhotos planPhotos, IPhotoColors colors,
-    TimeProvider clock, IProductReferenceSheet productReferenceSheet)
+    TimeProvider clock, IProductReferenceSheet productReferenceSheet, UploadedPhotoReferences uploadedPhotoReferences)
 {
     /// <summary>Generates the photo and the room.</summary>
     /// <param name="planId">The plan.</param>
@@ -107,21 +108,28 @@ public sealed class GeneratePlanRoom(
             return Result.Failure<Room>(Constants.Messages.PhotoShot);
         }
 
-        // A later photo of the run takes the run's first photo (the room's first) as its reference.
-        var reference = await planPhotos.ReferenceAsync(room, takes, cancellationToken);
         var view = shot ?? new PlanShot(plan.View, plan.Corner);
         var realistic = run.Look is PhotoLook.Realistic;
+        var hasUploads = realistic && plan.Items.Any(item => item.ProductId.HasValue);
+        // Uploads carry their own appearance. A full previous room photo competes with the current camera.
+        var reference = hasUploads ? null : await planPhotos.ReferenceAsync(room, takes, cancellationToken);
         var hasOcclusion = realistic && boxes?.Any(box => box.Occluded) is true;
         var cropReferences = realistic && room is not null &&
             (run.ProductReferences || hasOcclusion || run.ReferenceBoxes?.Any(box => box.Occluded) is true);
-        var useVisibility = hasOcclusion || cropReferences;
-        var sourceBoxes = cropReferences ? run.ReferenceBoxes?.Where(box => !box.Occluded).ToArray() : run.ReferenceBoxes;
+        var useVisibility = hasUploads || hasOcclusion || cropReferences;
+        var sourceBoxes = hasUploads ? null : cropReferences ? run.ReferenceBoxes?.Where(box => !box.Occluded).ToArray() : run.ReferenceBoxes;
         IReadOnlyList<ItemBox>? target = useVisibility ? boxes?.DistinctBy(box => box.Item).ToArray() : boxes;
-        IReadOnlyList<LayoutBox>? layout = target?.Where(box => !useVisibility || !box.Occluded)
-            .Select(box => PlanPhotos.Layout(plan, box, sourceBoxes, view)).ToArray();
+        var placed = useVisibility ? target?.Where(box => !box.Occluded).ToArray() : target;
+        IReadOnlyList<LayoutBox>? layout = placed?.Select(box => PlanPhotos.Layout(plan, box, sourceBoxes, view)).ToArray();
         ProductReferenceSheet? sheet = null;
 
-        if (cropReferences)
+        if (hasUploads && placed is not null && layout is not null)
+        {
+            sheet = await uploadedPhotoReferences.BuildAsync(plan, placed, layout, cancellationToken);
+            reference = sheet?.Image;
+            layout = sheet?.Layout ?? layout;
+        }
+        else if (cropReferences)
         {
             sheet = reference is not null && layout is not null && run.ReferenceBoxes is { } source
                 ? productReferenceSheet.Build(reference, layout, source) : null;
@@ -130,7 +138,7 @@ public sealed class GeneratePlanRoom(
         }
 
         var prompt = PlanPrompt.Write(plan, style, instructions, shot, reference is not null, run.Look, sheet is not null,
-            useVisibility ? target : null);
+            useVisibility ? target : null, hasUploads && sheet is not null);
         var photo = await ai.Images(plan.AiMode).GenerateAsync(guidePng, reference, prompt, seed, layout, null, cancellationToken);
 
         if (!photo.Succeeded)

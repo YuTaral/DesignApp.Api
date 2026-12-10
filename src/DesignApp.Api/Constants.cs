@@ -374,6 +374,8 @@ public static class Constants
     /// <summary>HTTP details.</summary>
     public static class Http
     {
+        /// <summary>Media type for a transparent product preview.</summary>
+        public const string Png = "image/png";
         /// <summary>The status of a request the client abandoned (nginx's convention).</summary>
         public const int ClientClosedRequest = 499;
 
