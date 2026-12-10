@@ -458,6 +458,56 @@ public class PlanTests
         Assert.DoesNotContain("(#", images.Calls[1].Prompt, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Product_references_pack_only_the_visible_product_and_keep_the_target_box()
+    {
+        var plan = NewPlan();
+        var images = new RecordingImageGenerator();
+        var generator = Generator(images: images);
+        var guide = TestImages.Create(1024, 768);
+        var sofa = new ItemBox(0, 0.1, 0.4, 0.5, 0.8);
+        var bookcase = new ItemBox(1, 0.7, 0.2, 0.9, 0.8);
+        var target = new ItemBox(0, 0.25, 0.35, 0.75, 0.9);
+        var shelf = new PlanItem("bookshelf", ItemShape.Box, 280, 50, 80, 35, 185, 0, Floor);
+        var later = new PlanShot((int)PlanWall.Back, ViewCorner.None);
+
+        _plans.Add(plan);
+        plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [Sofa(), shelf], Now);
+        var first = (await generator.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7, [sofa, bookcase], null,
+            new PhotoRun(null, "back", Look: PhotoLook.Realistic, ProductReferences: true), CancellationToken.None))!.Value;
+        var second = await generator.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7, [target], later,
+            new PhotoRun(first.Id, "side", ReferenceBoxes: [sofa, bookcase], Look: PhotoLook.Realistic, ProductReferences: true), CancellationToken.None);
+        var copied = Assert.Single(images.Calls[1].Boxes!);
+
+        Assert.True(second!.Succeeded, second.Error);
+        Assert.Null(images.References[0]);
+        Assert.NotNull(copied.FromReference);
+        Assert.NotEqual(new SourceBox(sofa.Left, sofa.Top, sofa.Right, sofa.Bottom), copied.FromReference);
+        Assert.Equal((target.Left, target.Top, target.Right, target.Bottom), (copied.Left, copied.Top, copied.Right, copied.Bottom));
+        Assert.Contains("contact sheet", images.Calls[1].Prompt, StringComparison.Ordinal);
+        Assert.DoesNotContain("bookshelf", images.Calls[1].Prompt, StringComparison.OrdinalIgnoreCase);
+        using var sheet = SkiaSharp.SKBitmap.Decode(images.References[1]!);
+        Assert.Equal((256, 256), (sheet.Width, sheet.Height));
+
+        var fallback = await generator.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7, [target], later,
+            new PhotoRun(first.Id, "crop at edge", ReferenceBoxes: [sofa with { Left = 0 }, bookcase], Look: PhotoLook.Realistic, ProductReferences: true),
+            CancellationToken.None);
+
+        Assert.True(fallback!.Succeeded, fallback.Error);
+        Assert.Null(images.References[2]);
+        Assert.Null(Assert.Single(images.Calls[2].Boxes!).FromReference);
+        Assert.DoesNotContain("contact sheet", images.Calls[2].Prompt, StringComparison.Ordinal);
+        var blocked = await generator.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7,
+            [target, bookcase with { Occluded = true }], later,
+            new PhotoRun(first.Id, "blocked shelf", ReferenceBoxes: [sofa, bookcase], Look: PhotoLook.Realistic), CancellationToken.None);
+
+        Assert.True(blocked!.Succeeded, blocked.Error);
+        Assert.NotNull(Assert.Single(images.Calls[3].Boxes!).FromReference);
+        Assert.Contains("Foreground furniture overlaps bookshelf", images.Calls[3].Prompt, StringComparison.Ordinal);
+        Assert.Contains("only the fragments visible", images.Calls[3].Prompt, StringComparison.Ordinal);
+
+    }
+
     [Theory]
     [InlineData(PhotoLook.Exact)]
     [InlineData(PhotoLook.Realistic)]
@@ -956,6 +1006,6 @@ public class PlanTests
         var takes = new TakeStore(new SkiaPhotoProcessor(), _storage, clock);
 
         return new GeneratePlanRoom(_plans, _rooms, new FixedUser(user), Ai(images), takes,
-            new PlanPhotos(_rooms, new FixedUser(user), new PlanDesigns(_designs, _plans, clock), new RoomRemover(_rooms, _storage, NullLogger<RoomRemover>.Instance), NullLogger<PlanPhotos>.Instance), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), clock);
+            new PlanPhotos(_rooms, new FixedUser(user), new PlanDesigns(_designs, _plans, clock), new RoomRemover(_rooms, _storage, NullLogger<RoomRemover>.Instance), NullLogger<PlanPhotos>.Instance), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), clock, new SkiaProductReferenceSheet());
     }
 }

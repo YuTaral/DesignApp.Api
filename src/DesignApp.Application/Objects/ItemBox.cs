@@ -8,5 +8,6 @@ namespace DesignApp.Application.Objects;
 /// <param name="Left">The box's left edge.</param>
 /// <param name="Top">The box's top edge.</param>
 /// <param name="Right">The box's right edge.</param>
+/// <param name="Occluded">Whether foreground objects obscure most of the item in this view.</param>
 /// <param name="Bottom">The box's bottom edge.</param>
-public sealed record ItemBox(int Item, double Left, double Top, double Right, double Bottom);
+public sealed record ItemBox(int Item, double Left, double Top, double Right, double Bottom, bool Occluded = false);

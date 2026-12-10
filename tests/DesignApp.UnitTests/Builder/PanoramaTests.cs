@@ -277,7 +277,7 @@ public class PanoramaTests
     /// <summary>The use case making a Generate run's photos, for the first user.</summary>
     private GeneratePlanRoom RoomPhotos()
     {
-        return new GeneratePlanRoom(_plans, _rooms, new FixedUser("user-1"), Ai(), Takes(), Photos("user-1"), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), _clock);
+        return new GeneratePlanRoom(_plans, _rooms, new FixedUser("user-1"), Ai(), Takes(), Photos("user-1"), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), _clock, new SkiaProductReferenceSheet());
     }
 
     /// <summary>The panorama use case for a user.</summary>

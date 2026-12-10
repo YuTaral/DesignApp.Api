@@ -39,9 +39,12 @@ public static partial class PlanPrompt
     /// Exact: the render turned into a photo, colors named to the hex code. Realistic: a photograph with the render only a
     /// layout sketch, said without "the render" and without hex codes (see <see cref="PhotoLook.Realistic"/>).
     /// </param>
+    /// <param name="productReferences">Whether the second image is a product contact sheet.</param>
+    /// <param name="visibleBoxes">The current view's mask-derived visible objects, when supplied for placement.</param>
     /// <returns>The prompt.</returns>
     public static string Write(
-        RoomPlan plan, PhotoStyle style = PhotoStyle.AsBuilt, string? instructions = null, PlanShot? shot = null, bool referenced = false, PhotoLook look = PhotoLook.Exact)
+        RoomPlan plan, PhotoStyle style = PhotoStyle.AsBuilt, string? instructions = null, PlanShot? shot = null, bool referenced = false,
+        PhotoLook look = PhotoLook.Exact, bool productReferences = false, IReadOnlyList<ItemBox>? visibleBoxes = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         var culture = CultureInfo.InvariantCulture;
@@ -49,22 +52,25 @@ public static partial class PlanPrompt
         var frame = new Frame(plan.Outline, view, corner, plan.CameraSpot);
         var text = new StringBuilder();
         var camera = new PlanCamera(frame.Across, plan.Height * 100, frame.Pose);
-        var standing = plan.Items
+        var visibleItems = visibleBoxes?.Where(box => !box.Occluded).Select(box => plan.Items[box.Item]).ToHashSet(ReferenceEqualityComparer.Instance);
+        var obscured = visibleBoxes?.Where(box => box.Occluded).Select(box => plan.Items[box.Item].Label).Distinct().ToArray();
+        var candidates = visibleItems is null ? plan.Items : plan.Items.Where(item => visibleItems.Contains(item)).ToArray();
+        var standing = candidates
             .Where(i => i.Wall is null && !i.Shape.IsZone() && !i.Shape.IsCeilingLight() && !AtCamera(i, frame.Camera))
             .Select(item => (Item: item, Seen: Look(Footprint(item), frame, camera, B.Camera.LeastShown)))
             .Where(seen => seen.Seen.Edges is not null)
             .ToList();
-        var openings = plan.Items
+        var openings = candidates
             .Where(i => i.Shape.IsOpening() && frame.Faces(i.Wall!.Value))
             .Select(item => (Item: item, Seen: Look(OnWallPoints(item, plan.Outline, 0), frame, camera)))
             .Where(seen => seen.Seen.Edges is not null)
             .ToList();
-        var mounted = plan.Items
+        var mounted = candidates
             .Where(i => i.Shape.IsMounted() && frame.Faces(i.Wall!.Value))
             .Select(item => (Item: item, Seen: Look(OnWallPoints(item, plan.Outline, item.Depth), frame, camera)))
             .Where(seen => seen.Seen.Edges is not null)
             .ToList();
-        var ceiling = plan.Items
+        var ceiling = candidates
             .Where(i => i.Shape.IsCeilingLight())
             .Select(item => (Item: item, Seen: Look(Hanging(item, plan.Height * 100), frame, camera)))
             .Where(seen => seen.Seen.Edges is not null)
@@ -80,11 +86,17 @@ public static partial class PlanPrompt
 
         text.Append((realistic, referenced) switch
         {
+            (true, true) when productReferences => B.Prompt.RealisticIntroWithProductReferences(room),
             (true, true) => B.Prompt.RealisticIntroWithReference(room),
             (true, false) => B.Prompt.RealisticIntro(room),
             (false, true) => B.Prompt.IntroWithReference(room),
             _ => B.Prompt.Intro(room),
         });
+
+        if (obscured is { Length: > 0 })
+        {
+            text.Append(culture, $" {B.Prompt.ObscuredFurniture(string.Join(", ", obscured))}");
+        }
 
         // The style and the user's own words come early: at the end of a long prompt the image model ignored them.
         if (B.Prompt.Style(style) is { Length: > 0 } styled)
@@ -752,7 +764,10 @@ public static partial class PlanPrompt
         var facing = turned ? frame.Facing(item.Rotation) : "";
         var angle = SeenSideways(facing) ? $"{facing}, {B.Prompt.SeenSideOn}" : facing;
 
-        return Describe(item, B.Prompt.InBox(Cm(item.Width), Cm(item.Depth), angle));
+        var description = Describe(item, B.Prompt.InBox(Cm(item.Width), Cm(item.Depth), angle));
+        var furnitureDetail = FurnitureFaceDetail(item);
+
+        return furnitureDetail is null ? description : $"{description}. {furnitureDetail}";
     }
 
     /// <summary>Whether an object is a kids' table drawn with its two chairs, one on each side of it.</summary>
@@ -1261,7 +1276,7 @@ public static partial class PlanPrompt
             ObjectStyle.LeggedTilt => "two tilt-out flaps and round wooden legs",
             ObjectStyle.DrawerTopTilt => "a small drawer above two tilt-out flaps",
             ObjectStyle.SlatTilt => "two tilt-out flaps faced with upright wooden slats",
-            ObjectStyle.CaneTilt => "two tilt-out flaps with woven cane panels",
+            ObjectStyle.CaneTilt => "two closed flush fronts with woven cane inserts",
             ObjectStyle.SplayedBench => "splayed round wooden legs",
             ObjectStyle.PanelSideBench => "two solid side panels",
             ObjectStyle.SlatSeatBench => "a seat of separate long slats on straight wooden legs",
@@ -1402,9 +1417,9 @@ public static partial class PlanPrompt
             return B.Prompt.SwivelReadingDetail;
         }
 
-        if (item.Worktop is not null && (item.Style is ObjectStyle.WaterfallIsland || label == "waterfall kitchen island"))
+        if (FurnitureFaceDetail(item) is { } face)
         {
-            return B.Prompt.WaterfallIslandDetail;
+            return face;
         }
 
         return item.Style switch
@@ -1441,6 +1456,17 @@ public static partial class PlanPrompt
             ObjectStyle.RomanClock => B.Prompt.RomanClockDetail,
             _ => null,
         };
+    }
+
+    /// <summary>Describes the face or closed panel state both in the room prompt and in the product's placement box.</summary>
+    private static string? FurnitureFaceDetail(PlanItem item)
+    {
+        if (item.Worktop is not null && (item.Style is ObjectStyle.WaterfallIsland || item.Label.Equals("waterfall kitchen island", StringComparison.OrdinalIgnoreCase)))
+        {
+            return B.Prompt.WaterfallIslandDetail;
+        }
+
+        return item.Style is ObjectStyle.CaneTilt ? B.Prompt.ClosedCaneCabinet : null;
     }
 
     /// <summary>Whether the camera is in front of the furniture's front face.</summary>

@@ -229,13 +229,14 @@ internal static class PlanEndpoints
     /// run's first photo (<see cref="ItemBoxRequest"/>), from which those objects are copied.
     /// </param>
     /// <param name="look">The optional <c>look</c> form field: <c>Exact</c> (when missing) or <c>Realistic</c> (see <see cref="PhotoLook"/>).</param>
+    /// <param name="productReferences">Whether to try cropped product references on a later Realistic view.</param>
     /// <param name="generate">The use case.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
     /// <returns>200 with the room, 400 when no photo could be made, or 404.</returns>
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> GenerateAsync(
         Guid id, IFormFile guide, IFormFile? masks, [FromForm] string? style, [FromForm] string? instructions, [FromForm] int? seed, [FromForm] string? boxes,
         [FromForm] int? view, [FromForm] string? corner, [FromForm] Guid? roomId, [FromForm] string? note, [FromForm] Guid? replaces, [FromForm] string? referenceBoxes,
-        [FromForm] string? look, GeneratePlanRoom generate, CancellationToken cancellationToken)
+        [FromForm] string? look, [FromForm] bool? productReferences, GeneratePlanRoom generate, CancellationToken cancellationToken)
     {
         PlanShot? shot = null;
 
@@ -278,7 +279,7 @@ internal static class PlanEndpoints
 
         var bytes = await ReadAllAsync(guide, cancellationToken);
         var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
-        var run = new PhotoRun(roomId, note, replaces, inReference, photoLook);
+        var run = new PhotoRun(roomId, note, replaces, inReference, photoLook, productReferences == true);
         var outcome = await generate.HandleAsync(id, bytes, masksBytes, photoStyle, instructions, seed, layout, shot, run, cancellationToken);
 
         return ToRoomResult(outcome);
@@ -409,7 +410,7 @@ internal static class PlanEndpoints
         {
             var read = JsonSerializer.Deserialize<List<ItemBoxRequest>>(json, Json);
 
-            boxes = read?.Select(b => new ItemBox(b.Item, b.Left, b.Top, b.Right, b.Bottom)).ToList();
+            boxes = read?.Select(b => new ItemBox(b.Item, b.Left, b.Top, b.Right, b.Bottom, b.Occluded)).ToList();
 
             return true;
         }

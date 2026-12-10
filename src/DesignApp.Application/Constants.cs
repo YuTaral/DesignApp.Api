@@ -319,6 +319,15 @@ public static class Constants
                     "Full-frame camera, 24 mm lens.";
             }
 
+            /// <summary>Explains the independent product crops supplied to a later Realistic view.</summary>
+            public static string RealisticIntroWithProductReferences(string room)
+            {
+                return RealisticIntro(room) + " Image two is a separate contact sheet of product appearances. " +
+                    "Use a matched crop only to preserve the corresponding object's finish and details. " +
+                    "Draw each product only in its target box and respect all occlusion in image one. " +
+                    "Leave the bare floor and walls of image one empty.";
+            }
+
             /// <summary>
             /// What a Realistic photo holds, instead of <see cref="Undecorated"/> or <see cref="WithDecorations"/>: the room as
             /// described, with nothing added, said without "the render".
@@ -369,7 +378,16 @@ public static class Constants
             public const string WorkstationSinkDetail = "Retain the original cabinet color, worktop finish and basin count. Show the narrow ledge projecting into the sink opening below the worktop on the front and back edges. The ledges form shallow supports, not extra basins.";
 
             /// <summary>Keeps the island worktop ends in the worktop material.</summary>
-            public const string WaterfallIslandDetail = "On the waterfall island the worktop turns vertically down both ends to the floor in the same stone or worktop material. Finish the storage fronts separately and keep the waterfall end panels visible from this angle.";
+            public const string WaterfallIslandDetail = "The island has a continuous waterfall worktop. Each visible short end is a single solid slab of the same worktop material, covering the whole end face from the countertop joint to the floor. Match the top's color and thickness at the joint. The cabinet fronts occupy the long face only.";
+
+            /// <summary>Keeps the woven tilt-out doors in the closed position drawn in the guide.</summary>
+            public const string ClosedCaneCabinet = "The two inset woven cane panels are closed and vertical, in the same plane within the painted cabinet frame. Each panel has one small pull and a narrow closed seam.";
+
+            /// <summary>Keeps furniture fragments behind foreground objects at their original positions in the guide.</summary>
+            public static string ObscuredFurniture(string names)
+            {
+                return $"Foreground furniture overlaps {names}. Copy only the fragments visible through gaps in the foreground furniture, in the exact positions and sizes shown in image one. The foreground furniture hides the rest. Keep the adjoining floor empty wherever image one shows it empty.";
+            }
 
             /// <summary>Keeps one continuous handleless door per cabinet bay.</summary>
             public const string TallHandlelessDetail = "Keep the tall handleless cabinet doors full-height where shown, with the finger channel recessed into the door edge itself. Leave each door face smooth with no external handle, applied metal pull or extra drawer seams. Preserve the original built-in appliance fronts.";

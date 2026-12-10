@@ -14,4 +14,6 @@ namespace DesignApp.Application.Objects;
 /// shows from there (the same furniture, materials and decorations in every view); <c>null</c> for none.
 /// </param>
 /// <param name="Look">Exact, or Realistic (see <see cref="PhotoLook"/>); every photo of a run has the same.</param>
-public sealed record PhotoRun(Guid? RoomId, string? Note, Guid? Replaces = null, IReadOnlyList<ItemBox>? ReferenceBoxes = null, PhotoLook Look = PhotoLook.Exact);
+/// <param name="ProductReferences">Whether to try cropped product references for later Realistic views.</param>
+public sealed record PhotoRun(Guid? RoomId, string? Note, Guid? Replaces = null, IReadOnlyList<ItemBox>? ReferenceBoxes = null,
+    PhotoLook Look = PhotoLook.Exact, bool ProductReferences = false);

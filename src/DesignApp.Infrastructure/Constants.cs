@@ -610,6 +610,25 @@ public static class Constants
             }
         }
 
+        /// <summary>Limits for a contact sheet of cropped references for the next view.</summary>
+        public static class ProductReferences
+        {
+            /// <summary>Maximum number of source photos represented on one sheet.</summary>
+            public const int MaxProducts = 12;
+            /// <summary>Width and height of a sheet cell in pixels.</summary>
+            public const int CellSize = 256;
+            /// <summary>White space around a crop in pixels.</summary>
+            public const int Margin = 12;
+            /// <summary>Minimum usable width and height in the source photo.</summary>
+            public const int MinPixels = 40;
+            /// <summary>How close a box can be to an edge before it is treated as clipped.</summary>
+            public const double EdgeMargin = 0.008;
+            /// <summary>Largest part of a crop that can overlap another product.</summary>
+            public const double MaxOverlap = 0.10;
+            /// <summary>Quality argument for lossless PNG encoding.</summary>
+            public const int PngQuality = 100;
+        }
+
         /// <summary>Turning a built room's 3D view into a realistic photo with an image model on fal.ai (FLUX 3 Image Klein).</summary>
         public static class Images
         {

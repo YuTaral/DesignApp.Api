@@ -8,5 +8,6 @@ namespace DesignApp.Api.Requests;
 /// <param name="Left">The box's left edge, 0 to 1.</param>
 /// <param name="Top">The box's top edge, 0 to 1.</param>
 /// <param name="Right">The box's right edge, 0 to 1.</param>
+/// <param name="Occluded">Whether foreground objects obscure most of the item in this view.</param>
 /// <param name="Bottom">The box's bottom edge, 0 to 1.</param>
-public sealed record ItemBoxRequest(int Item, double Left, double Top, double Right, double Bottom);
+public sealed record ItemBoxRequest(int Item, double Left, double Top, double Right, double Bottom, bool Occluded = false);
