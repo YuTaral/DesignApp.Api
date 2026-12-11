@@ -34,26 +34,18 @@ public sealed class GeneratePlanPanorama(
 {
     /// <summary>Generates the 360-degree photo and the room.</summary>
     /// <param name="planId">The plan.</param>
-    /// <param name="guidePng">The room's 360-degree 3D view as the browser drew it (a PNG twice as wide as it is tall).</param>
-    /// <param name="masksPng">
-    /// Which object or surface each pixel of the 360-degree view shows (see <see cref="IPhotoColors.Correct"/>), to correct
-    /// the photo's colors; <c>null</c> to keep them as the AI made them.
-    /// </param>
-    /// <param name="style">The interior style of the photo.</param>
-    /// <param name="instructions">The user's own extra instructions for the AI, if any.</param>
-    /// <param name="boxes">Where each object is in the 3D view; <c>null</c> to send none.</param>
-    /// <param name="spot">Where the camera stands, in cm on the plan.</param>
-    /// <param name="startYaw">Which way its views start, in degrees from its middle: towards most of the room.</param>
+    /// <param name="request">The 360-degree 3D view, style, instructions, object boxes, camera spot and start direction.</param>
     /// <param name="run">The room it replaces, its look, and the run's room it goes into, copying the objects from its first photo, if any.</param>
     /// <param name="cancellationToken">Cancels the work.</param>
     /// <returns>The room, a failure the user can read, or <c>null</c> when the user has no such plan.</returns>
-    public async Task<Result<Room>?> HandleAsync(
-        Guid planId, byte[] guidePng, byte[]? masksPng, PhotoStyle style, string? instructions, IReadOnlyList<ItemBox>? boxes, OutlinePoint spot, double startYaw,
-        PanoramaRun run, CancellationToken cancellationToken)
+    public async Task<Result<Room>?> HandleAsync(Guid planId, PanoramaRequest request, PanoramaRun run, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(guidePng);
-        ArgumentNullException.ThrowIfNull(spot);
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(request.GuidePng);
+        ArgumentNullException.ThrowIfNull(request.Spot);
         ArgumentNullException.ThrowIfNull(run);
+
+        var (guidePng, style, spot, masksPng, instructions, boxes, startYaw) = request;
 
         var plan = await plans.FindAsync(planId, currentUser.Id, cancellationToken);
 

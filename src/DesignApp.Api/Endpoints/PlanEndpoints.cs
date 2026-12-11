@@ -362,7 +362,8 @@ internal static class PlanEndpoints
         var bytes = await ReadAllAsync(guide, cancellationToken);
         var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
         var run = new PanoramaRun(replaces, photoLook, roomId, inReference, aiMode);
-        var outcome = await generate.HandleAsync(id, bytes, masksBytes, photoStyle, instructions, layout, spot, startYaw ?? 0, run, cancellationToken);
+        var request = new PanoramaRequest(bytes, photoStyle, spot, masksBytes, instructions, layout, startYaw ?? 0);
+        var outcome = await generate.HandleAsync(id, request, run, cancellationToken);
 
         return ToRoomResult(outcome);
     }
