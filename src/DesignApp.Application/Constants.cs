@@ -1,3 +1,5 @@
+using DesignApp.Domain.Objects;
+
 using static DesignApp.Domain.Constants;
 
 namespace DesignApp.Application;
@@ -527,6 +529,79 @@ public static class Constants
             /// enough, and the codes read as a spec sheet rather than a photograph.
             /// </summary>
             public const string HexCode = @"\s*\(#[0-9A-Fa-f]{6}\)";
+
+            /// <summary>One row of wall cabinets of a fitted kitchen's module in words, with its height and door style when set; empty for none.</summary>
+            /// <param name="kind">What hangs there.</param>
+            /// <param name="style">How the row is drawn.</param>
+            /// <param name="place">Where it hangs, such as "above".</param>
+            /// <param name="color">Names a color in words.</param>
+            private static string Row(KitchenUpper kind, KitchenWallStyle style, string place, Func<HexColor, string> color)
+            {
+                var what = kind switch
+                {
+                    KitchenUpper.Cabinet => "a wall cabinet",
+                    KitchenUpper.GlassCabinet => "a glass-front wall cabinet",
+                    KitchenUpper.OpenShelves => "open shelves",
+                    KitchenUpper.Hood => "a cooker hood",
+                    _ => "",
+                };
+                var doors = style.Front switch
+                {
+                    CabinetFronts.Shaker => " with shaker doors",
+                    CabinetFronts.Fluted => " with fluted doors",
+                    CabinetFronts.Slab => " with flat slab doors",
+                    _ => "",
+                };
+                var tint = style.Color is { } hex ? $" in {color(HexColor.Parse(hex))}" : "";
+                var high = style.Height > 0 ? $" {style.Height:0} cm high" : "";
+
+                return what.Length == 0 ? "" : $", {what}{high}{doors}{tint} {place}";
+            }
+
+            /// <summary>A fitted kitchen's modules, left to right as seen from the front, after its description.</summary>
+            /// <param name="layout">Its modules.</param>
+            /// <param name="color">Names a color in words.</param>
+            public static string Fitted(KitchenLayout layout, Func<HexColor, string> color)
+            {
+                var modules = layout.Columns.Select(column =>
+                {
+                    var floor = column.Lower switch
+                    {
+                        KitchenLower.Cabinet => "a base cabinet",
+                        KitchenLower.Drawers => "a drawer unit",
+                        KitchenLower.Sink => "a sink unit with a tap",
+                        KitchenLower.Hob => "a hob in the worktop over a cupboard",
+                        KitchenLower.Oven => "a built-in oven under the worktop",
+                        KitchenLower.Dishwasher => "a dishwasher",
+                        KitchenLower.UnderFridge => "an under-counter fridge",
+                        KitchenLower.OpenShelves => "an open shelving bay",
+                        KitchenLower.TallCabinet => "a tall cabinet reaching the top",
+                        KitchenLower.Pantry => "a tall pantry cabinet",
+                        KitchenLower.TallFridge => "a tall fridge freezer",
+                        KitchenLower.OvenTower => "a tall tower with a built-in oven and microwave",
+                        _ => "a tall tower with two built-in ovens",
+                    };
+                    var middle = column.Middle switch
+                    {
+                        KitchenMiddle.Microwave => ", a microwave on the worktop",
+                        KitchenMiddle.CoffeeMachine => ", a coffee machine on the worktop",
+                        KitchenMiddle.Rail => ", a rail with hooks on the wall",
+                        _ => "",
+                    };
+                    var row = Row(column.Upper, column.UpperStyle, "above", color);
+                    var second = column.Upper2 == KitchenUpper.None ? "" : Row(column.Upper2, column.Upper2Style, "in a second row above that", color);
+
+                    return $"{floor}{middle}{row}{second}";
+                });
+                var panel = layout.Panel switch
+                {
+                    KitchenPanel.ToWallCabinets => "; the backsplash covers the wall from the worktop up to the wall cabinets",
+                    KitchenPanel.ToTop => "; the backsplash covers the whole wall from the worktop to the top",
+                    _ => "",
+                };
+
+                return $", a fitted kitchen run made, from left to right, of: {string.Join("; ", modules)}{panel}";
+            }
 
             /// <summary>An object's decorations, after its description.</summary>
             /// <param name="names">Their names, such as "cushions and throw blanket".</param>

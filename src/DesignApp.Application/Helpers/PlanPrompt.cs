@@ -257,7 +257,7 @@ public static partial class PlanPrompt
             var places = new[]
             {
                 (HasTiles: floor, Place: B.Prompt.TilePlaces.Floor, Pattern: fit.FloorTiles ?? fit.Tiles),
-                (HasTiles: walls, Place: B.Prompt.TilePlaces.Walls, Pattern: fit.Tiles),
+                (HasTiles: walls, Place: B.Prompt.TilePlaces.Walls, Pattern: fit.WallTiles ?? fit.Tiles),
                 (HasTiles: defaultBacksplash, Place: B.Prompt.TilePlaces.Backsplash, Pattern: fit.BacksplashTiles ?? fit.Tiles),
             }.Where(p => p.HasTiles).GroupBy(p => p.Pattern);
 
@@ -585,7 +585,9 @@ public static partial class PlanPrompt
             : "";
         var worktop = item.Worktop is { } t ? B.Prompt.Topped(t.Material, Color(t.Color), t.Backsplash, Color(t.BacksplashColor), t.BacksplashTiles) : "";
 
-        return covering + worktop + (names.Count == 0 ? "" : B.Prompt.Decorated(Listed(names)));
+        var fitted = item.Kitchen is { } kitchen ? B.Prompt.Fitted(kitchen, Color) : "";
+
+        return covering + worktop + fitted + (names.Count == 0 ? "" : B.Prompt.Decorated(Listed(names)));
     }
 
     /// <summary>

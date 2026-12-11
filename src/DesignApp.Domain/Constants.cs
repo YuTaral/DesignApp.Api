@@ -182,6 +182,24 @@ public static class Constants
         /// <summary>The most an object hung on a wall may stick out into the room, in centimetres.</summary>
         public const double MaxMountedDepth = 70;
 
+        /// <summary>The most modules (columns) a fitted kitchen may have along its run.</summary>
+        public const int MaxKitchenColumns = 16;
+
+        /// <summary>The narrowest a fitted kitchen's module may be, in centimetres.</summary>
+        public const double MinKitchenColumnCentimetres = 15;
+
+        /// <summary>The widest a fitted kitchen's module may be, in centimetres.</summary>
+        public const double MaxKitchenColumnCentimetres = 200;
+
+        /// <summary>How far a fitted kitchen's modules may differ from its width, in centimetres (rounding).</summary>
+        public const double KitchenWidthToleranceCentimetres = 1;
+
+        /// <summary>The lowest a row of wall cabinets may be set to, in centimetres.</summary>
+        public const double MinKitchenWallRowCentimetres = 20;
+
+        /// <summary>The highest a row of wall cabinets may be set to, in centimetres.</summary>
+        public const double MaxKitchenWallRowCentimetres = 120;
+
         /// <summary>How far a window or door may reach past its wall's ends or the ceiling (rounding), in centimetres.</summary>
         public const double WallTolerance = 1;
 
@@ -274,6 +292,12 @@ public static class Constants
         /// <summary>A worktop on something that isn't a floor unit, or without a material, or with a backsplash not in the list.</summary>
         public static readonly string PlanWorktop =
             $"Only a kitchen unit on the floor has a worktop, with a material named in up to {Plans.MaxMaterialLength} characters and a backsplash from the list.";
+
+        /// <summary>A fitted kitchen on something that isn't a plain floor block, or with modules that don't fit.</summary>
+        public static readonly string PlanKitchen =
+            $"Only a plain block on the floor can be a fitted kitchen, with 1 to {Plans.MaxKitchenColumns} modules of {Plans.MinKitchenColumnCentimetres:0} to " +
+            $"{Plans.MaxKitchenColumnCentimetres:0} cm from the lists; a tall module has nothing above or beside it on the wall, nothing stands on a hob, the modules add up to its width, a second row of wall cabinets " +
+            $"stands on a first row of cabinets or open shelves, and a row is {Plans.MinKitchenWallRowCentimetres:0} to {Plans.MaxKitchenWallRowCentimetres:0} cm high (or automatic).";
 
         /// <summary>A covering on something that isn't a window, or one not in the lists, or with too long a fabric.</summary>
         public static readonly string PlanCovering =
@@ -2340,6 +2364,76 @@ public static class Constants
         Tiles,
         /// <summary>A sheet of colored glass up to the wall cabinets.</summary>
         Glass,
+    }
+
+    /// <summary>What stands on the floor in one module of a fitted kitchen (up to the worktop, or the whole height for a tall one).</summary>
+    public enum KitchenLower
+    {
+        /// <summary>A base cabinet with doors.</summary>
+        Cabinet,
+        /// <summary>A base unit of drawers.</summary>
+        Drawers,
+        /// <summary>A sink unit with its tap.</summary>
+        Sink,
+        /// <summary>A unit with a hob in the worktop and a cupboard under it.</summary>
+        Hob,
+        /// <summary>A unit with a built-in oven under the worktop.</summary>
+        Oven,
+        /// <summary>A built-in dishwasher.</summary>
+        Dishwasher,
+        /// <summary>An under-counter fridge.</summary>
+        UnderFridge,
+        /// <summary>An open bay with shelves.</summary>
+        OpenShelves,
+        /// <summary>A tall cabinet, floor to top.</summary>
+        TallCabinet,
+        /// <summary>A tall pantry, floor to top.</summary>
+        Pantry,
+        /// <summary>A tall fridge freezer.</summary>
+        TallFridge,
+        /// <summary>A tall unit with a built-in oven and a microwave.</summary>
+        OvenTower,
+        /// <summary>A tall unit with two built-in ovens.</summary>
+        DoubleOvenTower,
+    }
+
+    /// <summary>What sits between the worktop and the wall cabinets in one module of a fitted kitchen, on the backsplash.</summary>
+    public enum KitchenMiddle
+    {
+        /// <summary>Nothing: the backsplash.</summary>
+        None,
+        /// <summary>A microwave on the worktop.</summary>
+        Microwave,
+        /// <summary>A coffee machine on the worktop.</summary>
+        CoffeeMachine,
+        /// <summary>A rail with hooks and a shelf.</summary>
+        Rail,
+    }
+
+    /// <summary>What hangs on the wall above one module of a fitted kitchen.</summary>
+    public enum KitchenUpper
+    {
+        /// <summary>Nothing.</summary>
+        None,
+        /// <summary>A wall cabinet with doors.</summary>
+        Cabinet,
+        /// <summary>A wall cabinet with glass doors.</summary>
+        GlassCabinet,
+        /// <summary>Open shelves.</summary>
+        OpenShelves,
+        /// <summary>A cooker hood.</summary>
+        Hood,
+    }
+
+    /// <summary>How far the wall behind a fitted kitchen's base units is covered by its backsplash.</summary>
+    public enum KitchenPanel
+    {
+        /// <summary>The usual backsplash, a hand's height above the worktop.</summary>
+        Standard,
+        /// <summary>Up to the underside of the wall cabinets.</summary>
+        ToWallCabinets,
+        /// <summary>The whole wall, up to the top of the kitchen.</summary>
+        ToTop,
     }
 
     /// <summary>Where a catalog object's worktop is: along a wall (with a backsplash behind it) or on an island.</summary>

@@ -345,6 +345,11 @@
         {"key": "corner", "name": "L-shaped", "label": "L-shaped base cabinets", "width": 240, "depth": 180, "height": 90, "form": "LShaped"},
         {"key": "short", "name": "Short", "label": "short base cabinets", "width": 120, "depth": 60, "height": 90}
       ], "decorations": ["fruit bowl", "coffee machine", "potted herbs", "cutting boards", "utensil holder"] },
+      { "key": "fitted-kitchen", "shape": "Box", "worktop": "Wall", "color": "#F4F1EA", "materials": "cabinet", "dressing": [], "variants": [
+        {"key": "standard", "name": "Standard run", "label": "fitted kitchen", "width": 300, "depth": 60, "height": 220},
+        {"key": "compact", "name": "Compact run", "label": "compact fitted kitchen", "width": 180, "depth": 60, "height": 220},
+        {"key": "long", "name": "Long run", "label": "long fitted kitchen", "width": 420, "depth": 60, "height": 220}
+      ], "decorations": ["fruit bowl", "coffee machine", "potted herbs", "cutting boards", "utensil holder"] },
       { "key": "tall-cabinets", "shape": "Box", "color": "#F4F1EA", "materials": "cabinet", "variants": [
         {"key": "standard", "name": "Single", "label": "tall cabinet", "width": 60, "depth": 60, "height": 220},
         {"key": "double", "name": "Double", "label": "double tall cabinet", "width": 120, "depth": 60, "height": 220},
