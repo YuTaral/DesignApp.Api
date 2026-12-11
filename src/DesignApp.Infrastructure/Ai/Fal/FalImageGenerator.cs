@@ -39,7 +39,7 @@ internal sealed partial class FalImageGenerator(HttpClient http, IAiSettingsStor
         {
             using var submitted = await http.PostAsJsonAsync(new Uri(settings.ImageEndpoint), request, cancellationToken);
 
-            submitted.EnsureSuccessStatusCode();
+            await submitted.EnsureAnsweredAsync(cancellationToken);
             var ticket = await submitted.Content.ReadFromJsonAsync<QueueTicket>(cancellationToken);
 
             if (ticket is not { StatusUrl.Length: > 0, ResponseUrl.Length: > 0 })
@@ -54,7 +54,10 @@ internal sealed partial class FalImageGenerator(HttpClient http, IAiSettingsStor
                 return Failed(status);
             }
 
-            var answer = await http.GetFromJsonAsync<ImageResponse>(new Uri(ticket.ResponseUrl), cancellationToken);
+            using var result = await http.GetAsync(new Uri(ticket.ResponseUrl), cancellationToken);
+
+            await result.EnsureAnsweredAsync(cancellationToken);
+            var answer = await result.Content.ReadFromJsonAsync<ImageResponse>(cancellationToken);
 
             if (answer?.Images is not [{ Url: { Length: > 0 } url }, ..])
             {
@@ -83,13 +86,14 @@ internal sealed partial class FalImageGenerator(HttpClient http, IAiSettingsStor
     private static EditBox ToEditBox(LayoutBox box, bool referenced)
     {
         var here = new Box(box.Left, box.Top, box.Right, box.Bottom);
+        var description = FalCalls.FitDescription(box.Description);
 
         if (!referenced || box.FromReference is not { } from)
         {
-            return new EditBox(box.Label, box.Description, here, null, null, null);
+            return new EditBox(box.Label, description, here, null, null, null);
         }
 
-        return new EditBox(box.Label, box.Description, null, IM.ReferenceIndex, new Box(from.Left, from.Top, from.Right, from.Bottom), here);
+        return new EditBox(box.Label, description, null, IM.ReferenceIndex, new Box(from.Left, from.Top, from.Right, from.Bottom), here);
     }
 
     /// <summary>An image inline, as a data URI of its own type: the 3D view is a PNG, a photo to decorate a JPEG.</summary>

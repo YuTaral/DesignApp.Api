@@ -22,6 +22,47 @@ internal static class FalCalls
     }
 
     /// <summary>
+    /// A description cut to what fal.ai takes: at the last separator (a comma or semicolon) that fits, so no module or
+    /// detail is cut in half. The whole description is also in the prompt.
+    /// </summary>
+    /// <param name="description">The object's description.</param>
+    /// <returns>The description, shortened when it is too long.</returns>
+    public static string FitDescription(string description)
+    {
+        ArgumentNullException.ThrowIfNull(description);
+
+        var max = Constants.Ai.Fal.MaxDescriptionLength;
+
+        if (description.Length <= max)
+        {
+            return description;
+        }
+
+        var cut = description.LastIndexOfAny([',', ';'], max - 1);
+
+        return cut > 0 ? description[..cut] : description[..max];
+    }
+
+    /// <summary>
+    /// Throws for a failed answer, with the start of what the service said in it: the reason for a refused job is only
+    /// there, not in the status code.
+    /// </summary>
+    /// <param name="answer">The answer.</param>
+    /// <param name="cancellationToken">Cancels reading it.</param>
+    public static async Task EnsureAnsweredAsync(this HttpResponseMessage answer, CancellationToken cancellationToken)
+    {
+        if (answer.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        var body = await answer.Content.ReadAsStringAsync(cancellationToken);
+        var shown = body[..Math.Min(body.Length, Constants.Ai.Fal.MaxErrorLength)];
+
+        throw new HttpRequestException($"{(int)answer.StatusCode} {answer.ReasonPhrase}: {shown}", null, answer.StatusCode);
+    }
+
+    /// <summary>
     /// Whether an error means the call failed (the service, its answer or the time it took), so the user is told,
     /// rather than a bug or the user cancelling.
     /// </summary>

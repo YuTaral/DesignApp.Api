@@ -199,6 +199,12 @@ public static partial class Constants
         {
             /// <summary>Images returned inline start with this.</summary>
             public const string DataUriScheme = "data:";
+
+            /// <summary>The most characters fal.ai takes in one object's description (a longer one is refused with a 422).</summary>
+            public const int MaxDescriptionLength = 500;
+
+            /// <summary>How much of a failed answer is logged: enough for the reason, not an echoed image.</summary>
+            public const int MaxErrorLength = 1500;
         }
 
         /// <summary>The room builder's language model: Claude Haiku turns descriptions into objects and plans into prompts.</summary>
