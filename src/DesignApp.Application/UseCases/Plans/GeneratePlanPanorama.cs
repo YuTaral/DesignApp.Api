@@ -111,7 +111,8 @@ public sealed class GeneratePlanPanorama(
         var prompt = PanoramaPrompt.Write(plan, style, instructions, run.Look, reference is not null);
         var layout = boxes?.Select(box => PlanPhotos.Layout(plan, box, reference is null ? null : run.ReferenceBoxes)).ToList();
         var size = new PhotoSize(Constants.Panoramas.Width, Constants.Panoramas.Height);
-        var photo = await ai.Images(plan.AiMode).GenerateAsync(guidePng, reference, prompt, null, layout, size, cancellationToken);
+        var aiMode = run.Ai ?? plan.AiMode;
+        var photo = await ai.Images(aiMode).GenerateAsync(guidePng, reference, prompt, null, layout, size, cancellationToken);
 
         if (!photo.Succeeded)
         {
@@ -150,7 +151,7 @@ public sealed class GeneratePlanPanorama(
         if (room is null)
         {
             await takes.UseAsRoomPhotoAsync(stored.Value, cancellationToken);
-            room = Room.FromPlan(id, currentUser.Id, Constants.Rooms.PhotoKey(id), stored.Value, now, plan.AiMode, plan.Id);
+            room = Room.FromPlan(id, currentUser.Id, Constants.Rooms.PhotoKey(id), stored.Value, now, aiMode, plan.Id);
             rooms.Add(room);
         }
 

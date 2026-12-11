@@ -230,15 +230,22 @@ internal static class PlanEndpoints
     /// </param>
     /// <param name="look">The optional <c>look</c> form field: <c>Exact</c> (when missing) or <c>Realistic</c> (see <see cref="PhotoLook"/>).</param>
     /// <param name="productReferences">Whether to try cropped product references on a later Realistic view.</param>
+    /// <param name="ai">The optional <c>ai</c> form field: <c>Fake</c> or <c>Real</c> (where <c>GET /api/ai</c> allows it) for this photo, instead of the plan's own.</param>
+    /// <param name="aiProviders">Says which AI may be chosen.</param>
     /// <param name="generate">The use case.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
     /// <returns>200 with the room, 400 when no photo could be made, or 404.</returns>
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> GenerateAsync(
         Guid id, IFormFile guide, IFormFile? masks, [FromForm] string? style, [FromForm] string? instructions, [FromForm] int? seed, [FromForm] string? boxes,
         [FromForm] int? view, [FromForm] string? corner, [FromForm] Guid? roomId, [FromForm] string? note, [FromForm] Guid? replaces, [FromForm] string? referenceBoxes,
-        [FromForm] string? look, [FromForm] bool? productReferences, GeneratePlanRoom generate, CancellationToken cancellationToken)
+        [FromForm] string? look, [FromForm] bool? productReferences, [FromForm] string? ai, IAiProviders aiProviders, GeneratePlanRoom generate, CancellationToken cancellationToken)
     {
         PlanShot? shot = null;
+
+        if (!TryReadAi(ai, aiProviders, out var aiMode, out var aiProblem))
+        {
+            return aiProblem!;
+        }
 
         if (!TryReadChoice(style, PhotoStyle.AsBuilt, out var photoStyle))
         {
@@ -279,7 +286,7 @@ internal static class PlanEndpoints
 
         var bytes = await ReadAllAsync(guide, cancellationToken);
         var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
-        var run = new PhotoRun(roomId, note, replaces, inReference, photoLook, productReferences == true);
+        var run = new PhotoRun(roomId, note, replaces, inReference, photoLook, productReferences == true, aiMode);
         var outcome = await generate.HandleAsync(id, bytes, masksBytes, photoStyle, instructions, seed, layout, shot, run, cancellationToken);
 
         return ToRoomResult(outcome);
@@ -308,15 +315,22 @@ internal static class PlanEndpoints
     /// The optional <c>referenceBoxes</c> form field, with <c>roomId</c>: a JSON list of each object's box in that room's
     /// first photo (<see cref="ItemBoxRequest"/>).
     /// </param>
+    /// <param name="ai">The optional <c>ai</c> form field: <c>Fake</c> or <c>Real</c> (where <c>GET /api/ai</c> allows it) for this photo, instead of the plan's own.</param>
+    /// <param name="aiProviders">Says which AI may be chosen.</param>
     /// <param name="generate">The use case.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
     /// <returns>200 with the room, 400 when no photo could be made, or 404.</returns>
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> GeneratePanoramaAsync(
         Guid id, IFormFile guide, IFormFile? masks, [FromForm] double spotX, [FromForm] double spotY, [FromForm] double? startYaw, [FromForm] string? style, [FromForm] string? instructions,
-        [FromForm] string? boxes, [FromForm] Guid? replaces, [FromForm] string? look, [FromForm] Guid? roomId, [FromForm] string? referenceBoxes, GeneratePlanPanorama generate,
-        CancellationToken cancellationToken)
+        [FromForm] string? boxes, [FromForm] Guid? replaces, [FromForm] string? look, [FromForm] Guid? roomId, [FromForm] string? referenceBoxes, [FromForm] string? ai, IAiProviders aiProviders,
+        GeneratePlanPanorama generate, CancellationToken cancellationToken)
     {
         var spot = new OutlinePoint(spotX, spotY);
+
+        if (!TryReadAi(ai, aiProviders, out var aiMode, out var aiProblem))
+        {
+            return aiProblem!;
+        }
 
         if (!TryReadChoice(style, PhotoStyle.AsBuilt, out var photoStyle))
         {
@@ -345,7 +359,7 @@ internal static class PlanEndpoints
 
         var bytes = await ReadAllAsync(guide, cancellationToken);
         var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
-        var run = new PanoramaRun(replaces, photoLook, roomId, inReference);
+        var run = new PanoramaRun(replaces, photoLook, roomId, inReference, aiMode);
         var outcome = await generate.HandleAsync(id, bytes, masksBytes, photoStyle, instructions, layout, spot, startYaw ?? 0, run, cancellationToken);
 
         return ToRoomResult(outcome);
@@ -363,6 +377,28 @@ internal static class PlanEndpoints
         choice = fallback;
 
         return string.IsNullOrWhiteSpace(field) || (Enum.TryParse(field, ignoreCase: true, out choice) && Enum.IsDefined(choice));
+    }
+
+    /// <summary>Reads the optional <c>ai</c> form field of a photo request: the AI chosen for it, if any.</summary>
+    /// <param name="ai">The field: <c>Fake</c> or <c>Real</c>; empty or missing for the plan's own AI.</param>
+    /// <param name="aiProviders">Says which AI may be chosen.</param>
+    /// <param name="mode">The AI chosen, or <c>null</c> for the plan's own.</param>
+    /// <param name="problem">The 400 answer for an unknown or unavailable AI, when this returns <c>false</c>.</param>
+    /// <returns>Whether the field was empty or an AI that may be used.</returns>
+    private static bool TryReadAi(string? ai, IAiProviders aiProviders, out AiMode? mode, out ProblemHttpResult? problem)
+    {
+        mode = null;
+        problem = null;
+
+        if (string.IsNullOrWhiteSpace(ai))
+        {
+            return true;
+        }
+
+        problem = AiModeChoice.TryResolve(ai, aiProviders.Availability, out var chosen);
+        mode = chosen;
+
+        return problem is null;
     }
 
     /// <summary>An uploaded file's bytes.</summary>

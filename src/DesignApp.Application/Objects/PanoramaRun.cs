@@ -11,4 +11,5 @@ namespace DesignApp.Application.Objects;
 /// to make a new room.
 /// </param>
 /// <param name="ReferenceBoxes">Where each object is in that first photo, to copy it from there; <c>null</c> for none.</param>
-public sealed record PanoramaRun(Guid? Replaces, PhotoLook Look = PhotoLook.Exact, Guid? RoomId = null, IReadOnlyList<ItemBox>? ReferenceBoxes = null);
+/// <param name="Ai">The AI that makes the photo and that the new room keeps; <c>null</c> for the plan's own.</param>
+public sealed record PanoramaRun(Guid? Replaces, PhotoLook Look = PhotoLook.Exact, Guid? RoomId = null, IReadOnlyList<ItemBox>? ReferenceBoxes = null, AiMode? Ai = null);

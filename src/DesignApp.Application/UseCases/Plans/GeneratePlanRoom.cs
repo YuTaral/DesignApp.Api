@@ -139,7 +139,8 @@ public sealed class GeneratePlanRoom(
 
         var prompt = PlanPrompt.Write(plan, style, instructions, shot, reference is not null, run.Look, sheet is not null,
             useVisibility ? target : null, hasUploads && sheet is not null);
-        var photo = await ai.Images(plan.AiMode).GenerateAsync(guidePng, reference, prompt, seed, layout, null, cancellationToken);
+        var aiMode = run.Ai ?? plan.AiMode;
+        var photo = await ai.Images(aiMode).GenerateAsync(guidePng, reference, prompt, seed, layout, null, cancellationToken);
 
         if (!photo.Succeeded)
         {
@@ -158,7 +159,7 @@ public sealed class GeneratePlanRoom(
         if (room is null)
         {
             await takes.UseAsRoomPhotoAsync(stored.Value, cancellationToken);
-            room = Room.FromPlan(newId, currentUser.Id, Constants.Rooms.PhotoKey(newId), stored.Value, clock.GetUtcNow(), plan.AiMode, plan.Id);
+            room = Room.FromPlan(newId, currentUser.Id, Constants.Rooms.PhotoKey(newId), stored.Value, clock.GetUtcNow(), aiMode, plan.Id);
             rooms.Add(room);
         }
 

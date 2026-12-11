@@ -63,6 +63,19 @@ public class PhotoTakeTests
     }
 
     [Fact]
+    public async Task A_run_can_choose_its_own_ai_instead_of_the_plans()
+    {
+        var plan = Plan("user-1");
+        var generate = Generator("user-1");
+
+        var own = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "own"), CancellationToken.None))!.Value;
+        var chosen = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "chosen", Ai: AiMode.Real), CancellationToken.None))!.Value;
+
+        Assert.Equal(plan.AiMode, own.AiMode);
+        Assert.Equal(AiMode.Real, chosen.AiMode);
+    }
+
+    [Fact]
     public async Task A_signed_in_users_runs_go_into_the_plans_own_design_and_a_guests_into_none()
     {
         var plan = Plan("user-1");
