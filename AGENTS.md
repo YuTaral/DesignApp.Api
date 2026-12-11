@@ -50,7 +50,8 @@ These come from a code review of both repos. Follow them in new code, and fix th
   call isn't "removals").
 - **One job per file.** A page composes; its hooks and helpers go in its feature folder. A feature folder past about
   40 files gets subfolders by kind.
-- **Pure logic gets unit tests** (geometry, outlines, prompt text, store reducers), in the web app too.
+- **Pure logic gets unit tests** (geometry, outlines, prompt text, store reducers), in the web app too: Vitest,
+  `<name>.test.ts` next to the file, run with `npm test` (see `room-outline.test.ts`).
 - **Refactors keep behaviour.** Before moving logic, capture its output for every case (for example the prompt of
   every style) and compare it after the change: it must be identical unless the user asked for a change.
 - **Packages:** keep the Microsoft packages on one .NET servicing version. When NuGet's audit fails the build (a
