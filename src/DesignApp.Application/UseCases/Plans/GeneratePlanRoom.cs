@@ -62,34 +62,9 @@ public sealed class GeneratePlanRoom(
             return Result.Failure<Room>(replaced.Error);
         }
 
-        if ((run.Note?.Trim().Length ?? 0) > Domain.Constants.Rooms.MaxTakeNoteLength)
-        {
-            return Result.Failure<Room>(Constants.Messages.PhotoNote);
-        }
-
-        if (PlanPhotos.Problem(plan, guidePng, Constants.Builder.MaxGuideBytes, style, instructions) is { } problem)
+        if (InputProblem(plan, request, run) is { } problem)
         {
             return Result.Failure<Room>(problem);
-        }
-
-        if (seed < 0)
-        {
-            return Result.Failure<Room>(Constants.Messages.PhotoSeed);
-        }
-
-        if (masksPng?.Length > Constants.Builder.MaxMasksBytes)
-        {
-            return Result.Failure<Room>(Constants.Messages.PhotoMasks);
-        }
-
-        if (!PlanPhotos.FitAll(boxes, plan.Items.Count) || !PlanPhotos.FitAll(run.ReferenceBoxes, plan.Items.Count))
-        {
-            return Result.Failure<Room>(Constants.Messages.PhotoBoxes);
-        }
-
-        if (shot is not null && (shot.View < 0 || shot.View >= plan.Outline.Walls.Count || !Enum.IsDefined(shot.Corner)))
-        {
-            return Result.Failure<Room>(Constants.Messages.PhotoShot);
         }
 
         var view = shot ?? new PlanShot(plan.View, plan.Corner);
@@ -155,4 +130,48 @@ public sealed class GeneratePlanRoom(
         return room;
     }
 
+    /// <summary>
+    /// What is wrong with a photo's inputs for a plan, checked before any paid work: the note's length, the guide, style
+    /// and instructions (<see cref="PlanPhotos.Problem"/>), the seed, the masks' size, the object boxes and the shot.
+    /// </summary>
+    /// <param name="plan">The plan the photo is made of.</param>
+    /// <param name="request">The photo's inputs.</param>
+    /// <param name="run">The Generate run it belongs to.</param>
+    /// <returns>The message for the user, or <c>null</c> when the inputs are fine.</returns>
+    private static string? InputProblem(RoomPlan plan, PlanPhotoRequest request, PhotoRun run)
+    {
+        var shot = request.Shot;
+
+        if ((run.Note?.Trim().Length ?? 0) > Domain.Constants.Rooms.MaxTakeNoteLength)
+        {
+            return Constants.Messages.PhotoNote;
+        }
+
+        if (PlanPhotos.Problem(plan, request.GuidePng, Constants.Builder.MaxGuideBytes, request.Style, request.Instructions) is { } problem)
+        {
+            return problem;
+        }
+
+        if (request.Seed < 0)
+        {
+            return Constants.Messages.PhotoSeed;
+        }
+
+        if (request.MasksPng?.Length > Constants.Builder.MaxMasksBytes)
+        {
+            return Constants.Messages.PhotoMasks;
+        }
+
+        if (!PlanPhotos.FitAll(request.Boxes, plan.Items.Count) || !PlanPhotos.FitAll(run.ReferenceBoxes, plan.Items.Count))
+        {
+            return Constants.Messages.PhotoBoxes;
+        }
+
+        if (shot is not null && (shot.View < 0 || shot.View >= plan.Outline.Walls.Count || !Enum.IsDefined(shot.Corner)))
+        {
+            return Constants.Messages.PhotoShot;
+        }
+
+        return null;
+    }
 }

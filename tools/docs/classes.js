@@ -142,12 +142,16 @@ function webProject() {
     }
     const rows = []
     for (const f of files) {
-      if (f.endsWith('.d.ts')) continue
-      // Like the API's Constants classes, the constants module is one row; its header says what it holds.
-      if (path.basename(f) === 'constants.ts') {
+      if (f.endsWith('.d.ts') || f.endsWith('.test.ts')) continue
+      // Like the API's Constants classes, the constants module is one row; its header says what it holds. Its parts in
+      // lib/constants/ are one row each too, and constants.ts itself only re-exports them.
+      if (path.basename(f) === 'constants.ts' || folder === 'lib/constants') {
         const head = /^\s*\/\*\*([\s\S]*?)\*\//.exec(read(f))
         const names = tsExports(f).filter(([, kind]) => kind !== 'type').map(([n]) => '`' + n + '`')
-        rows.push([path.basename(f), 'constants module', 'module', (head ? jsdocText(head[0]) + ' ' : '') + 'It exports ' + names.join(', ') + ', each with the type derived from it where it is an enum.'])
+        const exported = names.length > 0
+          ? 'It exports ' + names.join(', ') + ', each with the type derived from it where it is an enum.'
+          : 'It re-exports its parts in `lib/constants/`, so every import stays `@/lib/constants`.'
+        rows.push([path.basename(f), 'constants module', 'module', (head ? jsdocText(head[0]) + ' ' : '') + exported])
         count.types++
         continue
       }

@@ -52,7 +52,7 @@ const children = [
   bullet('**Every fixed value has one home.** Limits, durations, setting keys, routes, cookie and table names and the messages people see live in a `Constants` class per project, never written inline. Enums live there too, such as `RoomType` and `AiMode` in the Domain. The web app keeps its own in `src/lib/constants.ts`, and its limits name the API constant they follow.'),
 
   h1('4. Frontend: a single-page app'),
-  p('The web app is organized by feature (builder, photos, designs, library, paints, upload, account) rather than by technical type. It keeps three kinds of state apart:'),
+  p('The web app is organized by feature (builder, photos, designs, library, paints, upload, account) rather than by technical type. The builder, the largest feature, groups its files by kind: `models` (the 3D model of each object), `scene` (the 3D scene, textures and 360° views), `catalog` (each room type's objects and designs), `room` (the plan's store and geometry), `hooks`, `inspector`, `views` and `photo`. It keeps three kinds of state apart:'),
   bullet('**Server state** (the account, plans, rooms and their photos, designs) lives in TanStack Query, which caches, retries and refetches; signing in or out fetches everything again.'),
   bullet('**Builder state** (the plan being edited, the selection and the undo history) lives in one Zustand store, which the floor plan, wall and 3D views all draw from.'),
   bullet('**The 3D scene** is three.js, built from the plan outside React; the same scene renders the views sent to the image model, so the photo starts from exactly what the user sees.'),

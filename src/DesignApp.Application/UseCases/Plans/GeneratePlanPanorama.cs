@@ -46,7 +46,6 @@ public sealed class GeneratePlanPanorama(
         ArgumentNullException.ThrowIfNull(run);
 
         var (guidePng, style, spot, masksPng, instructions, boxes, startYaw) = request;
-
         var plan = await plans.FindAsync(planId, currentUser.Id, cancellationToken);
 
         if (plan is null)
@@ -68,34 +67,9 @@ public sealed class GeneratePlanPanorama(
             return Result.Failure<Room>(replaced.Error);
         }
 
-        if (PlanPhotos.Problem(plan, guidePng, Constants.Panoramas.MaxGuideBytes, style, instructions) is { } problem)
+        if (InputProblem(plan, request, run) is { } problem)
         {
             return Result.Failure<Room>(problem);
-        }
-
-        if (!IsPanoramaPng(guidePng))
-        {
-            return Result.Failure<Room>(Constants.Messages.PanoramaGuide);
-        }
-
-        if (masksPng?.Length > Constants.Builder.MaxMasksBytes)
-        {
-            return Result.Failure<Room>(Constants.Messages.PhotoMasks);
-        }
-
-        if (!PlanPhotos.FitAll(boxes, plan.Items.Count) || !PlanPhotos.FitAll(run.ReferenceBoxes, plan.Items.Count))
-        {
-            return Result.Failure<Room>(Constants.Messages.PhotoBoxes);
-        }
-
-        if (!plan.Outline.Contains(spot.X, spot.Y))
-        {
-            return Result.Failure<Room>(Constants.Messages.PanoramaSpot);
-        }
-
-        if (!double.IsFinite(startYaw) || Math.Abs(startYaw) > Rooms.MaxPanoramaStartYaw)
-        {
-            return Result.Failure<Room>(Constants.Messages.PanoramaStart);
         }
 
         // In a run's room, every object copies its look from the room's first photo, as a run's later views do.
@@ -156,6 +130,52 @@ public sealed class GeneratePlanPanorama(
         return room;
     }
 
+    /// <summary>
+    /// What is wrong with a 360-degree photo's inputs for a plan, checked before any paid work: the guide, style and
+    /// instructions (<see cref="PlanPhotos.Problem"/>), the guide's proportions, the masks' size, the object boxes, the
+    /// camera's spot and where its views start.
+    /// </summary>
+    /// <param name="plan">The plan the photo is made of.</param>
+    /// <param name="request">The photo's inputs.</param>
+    /// <param name="run">The run it belongs to.</param>
+    /// <returns>The message for the user, or <c>null</c> when the inputs are fine.</returns>
+    private static string? InputProblem(RoomPlan plan, PanoramaRequest request, PanoramaRun run)
+    {
+        var (guidePng, style, spot, masksPng, instructions, boxes, startYaw) = request;
+
+        if (PlanPhotos.Problem(plan, guidePng, Constants.Panoramas.MaxGuideBytes, style, instructions) is { } problem)
+        {
+            return problem;
+        }
+
+        if (!IsPanoramaPng(guidePng))
+        {
+            return Constants.Messages.PanoramaGuide;
+        }
+
+        if (masksPng?.Length > Constants.Builder.MaxMasksBytes)
+        {
+            return Constants.Messages.PhotoMasks;
+        }
+
+        if (!PlanPhotos.FitAll(boxes, plan.Items.Count) || !PlanPhotos.FitAll(run.ReferenceBoxes, plan.Items.Count))
+        {
+            return Constants.Messages.PhotoBoxes;
+        }
+
+        if (!plan.Outline.Contains(spot.X, spot.Y))
+        {
+            return Constants.Messages.PanoramaSpot;
+        }
+
+        if (!double.IsFinite(startYaw) || Math.Abs(startYaw) > Rooms.MaxPanoramaStartYaw)
+        {
+            return Constants.Messages.PanoramaStart;
+        }
+
+        return null;
+    }
+
     /// <summary>Whether an image is a PNG twice as wide as it is tall, from its header.</summary>
     /// <param name="image">The image.</param>
     private static bool IsPanoramaPng(byte[] image)
@@ -173,5 +193,4 @@ public sealed class GeneratePlanPanorama(
 
         return height > 0 && width == height * 2 && width <= Constants.Panoramas.Width;
     }
-
 }

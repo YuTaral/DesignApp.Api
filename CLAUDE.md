@@ -35,7 +35,9 @@ While the user's Visual Studio F5 run is active its `bin` folders are locked: bu
 - **Layers:** Api -> Infrastructure -> Application -> Domain; dependencies only point inward.
 - **Constants:** every fixed value (limits, durations, config keys, routes, cookie/header/table names,
   wire names, user-facing messages, and enums) lives in the project's root `Constants` class, in nested
-  groups with a `Messages` group. Files using an enum add `using static DesignApp.<Layer>.Constants;`.
+  groups with a `Messages` group. The class is `partial`: a large group has its own `Constants.<Group>.cs` beside it
+  (`Constants.Enums.cs` in Domain, `Constants.Prompt.cs` in Application, `Constants.Ai.cs` in Infrastructure).
+  Files using an enum add `using static DesignApp.<Layer>.Constants;`.
   Exceptions: the real AI's tuning lives in the one-row `ai_settings` table (seeded from `Constants.Ai.Defaults`), and
   the catalog's object styles in `Domain/Data/object-styles.json` (see AGENTS.md, Keeping the code clean).
 - **Block bodies for methods:** a method, local function or constructor uses `{ return ...; }`, never `=>`. Name an
