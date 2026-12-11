@@ -258,12 +258,12 @@ public class PlanTests
         _designs.Add(design);
         _designs.Add(theirs);
         _designs.Add(full);
-        var made = await create.HandleAsync("", RoomType.LivingRoom, 4, 5, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, true, null, design.Id, null, null, CancellationToken.None);
+        var made = await create.HandleAsync(new NewPlan("", RoomType.LivingRoom, 4, 5, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, true, DesignId: design.Id), CancellationToken.None);
 
         Assert.True(made.Succeeded, made.Error);
-        var photo = await Generator().HandleAsync(made.Value.Id, TestImages.Create(1280, 960), null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, null), CancellationToken.None);
-        var refusedTheirs = await create.HandleAsync("", RoomType.Bedroom, 4, 4, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, true, null, theirs.Id, null, null, CancellationToken.None);
-        var refusedFull = await create.HandleAsync("", RoomType.Bedroom, 4, 4, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, true, null, full.Id, null, null, CancellationToken.None);
+        var photo = await Generator().HandleAsync(made.Value.Id, new PlanPhotoRequest(TestImages.Create(1280, 960), PhotoStyle.AsBuilt), new PhotoRun(null, null), CancellationToken.None);
+        var refusedTheirs = await create.HandleAsync(new NewPlan("", RoomType.Bedroom, 4, 4, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, true, DesignId: theirs.Id), CancellationToken.None);
+        var refusedFull = await create.HandleAsync(new NewPlan("", RoomType.Bedroom, 4, 4, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, true, DesignId: full.Id), CancellationToken.None);
 
         // The plan is the design's from the start, and its first photo's room goes there (not into a design of its own).
         Assert.Equal(design.Id, made.Value.DesignId);
@@ -285,9 +285,9 @@ public class PlanTests
 
         _plans.Add(plan);
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [Sofa()], Now);
-        var corrected = (await generate.HandleAsync(plan.Id, guide, masks, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, null), CancellationToken.None))!.Value;
-        var kept = (await generate.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, null), CancellationToken.None))!.Value;
-        var tooLarge = await generate.HandleAsync(plan.Id, guide, new byte[DesignApp.Application.Constants.Builder.MaxMasksBytes + 1], PhotoStyle.AsBuilt, null, null, null, null,
+        var corrected = (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, MasksPng: masks), new PhotoRun(null, null), CancellationToken.None))!.Value;
+        var kept = (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt), new PhotoRun(null, null), CancellationToken.None))!.Value;
+        var tooLarge = await generate.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, MasksPng: new byte[DesignApp.Application.Constants.Builder.MaxMasksBytes + 1]),
             new PhotoRun(null, null), CancellationToken.None);
         var red = Pixel(_storage.Files[corrected.PhotoKey].Content, 0.25, 0.25);
         var blue = Pixel(_storage.Files[corrected.PhotoKey].Content, 0.75, 0.75);
@@ -341,39 +341,39 @@ public class PlanTests
         var generate = Generator();
         var guide = TestImages.Create(1280, 960);
 
-        Assert.Equal(DesignApp.Application.Constants.Messages.EmptyPlan, (await generate.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, null), CancellationToken.None))!.Error);
+        Assert.Equal(DesignApp.Application.Constants.Messages.EmptyPlan, (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt), new PhotoRun(null, null), CancellationToken.None))!.Error);
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [Sofa()], Now);
-        Assert.Equal(DesignApp.Application.Constants.Messages.GuideImage, (await generate.HandleAsync(plan.Id, [], null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, null), CancellationToken.None))!.Error);
-        Assert.Equal(DesignApp.Application.Constants.Messages.UnknownPhotoStyle, (await generate.HandleAsync(plan.Id, guide, null, (PhotoStyle)99, null, null, null, null, new PhotoRun(null, null), CancellationToken.None))!.Error);
+        Assert.Equal(DesignApp.Application.Constants.Messages.GuideImage, (await generate.HandleAsync(plan.Id, new PlanPhotoRequest([], PhotoStyle.AsBuilt), new PhotoRun(null, null), CancellationToken.None))!.Error);
+        Assert.Equal(DesignApp.Application.Constants.Messages.UnknownPhotoStyle, (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(guide, (PhotoStyle)99), new PhotoRun(null, null), CancellationToken.None))!.Error);
         Assert.Equal(DesignApp.Application.Constants.Messages.PhotoInstructions,
-            (await generate.HandleAsync(plan.Id, guide, null, PhotoStyle.Boho, new string('x', 501), null, null, null, new PhotoRun(null, null), CancellationToken.None))!.Error);
+            (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.Boho, Instructions: new string('x', 501)), new PhotoRun(null, null), CancellationToken.None))!.Error);
 
-        var made = await generate.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, null), CancellationToken.None);
+        var made = await generate.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt), new PhotoRun(null, null), CancellationToken.None);
 
         Assert.True(made!.Succeeded, made.Error);
         var room = made.Value;
 
         Assert.Equal((AiMode.Fake, 1280), (room.AiMode, room.Width));
         Assert.True(_storage.Files.ContainsKey(room.PhotoKey));
-        Assert.Null(await Generator("someone-else").HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, null), CancellationToken.None));
+        Assert.Null(await Generator("someone-else").HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt), new PhotoRun(null, null), CancellationToken.None));
 
         // One call, decorations or not: the 3D view and the prompt, which names each object's decorations with it.
         var images = new RecordingImageGenerator();
         var cushioned = new PlanItem("sofa", ItemShape.Sofa, 200, 80, 220, 95, 85, 0, HexColor.Parse("#8A8580"), decorations: new ItemDecorations(["cushions", "throw blanket"]));
 
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [cushioned], Now);
-        Assert.True((await Generator(images: images).HandleAsync(plan.Id, guide, null, PhotoStyle.Boho, null, null, null, null, new PhotoRun(null, null), CancellationToken.None))!.Succeeded);
+        Assert.True((await Generator(images: images).HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.Boho), new PhotoRun(null, null), CancellationToken.None))!.Succeeded);
         var (image, prompt, seed, boxes) = Assert.Single(images.Calls);
 
         Assert.Null(boxes);
         Assert.Same(guide, image);
         Assert.Null(seed);
         // A seed makes the photo repeatable, for comparing changes fairly; it can't be negative.
-        Assert.True((await Generator(images: images).HandleAsync(plan.Id, guide, null, PhotoStyle.Boho, null, 42, null, null, new PhotoRun(null, null), CancellationToken.None))!.Succeeded);
+        Assert.True((await Generator(images: images).HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.Boho, Seed: 42), new PhotoRun(null, null), CancellationToken.None))!.Succeeded);
         Assert.Equal(42, images.Calls[^1].Seed);
         // Object boxes go to the image model with each object described with its real size and how this view sees it (so
         // it isn't drawn to fill a box seen at an angle); boxes off the plan or the picture are refused.
-        Assert.True((await Generator(images: images).HandleAsync(plan.Id, guide, null, PhotoStyle.Boho, null, null, [new ItemBox(0, 0.1, 0.4, 0.6, 0.9)], null, new PhotoRun(null, null), CancellationToken.None))!.Succeeded);
+        Assert.True((await Generator(images: images).HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.Boho, Boxes: [new ItemBox(0, 0.1, 0.4, 0.6, 0.9)]), new PhotoRun(null, null), CancellationToken.None))!.Succeeded);
         var box = Assert.Single(images.Calls[^1].Boxes!);
 
         Assert.Equal(("object1", "warm grey (#8A8580) sofa, 220 by 95 cm, facing the camera, decorated with cushions and throw blanket", 0.1, 0.9),
@@ -381,19 +381,19 @@ public class PlanTests
 
         foreach (var bad in new[] { new ItemBox(1, 0.1, 0.4, 0.6, 0.9), new ItemBox(0, 0.6, 0.4, 0.1, 0.9), new ItemBox(0, -0.1, 0.4, 0.6, 1.2) })
         {
-            Assert.Equal(DesignApp.Application.Constants.Messages.PhotoBoxes, (await generate.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, null, [bad], null, new PhotoRun(null, null), CancellationToken.None))!.Error);
+            Assert.Equal(DesignApp.Application.Constants.Messages.PhotoBoxes, (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, Boxes: [bad]), new PhotoRun(null, null), CancellationToken.None))!.Error);
         }
 
-        Assert.Equal(DesignApp.Application.Constants.Messages.PhotoSeed, (await generate.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, -1, null, null, new PhotoRun(null, null), CancellationToken.None))!.Error);
+        Assert.Equal(DesignApp.Application.Constants.Messages.PhotoSeed, (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, Seed: -1), new PhotoRun(null, null), CancellationToken.None))!.Error);
         Assert.Contains("facing the camera, decorated with cushions and throw blanket", prompt, StringComparison.Ordinal);
         // A photo of another view (several can be made at once) is written from that view, and the plan keeps its own.
-        Assert.True((await Generator(images: images).HandleAsync(plan.Id, guide, null, PhotoStyle.Boho, null, null, null, new PlanShot((int)PlanWall.Front, ViewCorner.Left), new PhotoRun(null, null), CancellationToken.None))!.Succeeded);
+        Assert.True((await Generator(images: images).HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.Boho, Shot: new PlanShot((int)PlanWall.Front, ViewCorner.Left)), new PhotoRun(null, null), CancellationToken.None))!.Succeeded);
         Assert.Contains("near left corner", images.Calls[^1].Prompt, StringComparison.Ordinal);
         Assert.Equal((0, ViewCorner.None), (plan.View, plan.Corner));
 
         foreach (var bad in new[] { new PlanShot(4, ViewCorner.None), new PlanShot(-1, ViewCorner.None), new PlanShot(0, (ViewCorner)9) })
         {
-            Assert.Equal(DesignApp.Application.Constants.Messages.PhotoShot, (await generate.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, null, null, bad, new PhotoRun(null, null), CancellationToken.None))!.Error);
+            Assert.Equal(DesignApp.Application.Constants.Messages.PhotoShot, (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, Shot: bad), new PhotoRun(null, null), CancellationToken.None))!.Error);
         }
     }
 
@@ -409,9 +409,8 @@ public class PlanTests
 
         _plans.Add(plan);
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [Sofa()], Now);
-        var first = (await Generator(images: images).HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7, [there], null, new PhotoRun(null, "back"), CancellationToken.None))!.Value;
-        var second = await Generator(images: images).HandleAsync(plan.Id, otherView, null, PhotoStyle.AsBuilt, null, 7,
-            [here], new PlanShot((int)PlanWall.Front, ViewCorner.None), new PhotoRun(first.Id, "front", null, [there]), CancellationToken.None);
+        var first = (await Generator(images: images).HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, Seed: 7, Boxes: [there]), new PhotoRun(null, "back"), CancellationToken.None))!.Value;
+        var second = await Generator(images: images).HandleAsync(plan.Id, new PlanPhotoRequest(otherView, PhotoStyle.AsBuilt, Seed: 7, Boxes: [here], Shot: new PlanShot((int)PlanWall.Front, ViewCorner.None)), new PhotoRun(first.Id, "front", null, [there]), CancellationToken.None);
         var copied = Assert.Single(images.Calls[1].Boxes!);
 
         // The first photo has no reference; the second takes the first as it was made, and copies the sofa from its box there.
@@ -424,8 +423,7 @@ public class PlanTests
         Assert.DoesNotContain("second image", images.Calls[0].Prompt, StringComparison.Ordinal);
         Assert.Equal(7, images.Calls[1].Seed);
         // Reference boxes off the plan are refused like the others.
-        Assert.Equal(DesignApp.Application.Constants.Messages.PhotoBoxes, (await Generator(images: images).HandleAsync(plan.Id, otherView, null, PhotoStyle.AsBuilt, null, null,
-            [here], null, new PhotoRun(first.Id, "bad", null, [new ItemBox(3, 0.1, 0.1, 0.2, 0.2)]), CancellationToken.None))!.Error);
+        Assert.Equal(DesignApp.Application.Constants.Messages.PhotoBoxes, (await Generator(images: images).HandleAsync(plan.Id, new PlanPhotoRequest(otherView, PhotoStyle.AsBuilt, Boxes: [here]), new PhotoRun(first.Id, "bad", null, [new ItemBox(3, 0.1, 0.1, 0.2, 0.2)]), CancellationToken.None))!.Error);
     }
 
     [Fact]
@@ -439,10 +437,9 @@ public class PlanTests
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [Sofa()], Now);
         var exact = PlanPrompt.Write(plan);
         var realistic = PlanPrompt.Write(plan, look: PhotoLook.Realistic);
-        var first = (await Generator(images: images).HandleAsync(plan.Id, TestImages.Create(1280, 960), null, PhotoStyle.AsBuilt, null, null, [here], null,
+        var first = (await Generator(images: images).HandleAsync(plan.Id, new PlanPhotoRequest(TestImages.Create(1280, 960), PhotoStyle.AsBuilt, Boxes: [here]),
             new PhotoRun(null, "back", Look: PhotoLook.Realistic), CancellationToken.None))!.Value;
-        var second = await Generator(images: images).HandleAsync(plan.Id, TestImages.Create(1024, 768), null, PhotoStyle.AsBuilt, null, null, [here],
-            new PlanShot((int)PlanWall.Front, ViewCorner.None), new PhotoRun(first.Id, "front", null, [here], PhotoLook.Realistic), CancellationToken.None);
+        var second = await Generator(images: images).HandleAsync(plan.Id, new PlanPhotoRequest(TestImages.Create(1024, 768), PhotoStyle.AsBuilt, Boxes: [here], Shot: new PlanShot((int)PlanWall.Front, ViewCorner.None)), new PhotoRun(first.Id, "front", null, [here], PhotoLook.Realistic), CancellationToken.None);
 
         // The colors are named without their codes, and the 3D view is only a layout sketch, never "the render".
         Assert.Contains("(#", exact, StringComparison.Ordinal);
@@ -473,9 +470,9 @@ public class PlanTests
 
         _plans.Add(plan);
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [Sofa(), shelf], Now);
-        var first = (await generator.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7, [sofa, bookcase], null,
+        var first = (await generator.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, Seed: 7, Boxes: [sofa, bookcase]),
             new PhotoRun(null, "back", Look: PhotoLook.Realistic, ProductReferences: true), CancellationToken.None))!.Value;
-        var second = await generator.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7, [target], later,
+        var second = await generator.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, Seed: 7, Boxes: [target], Shot: later),
             new PhotoRun(first.Id, "side", ReferenceBoxes: [sofa, bookcase], Look: PhotoLook.Realistic, ProductReferences: true), CancellationToken.None);
         var copied = Assert.Single(images.Calls[1].Boxes!);
 
@@ -489,16 +486,14 @@ public class PlanTests
         using var sheet = SkiaSharp.SKBitmap.Decode(images.References[1]!);
         Assert.Equal((256, 256), (sheet.Width, sheet.Height));
 
-        var fallback = await generator.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7, [target], later,
-            new PhotoRun(first.Id, "crop at edge", ReferenceBoxes: [sofa with { Left = 0 }, bookcase], Look: PhotoLook.Realistic, ProductReferences: true),
-            CancellationToken.None);
+        var fallback = await generator.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, Seed: 7, Boxes: [target], Shot: later),
+            new PhotoRun(first.Id, "crop at edge", ReferenceBoxes: [sofa with { Left = 0 }, bookcase], Look: PhotoLook.Realistic, ProductReferences: true), CancellationToken.None);
 
         Assert.True(fallback!.Succeeded, fallback.Error);
         Assert.Null(images.References[2]);
         Assert.Null(Assert.Single(images.Calls[2].Boxes!).FromReference);
         Assert.DoesNotContain("contact sheet", images.Calls[2].Prompt, StringComparison.Ordinal);
-        var blocked = await generator.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7,
-            [target, bookcase with { Occluded = true }], later,
+        var blocked = await generator.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, Seed: 7, Boxes: [target, bookcase with { Occluded = true }], Shot: later),
             new PhotoRun(first.Id, "blocked shelf", ReferenceBoxes: [sofa, bookcase], Look: PhotoLook.Realistic), CancellationToken.None);
 
         Assert.True(blocked!.Succeeded, blocked.Error);
@@ -555,12 +550,10 @@ public class PlanTests
         _plans.Add(plan);
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [item], Now);
 
-        var first = await generator.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7, [firstBox],
-            new PlanShot((int)PlanWall.Back, ViewCorner.None), new PhotoRun(null, "straight", Look: PhotoLook.Realistic), CancellationToken.None);
+        var first = await generator.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, Seed: 7, Boxes: [firstBox], Shot: new PlanShot((int)PlanWall.Back, ViewCorner.None)), new PhotoRun(null, "straight", Look: PhotoLook.Realistic), CancellationToken.None);
 
         Assert.True(first!.Succeeded, first.Error);
-        var second = await generator.HandleAsync(plan.Id, guide, null, PhotoStyle.AsBuilt, null, 7, [cornerBox],
-            new PlanShot((int)PlanWall.Back, ViewCorner.Right),
+        var second = await generator.HandleAsync(plan.Id, new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, Seed: 7, Boxes: [cornerBox], Shot: new PlanShot((int)PlanWall.Back, ViewCorner.Right)),
             new PhotoRun(first.Value.Id, "corner", ReferenceBoxes: [firstBox], Look: PhotoLook.Realistic), CancellationToken.None);
 
         Assert.True(second!.Succeeded, second.Error);
@@ -580,11 +573,11 @@ public class PlanTests
     public void A_photograph_preserves_the_visible_construction_presets(PhotoLook look)
     {
         var plan = NewPlan();
-        var rug = new PlanItem("rug", ItemShape.Rug, 200, 245, 220, 270, 1, 0, Floor, style: ObjectStyle.DiamondRug);
-        var shelf = new PlanItem("bookshelf", ItemShape.Box, 60, 45, 80, 35, 185, 0, Floor, style: ObjectStyle.AsymmetricBookcase);
-        var plant = new PlanItem("potted plant", ItemShape.Plant, 330, 55, 55, 55, 105, 0, Wall, style: ObjectStyle.RaisedPlanter);
-        var tv = new PlanItem("wall TV", ItemShape.Picture, 215, 0, 115, 5, 65, 0, Wall, (int)PlanWall.Back, 105, style: ObjectStyle.SoundbarScreen);
-        var hidden = new PlanItem("wall clock", ItemShape.Picture, 180, 0, 30, 3, 30, 0, Wall, (int)PlanWall.Front, 140, style: ObjectStyle.RomanClock);
+        var rug = new PlanItem("rug", ItemShape.Rug, 200, 245, 220, 270, 1, 0, Floor, style: Styles.DiamondRug);
+        var shelf = new PlanItem("bookshelf", ItemShape.Box, 60, 45, 80, 35, 185, 0, Floor, style: Styles.AsymmetricBookcase);
+        var plant = new PlanItem("potted plant", ItemShape.Plant, 330, 55, 55, 55, 105, 0, Wall, style: Styles.RaisedPlanter);
+        var tv = new PlanItem("wall TV", ItemShape.Picture, 215, 0, 115, 5, 65, 0, Wall, (int)PlanWall.Back, 105, style: Styles.SoundbarScreen);
+        var hidden = new PlanItem("wall clock", ItemShape.Picture, 180, 0, 30, 3, 30, 0, Wall, (int)PlanWall.Front, 140, style: Styles.RomanClock);
 
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [rug, shelf, plant, tv, hidden], Now);
         var prompt = PlanPrompt.Write(plan, look: look);
@@ -627,11 +620,11 @@ public class PlanTests
     {
         var plan = NewPlan();
         var cooker = new PlanItem("range cooker", ItemShape.Box, 85, 65, 90, 60, 90, 0,
-            Floor, style: ObjectStyle.GasCooker);
+            Floor, style: "GasCooker");
         var sink = new PlanItem("sink base cabinet with a double sink and tap", ItemShape.Box, 230, 65, 120, 60, 90, 0,
-            Wall, style: ObjectStyle.BridgeSink);
+            Wall, style: Styles.BridgeSink);
         var cabinet = new PlanItem("upper cabinets", ItemShape.WallBox, 120, 0, 120, 35, 70, 0,
-            Wall, (int)PlanWall.Back, 145, style: ObjectStyle.FlutedEdgeFront);
+            Wall, (int)PlanWall.Back, 145, style: "FlutedEdgeFront");
 
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [cooker, sink, cabinet], Now);
         var prompt = PlanPrompt.Write(plan, look: look);
@@ -648,16 +641,16 @@ public class PlanTests
     {
         var plan = NewPlan();
         var upper = new PlanItem("upper cabinet", ItemShape.WallBox, 120, 0, 60, 35, 70, 0,
-            Wall, (int)PlanWall.Back, 145, style: ObjectStyle.HandlelessFront);
+            Wall, (int)PlanWall.Back, 145, style: Styles.HandlelessFront);
         var slab = new PlanItem("full-height marble slab wall", ItemShape.WallBox, 280, 0, 140, 2, 155, 0,
             Wall, (int)PlanWall.Back, 92);
         var stool = new PlanItem("horseshoe-back bar stool with oak legs", ItemShape.Chair, 260, 145, 50, 50, 100, 0,
-            Floor, style: ObjectStyle.BoxFrameStool);
+            Floor, style: Styles.BoxFrameStool);
         var sink = new PlanItem("sink base cabinet with a double sink and tap", ItemShape.Box, 85, 65, 120, 60, 90, 0,
-            Wall, style: ObjectStyle.BridgeSink);
+            Wall, style: Styles.BridgeSink);
         var pillar = new PlanItem("square pillar", ItemShape.Box, 185, 140, 35, 35, 260, 0, Wall);
         var shelf = new PlanItem("floating shelf with books", ItemShape.WallBox, 320, 0, 90, 22, 4, 0,
-            Wall, (int)PlanWall.Back, 150, style: ObjectStyle.TierShelf);
+            Wall, (int)PlanWall.Back, 150, style: Styles.TierShelf);
 
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [upper, slab, stool, sink, pillar, shelf], Now);
         var prompt = PlanPrompt.Write(plan, look: PhotoLook.Realistic);
@@ -676,7 +669,7 @@ public class PlanTests
     public void A_side_on_bookcase_keeps_its_side_panel_instead_of_showing_the_front()
     {
         var plan = NewPlan();
-        var shelf = new PlanItem("bookshelf", ItemShape.Box, 200, 125, 80, 35, 185, 90, Floor, style: ObjectStyle.AsymmetricBookcase);
+        var shelf = new PlanItem("bookshelf", ItemShape.Box, 200, 125, 80, 35, 185, 90, Floor, style: Styles.AsymmetricBookcase);
 
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [shelf], Now);
         var prompt = PlanPrompt.Write(plan, look: PhotoLook.Realistic);
@@ -691,9 +684,9 @@ public class PlanTests
     {
         var plan = NewPlan();
         var spotlights = new PlanItem("row of recessed spotlights", ItemShape.Spotlight, 200, 190, 240, 1, 4, 0,
-            Wall, style: ObjectStyle.BaffleSpot);
+            Wall, style: "BaffleSpot");
         var niche = new PlanItem("wall niche with shelves", ItemShape.Niche, 110, 0, 60, 12, 70, 0,
-            Wall, (int)PlanWall.Back, 118, style: ObjectStyle.LinedNiche);
+            Wall, (int)PlanWall.Back, 118, style: Styles.LinedNiche);
 
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [spotlights, niche], Now);
         var prompt = PlanPrompt.Write(plan, look: PhotoLook.Realistic);
@@ -864,8 +857,8 @@ public class PlanTests
     {
         var create = new CreatePlan(_plans, new FixedUser("user-1"), new FixedClock(Now), new EmbeddedObjectCatalog(), new PlanDesigns(_designs, _plans, new FixedClock(Now)));
 
-        var furnished = (await create.HandleAsync("", RoomType.Bedroom, 4, 4, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, true, null, null, null, null, CancellationToken.None)).Value;
-        var empty = (await create.HandleAsync("", RoomType.Bedroom, 4, 4, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, false, null, null, null, null, CancellationToken.None)).Value;
+        var furnished = (await create.HandleAsync(new NewPlan("", RoomType.Bedroom, 4, 4, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, true), CancellationToken.None)).Value;
+        var empty = (await create.HandleAsync(new NewPlan("", RoomType.Bedroom, 4, 4, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, false), CancellationToken.None)).Value;
 
         Assert.Contains(furnished.Items, i => i.Shape == ItemShape.Bed);
         Assert.Empty(empty.Items);
@@ -890,9 +883,9 @@ public class PlanTests
     [Fact]
     public void Bedroom_construction_is_stored_and_worded_for_the_photo_and_panorama()
     {
-        var bed = new PlanItem("double bed", ItemShape.Bed, 175, 140, 160, 210, 100, 0, Floor, style: ObjectStyle.ChannelBed);
-        var wardrobe = new PlanItem("wardrobe", ItemShape.Box, 300, 60, 120, 60, 220, 0, Wall, style: ObjectStyle.MirrorWardrobe);
-        var dresser = new PlanItem("chest of drawers", ItemShape.Box, 70, 50, 95, 45, 80, 0, Floor, style: ObjectStyle.SplitDrawers);
+        var bed = new PlanItem("double bed", ItemShape.Bed, 175, 140, 160, 210, 100, 0, Floor, style: "ChannelBed");
+        var wardrobe = new PlanItem("wardrobe", ItemShape.Box, 300, 60, 120, 60, 220, 0, Wall, style: "MirrorWardrobe");
+        var dresser = new PlanItem("chest of drawers", ItemShape.Box, 70, 50, 95, 45, 80, 0, Floor, style: "SplitDrawers");
         IReadOnlyList<PlanItem> items = [bed, wardrobe, dresser];
         var json = (string)PlanItemsJson.Converter.ConvertToProvider(items)!;
         var back = (IReadOnlyList<PlanItem>)PlanItemsJson.Converter.ConvertFromProvider(json)!;

@@ -25,6 +25,36 @@ else in the repo. They apply to both repos.
   Infrastructure `Objects/`, test `TestDoubles/`, web `src/components/`, e2e `e2e/ff.mjs`). Before reporting, scan the
   changed code for duplication with `npx jscpd` (min 40 tokens, 5 lines; migrations excluded).
 - Keep each file's line endings and byte-order mark as they were.
+- Another agent may be working in the same folders at the same time. Before editing a file, check `git status` and
+  `git diff` for changes you didn't make; work around them, never revert them, and commit only your own hunks.
+
+## Keeping the code clean
+
+These come from a code review of both repos. Follow them in new code, and fix them in code you touch.
+
+- **Catalog knowledge is data, not code.** A catalog value (an object style, a preset, a model's numbers) is an entry
+  in a data file, never a new enum value plus `switch` arms in several files. The object styles live in
+  `src/DesignApp.Domain/Data/object-styles.json` (read by `ObjectStyles`): adding one is an entry there, its name in
+  the web app's `OBJECT_STYLES` and its 3D model. Code names only the styles it treats specially, in
+  `Constants.Styles`, and a unit test checks they exist in the file.
+- **Never depend on declaration order.** No `>=` or `<` on an enum, and no "everything after X in the list" rule: say
+  it with a flag or a group in the data (`designStyles`, `pieceStyles`, `constructionStyles`).
+- **Small units.** A function or method stays under about 80 lines and a code file under about 600 (data, constants
+  and catalog model files aside). A long `if` chain or `switch` over kinds of thing becomes a lookup table of small
+  functions or data, one per kind (as the `*-models.ts` files do per room).
+- **No magic strings for enums or styles**, in the web app too: compare against `src/lib/constants.ts`
+  (`OBJECT_STYLES`, `ITEM_SHAPE`...) or `Constants`, never `item.style === "TrackArms"`.
+- **Short parameter lists.** More than about 6 parameters becomes a request record (like `PhotoRun`). A use case
+  whose checks fill a screen moves them to one validation method or record.
+- **Names say what a thing does now.** Rename when the meaning grows (a rate-limit policy that guards every paid AI
+  call isn't "removals").
+- **One job per file.** A page composes; its hooks and helpers go in its feature folder. A feature folder past about
+  40 files gets subfolders by kind.
+- **Pure logic gets unit tests** (geometry, outlines, prompt text, store reducers), in the web app too.
+- **Refactors keep behaviour.** Before moving logic, capture its output for every case (for example the prompt of
+  every style) and compare it after the change: it must be identical unless the user asked for a change.
+- **Packages:** keep the Microsoft packages on one .NET servicing version. When NuGet's audit fails the build (a
+  security advisory), move them all to the patched version instead of turning the audit off.
 
 ## Testing (the user's way)
 

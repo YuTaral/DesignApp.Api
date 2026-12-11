@@ -61,7 +61,7 @@ internal static class RoomEndpoints
             .WithName("ChangeRoomTake")
             .WithSummary("Has the room's AI make a new version of one of its photos with a change in the user's words (`instructions`).")
             .WithDescription("The new photo is added to the room's photos; the room's own photo stays as it is. With the real AI this is a paid call, so it is rate-limited.")
-            .RequireRateLimiting(Constants.RateLimits.RemovalsPolicy);
+            .RequireRateLimiting(Constants.RateLimits.PaidAiPolicy);
 
         rooms.MapPost(Constants.Routes.RoomTakeChoice, ChooseTakeAsync)
             .WithName("ChooseRoomTake")
@@ -79,7 +79,7 @@ internal static class RoomEndpoints
                 "objects are moved apart and wall-side furniture is pushed against its wall. Objects that fit nowhere are left out and listed. " +
                 "The plan is linked to the room. With the real AI it is one Claude call. An optional body names the design its photos go into: " +
                 "`designId` (one of the user's designs with room for another room), or a `newDesign` (`name`, `description`) made with the first photo.")
-            .RequireRateLimiting(Constants.RateLimits.RemovalsPolicy);
+            .RequireRateLimiting(Constants.RateLimits.PaidAiPolicy);
 
         rooms.MapPost(Constants.Routes.RoomPlanDesign, SaveToPlanDesignAsync)
             .WithName("SaveRoomToPlanDesign")

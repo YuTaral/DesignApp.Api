@@ -34,29 +34,13 @@ public sealed class GeneratePlanRoom(
 {
     /// <summary>Generates the photo and the room.</summary>
     /// <param name="planId">The plan.</param>
-    /// <param name="guidePng">The room's simple 3D view as the browser drew it (PNG).</param>
-    /// <param name="masksPng">
-    /// Which object or surface each pixel of the 3D view shows (see <see cref="IPhotoColors.Correct"/>), to correct the
-    /// photo's colors by; <c>null</c> to keep them as the image model made them.
-    /// </param>
-    /// <param name="style">The interior style of the photo.</param>
-    /// <param name="instructions">The user's own extra instructions for the AI, if any.</param>
-    /// <param name="seed">Makes the photo repeatable (see <see cref="IImageGenerator.GenerateAsync"/>); <c>null</c> for a random one.</param>
-    /// <param name="boxes">
-    /// Where each object is in the 3D view, as the browser drew it; the image model must keep each one in its box.
-    /// <c>null</c> to send none.
-    /// </param>
-    /// <param name="shot">
-    /// The view the photo is made from (the guide must be drawn from it); <c>null</c> for the room's own. The plan keeps
-    /// its own view either way.
-    /// </param>
+    /// <param name="request">The 3D view, style, instructions, seed, object boxes and shot the photo is made from.</param>
     /// <param name="run">The Generate run it belongs to, what it is, and the room it replaces, if any.</param>
     /// <param name="cancellationToken">Cancels the work.</param>
     /// <returns>The room, a failure the user can read, or <c>null</c> when the user has no such plan.</returns>
-    public async Task<Result<Room>?> HandleAsync(
-        Guid planId, byte[] guidePng, byte[]? masksPng, PhotoStyle style, string? instructions, int? seed, IReadOnlyList<ItemBox>? boxes,
-        PlanShot? shot, PhotoRun run, CancellationToken cancellationToken)
+    public async Task<Result<Room>?> HandleAsync(Guid planId, PlanPhotoRequest request, PhotoRun run, CancellationToken cancellationToken)
     {
+        var (guidePng, style, masksPng, instructions, seed, boxes, shot) = request;
         var plan = await plans.FindAsync(planId, currentUser.Id, cancellationToken);
 
         if (plan is null)

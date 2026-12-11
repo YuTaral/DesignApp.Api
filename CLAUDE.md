@@ -36,7 +36,8 @@ While the user's Visual Studio F5 run is active its `bin` folders are locked: bu
 - **Constants:** every fixed value (limits, durations, config keys, routes, cookie/header/table names,
   wire names, user-facing messages, and enums) lives in the project's root `Constants` class, in nested
   groups with a `Messages` group. Files using an enum add `using static DesignApp.<Layer>.Constants;`.
-  Exception: the real AI's tuning lives in the one-row `ai_settings` table (seeded from `Constants.Ai.Defaults`).
+  Exceptions: the real AI's tuning lives in the one-row `ai_settings` table (seeded from `Constants.Ai.Defaults`), and
+  the catalog's object styles in `Domain/Data/object-styles.json` (see AGENTS.md, Keeping the code clean).
 - **Block bodies for methods:** a method, local function or constructor uses `{ return ...; }`, never `=>`. Name an
   awaited or nested step in a local variable (`var outcome = await ...; return ToResponse(outcome, ...);`) so no
   line mixes an `await` with a mapping. Properties and lambdas may keep `=>`.
@@ -50,7 +51,7 @@ While the user's Visual Studio F5 run is active its `bin` folders are locked: bu
   for a single statement (`if (x is null)` / `{` / `return;` / `}`).
 - **One type per file**, named after it. Only `Objects/Result.cs` pairs `Result<T>` with its `Result` helper.
 - **Folders: Domain, Application and Api are grouped by type** (one folder per kind of class, not per entity):
-  - Domain: `Entities/`, `Objects/` (value objects and records), `Extensions/`, `Exceptions/`.
+  - Domain: `Entities/`, `Objects/` (value objects and records), `Extensions/`, `Exceptions/`, `Data/` (embedded data files).
   - Application: `Interfaces/` (every port), `UseCases/` (one sealed class per use case, in `Designs/`,
     `Plans/` or `Rooms/` by the entity it changes), `Objects/` (records, `StoredFile`, `Result`), `Helpers/` (shared pieces that aren't
     use cases, such as `RoomRemover`).

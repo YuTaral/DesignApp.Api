@@ -36,7 +36,7 @@ public class PhotoTakeTests
         var plan = Plan("user-1");
         var generate = Generator("user-1");
 
-        var first = await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "Back wall, from the middle"), CancellationToken.None);
+        var first = await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "Back wall, from the middle"), CancellationToken.None);
         var room = first!.Value;
         var firstTake = Assert.Single(_rooms.Takes);
 
@@ -46,7 +46,7 @@ public class PhotoTakeTests
         Assert.Equal(_storage.Files[firstTake.Key].Content, _storage.Files[room.PhotoKey].Content);
 
         // The run's other photos go into the same room; the room keeps its photo.
-        var second = await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(room.Id, "Right wall"), CancellationToken.None);
+        var second = await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(room.Id, "Right wall"), CancellationToken.None);
 
         Assert.Same(room, second!.Value);
         Assert.Equal(2, _rooms.Takes.Count);
@@ -57,9 +57,9 @@ public class PhotoTakeTests
         var other = Plan("user-1");
 
         Assert.Equal(DesignApp.Application.Constants.Messages.NotThisPlansRoom,
-            (await generate.HandleAsync(other.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(room.Id, null), CancellationToken.None))!.Error);
+            (await generate.HandleAsync(other.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(room.Id, null), CancellationToken.None))!.Error);
         Assert.Equal(DesignApp.Application.Constants.Messages.PhotoNote,
-            (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, new string('x', 501)), CancellationToken.None))!.Error);
+            (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, new string('x', 501)), CancellationToken.None))!.Error);
     }
 
     [Fact]
@@ -68,8 +68,8 @@ public class PhotoTakeTests
         var plan = Plan("user-1");
         var generate = Generator("user-1");
 
-        var own = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "own"), CancellationToken.None))!.Value;
-        var chosen = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "chosen", Ai: AiMode.Real), CancellationToken.None))!.Value;
+        var own = (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "own"), CancellationToken.None))!.Value;
+        var chosen = (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "chosen", Ai: AiMode.Real), CancellationToken.None))!.Value;
 
         Assert.Equal(plan.AiMode, own.AiMode);
         Assert.Equal(AiMode.Real, chosen.AiMode);
@@ -81,8 +81,8 @@ public class PhotoTakeTests
         var plan = Plan("user-1");
         var generate = Generator("user-1");
 
-        var one = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "one"), CancellationToken.None))!.Value;
-        var two = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "two"), CancellationToken.None))!.Value;
+        var one = (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "one"), CancellationToken.None))!.Value;
+        var two = (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "two"), CancellationToken.None))!.Value;
         var design = Assert.Single(_designs.All);
 
         Assert.Equal(design.Id, plan.DesignId);
@@ -100,7 +100,7 @@ public class PhotoTakeTests
         var guest = GuestIds.New();
         var guestPlan = Plan(guest);
 
-        Assert.True((await Generator(guest).HandleAsync(guestPlan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, ""), CancellationToken.None))!.Succeeded);
+        Assert.True((await Generator(guest).HandleAsync(guestPlan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, ""), CancellationToken.None))!.Succeeded);
         Assert.Null(guestPlan.DesignId);
         Assert.Single(_designs.All);
     }
@@ -111,11 +111,11 @@ public class PhotoTakeTests
         var plan = Plan("user-1");
         var generate = Generator("user-1");
 
-        var one = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "one"), CancellationToken.None))!.Value;
-        var two = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "two"), CancellationToken.None))!.Value;
+        var one = (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "one"), CancellationToken.None))!.Value;
+        var two = (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "two"), CancellationToken.None))!.Value;
         var oldFiles = _rooms.Takes.Where(t => t.RoomId == one.Id).Select(t => t.Key).Append(one.PhotoKey).ToList();
         var design = Assert.Single(_designs.All);
-        var three = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "three", one.Id), CancellationToken.None))!.Value;
+        var three = (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "three", one.Id), CancellationToken.None))!.Value;
 
         // The new room is where the old one was; the old room and its files are gone.
         Assert.Equal([three.Id, two.Id], design.Rooms.Select(r => r.RoomId));
@@ -125,20 +125,20 @@ public class PhotoTakeTests
 
         // A room gone already, or another plan's, is refused before any photo is made.
         var other = Plan("user-1");
-        var otherRoom = (await generate.HandleAsync(other.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "other"), CancellationToken.None))!.Value;
+        var otherRoom = (await generate.HandleAsync(other.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "other"), CancellationToken.None))!.Value;
         var made = _rooms.Takes.Count;
 
         Assert.Equal(DesignApp.Application.Constants.Messages.ReplacedRoomMissing,
-            (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "again", one.Id), CancellationToken.None))!.Error);
+            (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "again", one.Id), CancellationToken.None))!.Error);
         Assert.Equal(DesignApp.Application.Constants.Messages.NotThisPlansRoom,
-            (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "theirs", otherRoom.Id), CancellationToken.None))!.Error);
+            (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "theirs", otherRoom.Id), CancellationToken.None))!.Error);
         Assert.Equal(made, _rooms.Takes.Count);
     }
 
     [Fact]
     public async Task A_change_makes_a_new_photo_of_the_room_from_the_one_changed()
     {
-        var room = (await Generator("user-1").HandleAsync(Plan("user-1").Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "view"), CancellationToken.None))!.Value;
+        var room = (await Generator("user-1").HandleAsync(Plan("user-1").Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "view"), CancellationToken.None))!.Value;
         var images = new RecordingImageGenerator();
         var change = new ChangeRoomTake(_rooms, new FixedUser("user-1"), Ai(images), Takes());
         var original = Assert.Single(_rooms.Takes);
@@ -162,9 +162,9 @@ public class PhotoTakeTests
     {
         var plan = Plan("user-1");
         var generate = Generator("user-1");
-        var room = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "one"), CancellationToken.None))!.Value;
+        var room = (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "one"), CancellationToken.None))!.Value;
 
-        await generate.HandleAsync(plan.Id, TestImages.Create(1600, 900), null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(room.Id, "two"), CancellationToken.None);
+        await generate.HandleAsync(plan.Id, new PlanPhotoRequest(TestImages.Create(1600, 900), PhotoStyle.AsBuilt), new PhotoRun(room.Id, "two"), CancellationToken.None);
         var (first, second) = (_rooms.Takes[0], _rooms.Takes[1]);
         var delete = new DeleteRoomTake(_rooms, new FixedUser("user-1"), Takes(), _storage, NullLogger<DeleteRoomTake>.Instance);
 
@@ -190,10 +190,10 @@ public class PhotoTakeTests
     {
         var plan = Plan("user-1");
         var generate = Generator("user-1");
-        var room = (await generate.HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "one"), CancellationToken.None))!.Value;
+        var room = (await generate.HandleAsync(plan.Id, new PlanPhotoRequest(_guide, PhotoStyle.AsBuilt), new PhotoRun(null, "one"), CancellationToken.None))!.Value;
         var wide = TestImages.Create(1600, 900);
 
-        await generate.HandleAsync(plan.Id, wide, null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(room.Id, "two"), CancellationToken.None);
+        await generate.HandleAsync(plan.Id, new PlanPhotoRequest(wide, PhotoStyle.AsBuilt), new PhotoRun(room.Id, "two"), CancellationToken.None);
         var second = _rooms.Takes[1];
         var choose = new ChooseRoomTake(_rooms, new FixedUser("user-1"), Takes());
         var set = room.PhotoSetId;

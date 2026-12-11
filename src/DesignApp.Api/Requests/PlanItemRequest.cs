@@ -31,5 +31,5 @@ namespace DesignApp.Api.Requests;
 /// <param name="Kitchen">A fitted kitchen's modules (base units, appliances and wall cabinets side by side); null for everything else.</param>
 public sealed record PlanItemRequest(string? Label, ItemShape Shape, double X, double Y, double Width, double Depth, double Height, int Rotation, string? Color,
     int? Wall = null, double Elevation = 0, ItemForm Form = ItemForm.Standard, ItemPartsRequest? Parts = null, IReadOnlyList<string>? Decorations = null,
-    string? Material = null, WindowCoveringRequest? Covering = null, WorktopRequest? Worktop = null, bool? Lit = null, Sheen? Sheen = null, ObjectStyle? Style = null, Guid? ProductId = null,
+    string? Material = null, WindowCoveringRequest? Covering = null, WorktopRequest? Worktop = null, bool? Lit = null, Sheen? Sheen = null, string? Style = null, Guid? ProductId = null,
     KitchenRequest? Kitchen = null);

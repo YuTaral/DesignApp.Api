@@ -63,7 +63,7 @@ internal static class PlanItemsJson
     /// <param name="Kitchen">A fitted kitchen's modules (missing for everything else, and in older plans).</param>
     private sealed record StoredItem(string Label, ItemShape Shape, double X, double Y, double Width, double Depth, double Height, int Rotation, string Color,
         int? Wall = null, double Elevation = 0, ItemForm? Form = null, ItemParts? Parts = null, IReadOnlyList<string>? Decorations = null, string? Material = null,
-        StoredCovering? Covering = null, StoredWorktop? Worktop = null, bool? Lit = null, Sheen? Sheen = null, ObjectStyle? Style = null, Guid? ProductId = null,
+        StoredCovering? Covering = null, StoredWorktop? Worktop = null, bool? Lit = null, Sheen? Sheen = null, string? Style = null, Guid? ProductId = null,
         KitchenLayout? Kitchen = null)
     {
         /// <summary>The stored form of an object.</summary>

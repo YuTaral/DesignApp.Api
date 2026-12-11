@@ -74,8 +74,8 @@ public sealed record PlanItem
     /// <summary>How shiny it is; <c>null</c> when not said.</summary>
     public Sheen? Sheen { get; }
 
-    /// <summary>The chosen design style; null for the catalog appearance.</summary>
-    public ObjectStyle? Style { get; }
+    /// <summary>The chosen style (one of <see cref="ObjectStyles.Names"/>); null for the catalog appearance.</summary>
+    public string? Style { get; }
 
     /// <summary>The uploaded product (see <see cref="Entities.UploadedProduct"/>) it was made from, whose image is drawn on it; <c>null</c> for everything else.</summary>
     public Guid? ProductId { get; }
@@ -102,14 +102,14 @@ public sealed record PlanItem
     /// <param name="covering">A window's curtains or blinds; <c>null</c> for none, and for other objects.</param>
     /// <param name="worktop">A kitchen unit's worktop and backsplash; <c>null</c> for none, and for other objects.</param>
     /// <param name="lit">Whether a light is switched on; <c>null</c> to follow the time of day.</param>
-    /// <param name="style">The design style, if chosen.</param>
+    /// <param name="style">The style's name (one of <see cref="ObjectStyles.Names"/>, in any letter case), if chosen.</param>
     /// <param name="sheen">How shiny it is; <c>null</c> when not said.</param>
     /// <param name="productId">The uploaded product it was made from, if any.</param>
     /// <param name="kitchen">A fitted kitchen's modules, if it is one.</param>
     /// <exception cref="DomainException">The name, a side, the position, the shape, the turn, the wall, the outline, a part, the material or the kitchen is invalid.</exception>
     public PlanItem(string label, ItemShape shape, double x, double y, double width, double depth, double height, int rotation, HexColor color,
         int? wall = null, double elevation = 0, ItemForm form = ItemForm.Standard, ItemParts? parts = null, ItemDecorations? decorations = null,
-        string? material = null, WindowCovering? covering = null, Worktop? worktop = null, bool? lit = null, Sheen? sheen = null, ObjectStyle? style = null, Guid? productId = null,
+        string? material = null, WindowCovering? covering = null, Worktop? worktop = null, bool? lit = null, Sheen? sheen = null, string? style = null, Guid? productId = null,
         KitchenLayout? kitchen = null)
     {
         var made = (material ?? "").Trim();
@@ -184,7 +184,9 @@ public sealed record PlanItem
             throw new DomainException(Constants.Messages.PlanCeilingLight);
         }
 
-        if (style is { } design && !Enum.IsDefined(design))
+        var named = ObjectStyles.Find(style);
+
+        if (style is not null && named is null)
         {
             throw new DomainException(Constants.Messages.PlanObjectStyle);
         }
@@ -236,7 +238,7 @@ public sealed record PlanItem
         }
 
         (Wall, Elevation, Form, Parts, Decorations, Material) = (wall, elevation, form, parts, decorations ?? ItemDecorations.None, made);
-        (Covering, Worktop, Lit, Sheen, Style, ProductId, Kitchen) = (covering, worktop, lit, sheen, style, productId, kitchen);
+        (Covering, Worktop, Lit, Sheen, Style, ProductId, Kitchen) = (covering, worktop, lit, sheen, named, productId, kitchen);
     }
 
     /// <summary>Whether a zone's material is one of its kind's: a floor type for a floor area, a wall finish for a wall area.</summary>

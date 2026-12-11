@@ -57,7 +57,7 @@ internal static class PlanEndpoints
             .WithName("DescribePlanObject")
             .WithSummary("Turns a description of an object into one that can be placed, with its size and color (the AI; Claude Haiku when real).")
             .WithDescription("The object isn't added to the room: place it, then save the room. With the real AI this is a paid call, so it is rate-limited.")
-            .RequireRateLimiting(Constants.RateLimits.RemovalsPolicy);
+            .RequireRateLimiting(Constants.RateLimits.PaidAiPolicy);
         plans.MapPost(Constants.Routes.PlanPanorama, GeneratePanoramaAsync)
             .WithName("GeneratePlanPanorama")
             .WithSummary("Makes one 360-degree photo of the built room from its 360-degree 3D view (multipart field `guide`, a PNG twice as wide as it is tall) and returns the new room made from it.")
@@ -66,7 +66,7 @@ internal static class PlanEndpoints
                 "which brings the photo's colors back to the room as planned). The room's photo is the view straight ahead, cut from " +
                 "the 360-degree photo; more views are saved from it without AI. With the real AI this is paid (a 4K photo), so it is rate-limited.")
             .DisableAntiforgery() // the cookies are SameSite=Lax, so another site's form posts arrive without them
-            .RequireRateLimiting(Constants.RateLimits.RemovalsPolicy);
+            .RequireRateLimiting(Constants.RateLimits.PaidAiPolicy);
 
         plans.MapPost(Constants.Routes.PlanGenerate, GenerateAsync)
             .WithName("GeneratePlanRoom")
@@ -75,7 +75,7 @@ internal static class PlanEndpoints
                 "and `instructions` (the user's own words for the AI). Each object's decorations (such as cushions on a sofa) are named with it and drawn on it; nothing else is added. The prompt is written from the plan with every size and place; FLUX Kontext on fal.ai keeps the 3D view's layout. " +
                 "The new room waits for the user to start its analysis. With the real AI this is paid, so it is rate-limited.")
             .DisableAntiforgery() // the cookies are SameSite=Lax, so another site's form posts arrive without them
-            .RequireRateLimiting(Constants.RateLimits.RemovalsPolicy);
+            .RequireRateLimiting(Constants.RateLimits.PaidAiPolicy);
 
         return api;
     }
@@ -113,9 +113,10 @@ internal static class PlanEndpoints
             return problem;
         }
 
-        var created = await createPlan.HandleAsync(request.Name ?? "", request.RoomType, request.Width, request.Length, request.Height,
-            HexColor.Parse(request.WallColor ?? ""), HexColor.Parse(request.FloorColor ?? ""), request.FloorType, aiMode, request.Furnish, request.Finish?.ToDomain(),
-            request.DesignId, request.NewDesign?.ToDomain(), request.FloorTiles, cancellationToken);
+        var plan = new NewPlan(request.Name ?? "", request.RoomType, request.Width, request.Length, request.Height,
+            HexColor.Parse(request.WallColor ?? ""), HexColor.Parse(request.FloorColor ?? ""), request.FloorType, aiMode, request.Furnish,
+            request.Finish?.ToDomain(), request.DesignId, request.NewDesign?.ToDomain(), request.FloorTiles);
+        var created = await createPlan.HandleAsync(plan, cancellationToken);
 
         return created.Succeeded
             ? TypedResults.Created(Constants.Routes.PlanUrl(created.Value.Id), PlanResponse.From(created.Value))
@@ -287,7 +288,8 @@ internal static class PlanEndpoints
         var bytes = await ReadAllAsync(guide, cancellationToken);
         var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
         var run = new PhotoRun(roomId, note, replaces, inReference, photoLook, productReferences == true, aiMode);
-        var outcome = await generate.HandleAsync(id, bytes, masksBytes, photoStyle, instructions, seed, layout, shot, run, cancellationToken);
+        var request = new PlanPhotoRequest(bytes, photoStyle, masksBytes, instructions, seed, layout, shot);
+        var outcome = await generate.HandleAsync(id, request, run, cancellationToken);
 
         return ToRoomResult(outcome);
     }

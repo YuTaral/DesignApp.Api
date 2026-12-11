@@ -43,7 +43,7 @@ internal static class LibraryEndpoints
             .WithDescription("The photo is copied into a room of the visitor (deleted, like an upload, unless its photos go into a design) and read as by " +
                 "`POST /api/rooms/{id}/plan`, with the same optional body. An optional `ai` query (`Fake` or `Real`, where `GET /api/ai` allows it) " +
                 "chooses the AI; with the real AI it is one Claude call.")
-            .RequireRateLimiting(Constants.RateLimits.RemovalsPolicy);
+            .RequireRateLimiting(Constants.RateLimits.PaidAiPolicy);
 
         return api;
     }

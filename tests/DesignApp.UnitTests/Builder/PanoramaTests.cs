@@ -133,7 +133,7 @@ public class PanoramaTests
         Assert.Null(await save.HandleAsync(Guid.NewGuid(), new PanoramaView(0, 0, 60), CancellationToken.None));
 
         var other = Plan();
-        var photo = (await RoomPhotos().HandleAsync(other.Id, TestImages.Create(1280, 960), null, PhotoStyle.AsBuilt, null, null, null, null, new PhotoRun(null, "one"), CancellationToken.None))!.Value;
+        var photo = (await RoomPhotos().HandleAsync(other.Id, new PlanPhotoRequest(TestImages.Create(1280, 960), PhotoStyle.AsBuilt), new PhotoRun(null, "one"), CancellationToken.None))!.Value;
 
         Assert.Equal(DesignApp.Application.Constants.Messages.NoPanorama,
             (await save.HandleAsync(photo.Id, new PanoramaView(0, 0, 60), CancellationToken.None))!.Error);
@@ -145,10 +145,10 @@ public class PanoramaTests
         var plan = Plan();
         var there = new ItemBox(0, 0.1, 0.2, 0.5, 0.8);
         var spot = new OutlinePoint(200, 300);
-        var first = (await RoomPhotos().HandleAsync(plan.Id, TestImages.Create(1280, 960), null, PhotoStyle.AsBuilt, null, null, [there], null,
+        var first = (await RoomPhotos().HandleAsync(plan.Id, new PlanPhotoRequest(TestImages.Create(1280, 960), PhotoStyle.AsBuilt, Boxes: [there]),
             new PhotoRun(null, "back", Look: PhotoLook.Realistic), CancellationToken.None))!.Value;
         var other = Plan();
-        var elsewhere = (await RoomPhotos().HandleAsync(other.Id, TestImages.Create(1280, 960), null, PhotoStyle.AsBuilt, null, null, null, null,
+        var elsewhere = (await RoomPhotos().HandleAsync(other.Id, new PlanPhotoRequest(TestImages.Create(1280, 960), PhotoStyle.AsBuilt),
             new PhotoRun(null, "back"), CancellationToken.None))!.Value;
 
         var made = await Generator().HandleAsync(plan.Id, _guide, null, PhotoStyle.AsBuilt, null, [new ItemBox(0, 0.4, 0.5, 0.6, 0.7)], spot, 0,

@@ -337,17 +337,17 @@ public static class Constants
         /// <summary>The window of the email limit.</summary>
         public static readonly TimeSpan EmailsWindow = TimeSpan.FromHours(1);
 
-        /// <summary>The policy for removing objects from photos (each one a paid AI call with the real AI).</summary>
-        public const string RemovalsPolicy = "removals";
+        /// <summary>The policy for every call that is a paid AI call with the real AI (photos, 360° views, object removal, descriptions).</summary>
+        public const string PaidAiPolicy = "paid-ai";
 
-        /// <summary>The configuration key for removals per hour per address.</summary>
-        public const string RemovalsPerHourKey = "RateLimits:RemovalsPerHour";
+        /// <summary>The configuration key for paid AI calls per hour per address.</summary>
+        public const string PaidAiPerHourKey = "RateLimits:PaidAiPerHour";
 
-        /// <summary>Removals per hour per address when not configured.</summary>
-        public const int DefaultRemovalsPerHour = 30;
+        /// <summary>Paid AI calls per hour per address when not configured.</summary>
+        public const int DefaultPaidAiPerHour = 30;
 
-        /// <summary>The removals window.</summary>
-        public static readonly TimeSpan RemovalsWindow = TimeSpan.FromHours(1);
+        /// <summary>The paid AI calls' window.</summary>
+        public static readonly TimeSpan PaidAiWindow = TimeSpan.FromHours(1);
 
         /// <summary>The setting for uploads per hour.</summary>
         public const string UploadsPerHourKey = "RateLimits:UploadsPerHour";

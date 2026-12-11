@@ -1,4 +1,5 @@
 using DesignApp.Application.Helpers;
+using DesignApp.Application.Objects;
 using DesignApp.Application.UseCases;
 using DesignApp.Domain.Entities;
 using DesignApp.Domain.Exceptions;
@@ -220,10 +221,10 @@ public class FinishAndDressingTests
     {
         var create = new CreatePlan(new FakePlans(), new FixedUser("user-1"), new FixedClock(Now), _catalog, new PlanDesigns(new FakeDesigns(), new FakePlans(), new FixedClock(Now)));
 
-        var bathroom = (await create.HandleAsync("", RoomType.Bathroom, 3, 3, 2.5, Wall, Floor, FloorType.Tiles, AiMode.Fake, true, null, null, null, null, CancellationToken.None)).Value;
-        var bedroom = (await create.HandleAsync("", RoomType.Bedroom, 4, 4, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, true, null, null, null, null, CancellationToken.None)).Value;
-        var empty = (await create.HandleAsync("", RoomType.Bathroom, 3, 3, 2.5, Wall, Floor, FloorType.Tiles, AiMode.Fake, false, null, null, null, null, CancellationToken.None)).Value;
-        var chosen = (await create.HandleAsync("", RoomType.Bedroom, 4, 4, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, true, Moody(), null, null, null, CancellationToken.None)).Value;
+        var bathroom = (await create.HandleAsync(new NewPlan("", RoomType.Bathroom, 3, 3, 2.5, Wall, Floor, FloorType.Tiles, AiMode.Fake, true), CancellationToken.None)).Value;
+        var bedroom = (await create.HandleAsync(new NewPlan("", RoomType.Bedroom, 4, 4, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, true), CancellationToken.None)).Value;
+        var empty = (await create.HandleAsync(new NewPlan("", RoomType.Bathroom, 3, 3, 2.5, Wall, Floor, FloorType.Tiles, AiMode.Fake, false), CancellationToken.None)).Value;
+        var chosen = (await create.HandleAsync(new NewPlan("", RoomType.Bedroom, 4, 4, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, true, Finish: Moody()), CancellationToken.None)).Value;
 
         Assert.Equal(WallFinish.Tiles, bathroom.Finish.Walls);
         Assert.Contains(bathroom.Items, i => i.Shape is ItemShape.Spotlight);
@@ -237,8 +238,8 @@ public class FinishAndDressingTests
     {
         var create = new CreatePlan(new FakePlans(), new FixedUser("user-1"), new FixedClock(Now), _catalog, new PlanDesigns(new FakeDesigns(), new FakePlans(), new FixedClock(Now)));
 
-        var tiled = (await create.HandleAsync("", RoomType.Bathroom, 3, 3, 2.5, Wall, Floor, FloorType.Tiles, AiMode.Fake, true, null, null, null, TilePattern.Herringbone, CancellationToken.None)).Value;
-        var plain = (await create.HandleAsync("", RoomType.Bathroom, 3, 3, 2.5, Wall, Floor, FloorType.Tiles, AiMode.Fake, true, null, null, null, null, CancellationToken.None)).Value;
+        var tiled = (await create.HandleAsync(new NewPlan("", RoomType.Bathroom, 3, 3, 2.5, Wall, Floor, FloorType.Tiles, AiMode.Fake, true, FloorTiles: TilePattern.Herringbone), CancellationToken.None)).Value;
+        var plain = (await create.HandleAsync(new NewPlan("", RoomType.Bathroom, 3, 3, 2.5, Wall, Floor, FloorType.Tiles, AiMode.Fake, true), CancellationToken.None)).Value;
 
         Assert.Equal(TilePattern.Herringbone, tiled.Finish.Fittings.FloorTiles);
         Assert.Equal(WallFinish.Tiles, tiled.Finish.Walls);

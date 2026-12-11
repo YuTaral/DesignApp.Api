@@ -9,7 +9,7 @@ internal static class RateLimitPolicies
     /// <param name="services">The service collection to add to.</param>
     /// <param name="configuration">
     /// Reads <c>RateLimits:UploadsPerHour</c> (default 30), <c>RateLimits:AccountAttemptsPer10Minutes</c> (default 20),
-    /// <c>RateLimits:RemovalsPerHour</c> (default 30), <c>RateLimits:EmailsPerHour</c> (default 5) and
+    /// <c>RateLimits:PaidAiPerHour</c> (default 30), <c>RateLimits:EmailsPerHour</c> (default 5) and
     /// <c>RateLimits:Enabled</c> (default true; when false, as in development, nothing is limited).
     /// </param>
     /// <returns>The same service collection, for chaining.</returns>
@@ -17,7 +17,7 @@ internal static class RateLimitPolicies
     {
         var uploadsPerHour = configuration.GetValue(Constants.RateLimits.UploadsPerHourKey, Constants.RateLimits.DefaultUploadsPerHour);
         var accountAttempts = configuration.GetValue(Constants.RateLimits.AccountAttemptsKey, Constants.RateLimits.DefaultAccountAttempts);
-        var removalsPerHour = configuration.GetValue(Constants.RateLimits.RemovalsPerHourKey, Constants.RateLimits.DefaultRemovalsPerHour);
+        var paidAiPerHour = configuration.GetValue(Constants.RateLimits.PaidAiPerHourKey, Constants.RateLimits.DefaultPaidAiPerHour);
         var emailsPerHour = configuration.GetValue(Constants.RateLimits.EmailsPerHourKey, Constants.RateLimits.DefaultEmailsPerHour);
         var enabled = configuration.GetValue(Constants.RateLimits.EnabledKey, true);
 
@@ -40,7 +40,7 @@ internal static class RateLimitPolicies
             options.AddPolicy(Constants.RateLimits.UploadsPolicy, context => PerAddress(context, uploadsPerHour, Constants.RateLimits.UploadsWindow));
             options.AddPolicy(Constants.RateLimits.AccountsPolicy, context => PerAddress(context, accountAttempts, Constants.RateLimits.AccountsWindow));
             options.AddPolicy(Constants.RateLimits.EmailsPolicy, context => PerAddress(context, emailsPerHour, Constants.RateLimits.EmailsWindow));
-            options.AddPolicy(Constants.RateLimits.RemovalsPolicy, context => PerAddress(context, removalsPerHour, Constants.RateLimits.RemovalsWindow));
+            options.AddPolicy(Constants.RateLimits.PaidAiPolicy, context => PerAddress(context, paidAiPerHour, Constants.RateLimits.PaidAiWindow));
         });
     }
 }
