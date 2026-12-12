@@ -12,14 +12,15 @@ namespace DesignApp.Api.Requests;
 /// <param name="Upper2">What hangs above the first row.</param>
 /// <param name="UpperStyle">How the first row is drawn; the room's style when missing.</param>
 /// <param name="Upper2Style">How the second row is drawn; the room's style when missing.</param>
+/// <param name="LowerHandles">The base or tall cabinet handle override. Null inherits the room's.</param>
 public sealed record KitchenColumnRequest(double Width, KitchenLower Lower, KitchenMiddle Middle = KitchenMiddle.None, KitchenUpper Upper = KitchenUpper.None,
-    KitchenUpper Upper2 = KitchenUpper.None, KitchenWallStyleRequest? UpperStyle = null, KitchenWallStyleRequest? Upper2Style = null)
+    KitchenUpper Upper2 = KitchenUpper.None, KitchenWallStyleRequest? UpperStyle = null, KitchenWallStyleRequest? Upper2Style = null, HandleStyle? LowerHandles = null)
 {
     /// <summary>The module as the domain keeps it.</summary>
     /// <exception cref="Domain.Exceptions.DomainException">The width or a choice is invalid, a tall module has something above it, or a second row stands on nothing.</exception>
     public KitchenColumn ToDomain()
     {
-        return new KitchenColumn(Width, Lower, Middle, Upper, Upper2, UpperStyle?.ToDomain(), Upper2Style?.ToDomain());
+        return new KitchenColumn(Width, Lower, Middle, Upper, Upper2, UpperStyle?.ToDomain(), Upper2Style?.ToDomain(), LowerHandles);
     }
 
     /// <summary>A module as the API sends it.</summary>
@@ -27,6 +28,6 @@ public sealed record KitchenColumnRequest(double Width, KitchenLower Lower, Kitc
     public static KitchenColumnRequest From(KitchenColumn column)
     {
         return new(column.Width, column.Lower, column.Middle, column.Upper, column.Upper2,
-            KitchenWallStyleRequest.From(column.UpperStyle), KitchenWallStyleRequest.From(column.Upper2Style));
+            KitchenWallStyleRequest.From(column.UpperStyle), KitchenWallStyleRequest.From(column.Upper2Style), column.LowerHandles);
     }
 }

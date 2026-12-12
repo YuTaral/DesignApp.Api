@@ -38,6 +38,18 @@ public class KitchenTests
     }
 
     [Fact]
+    public void Floor_handles_are_independent_of_the_wall_rows_and_inherit_by_default()
+    {
+        var column = new KitchenColumn(60, KitchenLower.Drawers, upper: KitchenUpper.Cabinet,
+            upperStyle: new KitchenWallStyle(handles: HandleStyle.Knob), lowerHandles: HandleStyle.Bar);
+
+        Assert.Equal(HandleStyle.Bar, column.LowerHandles);
+        Assert.Equal(HandleStyle.Knob, column.UpperStyle.Handles);
+        Assert.Null(new KitchenColumn(60, KitchenLower.Cabinet).LowerHandles);
+        Assert.Throws<DomainException>(() => new KitchenColumn(60, KitchenLower.Cabinet, lowerHandles: (HandleStyle)99));
+    }
+
+    [Fact]
     public void A_tall_module_has_nothing_on_the_worktop_or_above_it()
     {
         var pantry = new KitchenColumn(60, KitchenLower.Pantry);
