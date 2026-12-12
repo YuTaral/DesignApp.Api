@@ -697,8 +697,7 @@ public static partial class Constants
             }
 
             /// <summary>
-            /// The daylight through the windows: which ways they face, and whether the sun shines straight in through some of
-            /// them (laying patches of sunlight) or is round the other side (soft, indirect light).
+            /// The daylight through the windows: orientation and the direction of natural light, with controlled exposure.
             /// </summary>
             /// <param name="facing">Which ways the windows face, such as "south and west".</param>
             /// <param name="time">The time of day (not the evening).</param>
@@ -713,10 +712,15 @@ public static partial class Constants
                 };
                 var light = sunThrough is null
                     ? "The sun is round the other side of the house, so the daylight through them is soft and indirect."
-                    : $"The {sun} sun shines straight in through the {sunThrough}-facing windows, laying bright patches of sunlight on the floor.";
+                    : $"The {sun} daylight comes from the {sunThrough}-facing windows, softened by the glass and any fitted coverings.";
 
-                return $"The windows face {facing}. {light}";
+                return $"The windows face {facing}. {light} Balance exposure for the room and windows. Keep the glass, outdoor view and " +
+                    "any blinds or curtains legible. Use gentle falloff and avoid blown-out highlights, hard sun patches and glare.";
             }
+
+            /// <summary>Keeps seating grounded and protects the finish of adjacent cabinetry.</summary>
+            public const string KitchenSeatingShadows = "Keep subtle floor contact shadows under chairs and stools. Keep any island worktop and " +
+                "cabinet fronts clear of chair- or stool-shaped shadows and strong reflections.";
 
             /// <summary>The color of the lights' light in words.</summary>
             /// <param name="tone">The tone.</param>
@@ -787,7 +791,7 @@ public static partial class Constants
                 return time switch
                 {
                     TimeOfDay.Morning => "Soft, cool morning daylight comes in through the windows.",
-                    TimeOfDay.GoldenHour => "Warm, low golden-hour sunlight streams in through the windows, casting long soft shadows.",
+                    TimeOfDay.GoldenHour => "Warm, low golden-hour daylight gives the room a softly lit look.",
                     TimeOfDay.Evening => "It is evening: dark outside the windows, the room lit only by its lamps and lights that are switched on.",
                     _ => "Bright, even daylight fills the room.",
                 };

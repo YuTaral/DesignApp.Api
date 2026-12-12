@@ -19,4 +19,6 @@ namespace DesignApp.Application.Objects;
 /// Whether the photo keeps the light the image model gave it (a morning, golden-hour or evening photo): each region
 /// moves to its 3D view's color in that light. At midday the photo takes the 3D view's even light.
 /// </param>
-public sealed record PhotoRegions(IReadOnlySet<int> Objects, IReadOnlyDictionary<int, IReadOnlyList<HexColor>> Surfaces, bool KeepsLight = false);
+/// <param name="CheckGuideAlignment">Whether to use the original photo when its edges no longer align with the still's guide.</param>
+public sealed record PhotoRegions(IReadOnlySet<int> Objects, IReadOnlyDictionary<int, IReadOnlyList<HexColor>> Surfaces,
+    bool KeepsLight = false, bool CheckGuideAlignment = false);

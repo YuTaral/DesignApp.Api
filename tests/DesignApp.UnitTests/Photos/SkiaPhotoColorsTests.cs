@@ -128,7 +128,7 @@ public class SkiaPhotoColorsTests
         // The AI's photo: a darker, browner object (like plain wood for a mustard table) and a greyer wall, textured.
         var photo = Picture(new SKColor(150, 118, 88), new SKColor(184, 176, 166), texture: 12);
 
-        var fixedPhoto = _colors.Correct(photo, guide, Masks(), Regions("#DED8CE"));
+        var fixedPhoto = _colors.Correct(photo, guide, Masks(), Regions("#DED8CE") with { CheckGuideAlignment = true });
         var (table, tableGrain) = Area(fixedPhoto, 12, 12, 30);
         var (wall, wallGrain) = Area(fixedPhoto, 78, 12, 30);
         var (_, photoGrain) = Area(photo, 12, 12, 30);
@@ -138,6 +138,23 @@ public class SkiaPhotoColorsTests
         // The texture stays: the grain varies about as much as before.
         Assert.InRange(tableGrain, photoGrain * 0.6, photoGrain * 1.6);
         Assert.True(wallGrain > 1, $"the wall's grain is gone ({wallGrain:0.0})");
+    }
+
+    [Fact]
+    public void A_reframed_still_keeps_its_original_pixels_instead_of_painting_the_shifted_guide_outline()
+    {
+        var guide = Picture(Mustard, PaleWall);
+        using var bitmap = new SKBitmap(Width, Height);
+        using var canvas = new SKCanvas(bitmap);
+        canvas.Clear(PaleWall);
+        using var paint = new SKPaint { Color = new SKColor(150, 118, 88) };
+        canvas.DrawRect(0, 0, Width / 2 + 20, Height, paint);
+        using var image = SKImage.FromBitmap(bitmap);
+        using var png = image.Encode(SKEncodedImageFormat.Png, 100);
+        var photo = png.ToArray();
+        var regions = Regions("#DED8CE") with { CheckGuideAlignment = true };
+
+        Assert.Same(photo, _colors.Correct(photo, guide, Masks(), regions));
     }
 
     [Fact]

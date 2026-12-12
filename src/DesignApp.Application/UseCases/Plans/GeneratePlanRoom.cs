@@ -106,7 +106,8 @@ public sealed class GeneratePlanRoom(
             return Result.Failure<Room>(photo.Error);
         }
 
-        var colored = masksPng is null ? photo.Value : colors.Correct(photo.Value, guidePng, masksPng, PhotoRegionsOf.Plan(plan));
+        var colored = masksPng is null ? photo.Value : colors.Correct(photo.Value, guidePng, masksPng,
+            PhotoRegionsOf.Plan(plan) with { CheckGuideAlignment = true });
         var newId = room?.Id ?? Guid.CreateVersion7(clock.GetUtcNow());
         var stored = await takes.StoreAsync(newId, colored, run.Note ?? "", null, cancellationToken);
 

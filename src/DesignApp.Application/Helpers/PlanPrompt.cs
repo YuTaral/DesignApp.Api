@@ -94,6 +94,12 @@ public static partial class PlanPrompt
             _ => B.Prompt.Intro(room),
         });
 
+        if (plan.RoomType == RoomType.Kitchen && visible.Any(item => item.Shape is ItemShape.Chair ||
+            item.Shape is ItemShape.Cylinder && item.Label.Contains("stool", StringComparison.OrdinalIgnoreCase)))
+        {
+            text.Append(culture, $" {B.Prompt.KitchenSeatingShadows}");
+        }
+
         if (uploadedReferences)
         {
             text.Append(culture, $" {B.Prompt.UploadedProductReference}");

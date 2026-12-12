@@ -141,13 +141,27 @@ public class LightingTests
         var panorama = PanoramaPrompt.Write(Room(At(TimeOfDay.Midday, north: PlanWall.Front), Pendant(lit: true)));
 
         Assert.Contains("The windows face north. The sun is round the other side of the house", north, StringComparison.Ordinal);
-        Assert.Contains("The windows face south. The high midday sun shines straight in through the south-facing windows", south, StringComparison.Ordinal);
-        Assert.Contains("The low morning sun shines straight in through the east-facing windows", morning, StringComparison.Ordinal);
+        Assert.Contains("The windows face south. The high midday daylight comes from the south-facing windows, softened", south, StringComparison.Ordinal);
+        Assert.Contains("The low morning daylight comes from the east-facing windows, softened", morning, StringComparison.Ordinal);
+        Assert.Contains("Keep the glass, outdoor view and any blinds or curtains legible", south, StringComparison.Ordinal);
         Assert.Contains("The windows face east. The sun is round the other side", golden, StringComparison.Ordinal);
         Assert.DoesNotContain("The windows face", evening, StringComparison.Ordinal);
         Assert.Contains("south-facing windows", panorama, StringComparison.Ordinal);
         Assert.Contains("dome pendant light", panorama, StringComparison.Ordinal);
         Assert.Contains("switched on and glowing", panorama, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_kitchen_photo_keeps_stool_shadows_off_the_island()
+    {
+        var plan = RoomPlan.Create(Guid.CreateVersion7(Now), "user-1", "", RoomType.Kitchen, 4, 5, 2.6, White, White, FloorType.Wood, AiMode.Fake, Now);
+        var stool = new PlanItem("bar stool", ItemShape.Cylinder, 200, 250, 40, 40, 75, 0, White);
+        plan.Update("", plan.Outline, 2.6, White, White, FloorType.Wood, (int)PlanWall.Back, [stool], Now, At(TimeOfDay.Midday));
+
+        var prompt = PlanPrompt.Write(plan);
+
+        Assert.Contains("subtle floor contact shadows under chairs and stools", prompt, StringComparison.Ordinal);
+        Assert.Contains("clear of chair- or stool-shaped shadows", prompt, StringComparison.Ordinal);
     }
 
     [Fact]

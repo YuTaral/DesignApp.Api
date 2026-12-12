@@ -7,17 +7,15 @@ using DesignApp.Application.Objects;
 using Microsoft.Extensions.Logging;
 using Polly.Timeout;
 
+using Defaults = DesignApp.Infrastructure.Constants.Ai.Defaults;
 using IM = DesignApp.Infrastructure.Constants.Ai.Images;
 using J = DesignApp.Infrastructure.Constants.Ai.Images.Json;
 
 namespace DesignApp.Infrastructure.Ai.Fal;
 
 /// <summary>
-/// Turns a built room's 3D view into a realistic photo, with the objects' decorations, with FLUX 3 Image Klein on
-/// fal.ai (the model is <see cref="AiSettings.ImageEndpoint"/>): the image and the instruction are queued as one paid
-/// job, then the job is followed until the photo is ready. A slow answer never sends it again. A reference photo (the
-/// first of the same room, from another view) goes second in the image list, and each object it shows is copied from its
-/// box there into its box in the new photo, so every view shows the same furniture, materials and decorations.
+/// Queues a room photo or edit on fal.ai and follows the original job until the photo is ready. The current guide goes
+/// first, followed by any appearance reference. FLUX accepts explicit object layout boxes and the panoramic dimensions.
 /// </summary>
 /// <param name="http">The fal.ai client (key, timeout per call, no retries).</param>
 /// <param name="settingsStore">The AI settings, read per photo.</param>
@@ -31,13 +29,24 @@ internal sealed partial class FalImageGenerator(HttpClient http, IAiSettingsStor
         var settings = await settingsStore.GetAsync(cancellationToken);
         var images = reference is null ? [DataUri(image)] : new[] { DataUri(image), DataUri(reference) };
         var pixels = new ImageSize(size?.Width ?? IM.Width, size?.Height ?? IM.Height);
-        var request = new ImageRequest(prompt, images, pixels, IM.OutputFormat, IM.PromptExpansion, seed,
-            boxes?.Select(b => ToEditBox(b, reference is not null)).ToList());
+        var endpoint = new Uri(settings.ImageEndpoint);
+        var gpt = endpoint.Equals(new Uri(Defaults.GptFlareImageEndpoint));
+
+        if (gpt && size is not null)
+        {
+            endpoint = new Uri(Defaults.KleinImageEndpoint);
+            gpt = false;
+        }
+
+        object request = gpt
+            ? new GptImageRequest(boxes is null ? prompt : $"{IM.GptGuidePriority} {prompt}", images, pixels, IM.OutputFormat, IM.GptQuality)
+            : new FluxImageRequest(prompt, images, pixels, IM.OutputFormat, IM.PromptExpansion, seed,
+                boxes?.Select(b => ToEditBox(b, reference is not null)).ToList());
         var started = Stopwatch.GetTimestamp();
 
         try
         {
-            using var submitted = await http.PostAsJsonAsync(new Uri(settings.ImageEndpoint), request, cancellationToken);
+            using var submitted = await http.PostAsJsonAsync(endpoint, request, cancellationToken);
 
             await submitted.EnsureAnsweredAsync(cancellationToken);
             var ticket = await submitted.Content.ReadFromJsonAsync<QueueTicket>(cancellationToken);
@@ -67,7 +76,7 @@ internal sealed partial class FalImageGenerator(HttpClient http, IAiSettingsStor
             var photo = await http.ReadFileAsync(url, cancellationToken);
             var seconds = Stopwatch.GetElapsedTime(started).TotalSeconds;
 
-            LogGenerated(settings.ImageEndpoint, seconds);
+            LogGenerated(endpoint.AbsoluteUri, seconds);
 
             return photo;
         }
@@ -161,7 +170,7 @@ internal sealed partial class FalImageGenerator(HttpClient http, IAiSettingsStor
     /// <param name="PromptExpansion">Whether the model may rewrite the prompt first.</param>
     /// <param name="Seed">Makes the photo repeatable; left out (a random photo) when null.</param>
     /// <param name="BoundingBoxes">Objects to draw inside given boxes; left out when null.</param>
-    private sealed record ImageRequest(
+    private sealed record FluxImageRequest(
         [property: JsonPropertyName(J.Prompt)] string Prompt,
         [property: JsonPropertyName(J.ImageUrls)] IReadOnlyList<string> ImageUrls,
         [property: JsonPropertyName(J.ImageSize)] ImageSize ImageSize,
@@ -169,6 +178,14 @@ internal sealed partial class FalImageGenerator(HttpClient http, IAiSettingsStor
         [property: JsonPropertyName(J.PromptExpansion)] bool PromptExpansion,
         [property: JsonPropertyName(J.Seed), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] int? Seed,
         [property: JsonPropertyName(J.BoundingBoxes), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<EditBox>? BoundingBoxes);
+
+    /// <summary>GPT Flare's edit schema accepts a quality tier and ordered image references.</summary>
+    private sealed record GptImageRequest(
+        [property: JsonPropertyName(J.Prompt)] string Prompt,
+        [property: JsonPropertyName(J.ImageUrls)] IReadOnlyList<string> ImageUrls,
+        [property: JsonPropertyName(J.ImageSize)] ImageSize ImageSize,
+        [property: JsonPropertyName(J.OutputFormat)] string OutputFormat,
+        [property: JsonPropertyName(J.Quality)] string Quality);
 
     /// <summary>An object the model draws inside a box of the photo, or copies there from a reference image.</summary>
     /// <param name="Label">Its id.</param>

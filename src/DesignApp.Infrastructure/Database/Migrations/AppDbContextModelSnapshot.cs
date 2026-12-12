@@ -17,7 +17,7 @@ namespace DesignApp.Infrastructure.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -450,7 +450,7 @@ namespace DesignApp.Infrastructure.Database.Migrations
                         new
                         {
                             Id = 1,
-                            ImageEndpoint = "https://queue.fal.run/blackforestlabs/flux-3/klein/edit-image"
+                            ImageEndpoint = "https://queue.fal.run/openai/gpt-image-2.5/flare/edit"
                         });
                 });
 

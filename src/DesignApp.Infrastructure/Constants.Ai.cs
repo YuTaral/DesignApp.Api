@@ -3,7 +3,7 @@ namespace DesignApp.Infrastructure;
 /// <summary>The AI adapters' fixed values (Claude and the image model): models, wire names, tuning and prompts.</summary>
 public static partial class Constants
 {
-    /// <summary>The AI services: Claude reads photos and writes the builder's prompts, FLUX on fal.ai makes the photos.</summary>
+    /// <summary>The AI services: Claude reads photos and writes the builder's prompts, and fal.ai makes the photos.</summary>
     public static class Ai
     {
         /// <summary>The dependency-injection key of the real (paid) providers.</summary>
@@ -15,13 +15,14 @@ public static partial class Constants
         /// </summary>
         public static class Defaults
         {
-            /// <summary>
-            /// The room builder's image model on fal.ai's queue: FLUX 3 Image Klein's editing, $0.009 a 1K photo, about
-            /// 5 s. In a side-by-side test of the 3D view and of adding decorations (November 2026) it kept the camera,
-            /// sizes and colors best of FLUX Kontext dev, Seedream 5.5, MAI-Image-2.5, Muse Image and H3-Image, and was the
-            /// cheapest. Another model that takes the same request (a list of images, a size) can go in this column.
-            /// </summary>
-            public const string ImageEndpoint = "https://queue.fal.run/blackforestlabs/flux-3/klein/edit-image";
+            /// <summary>The default provider for photo stills.</summary>
+            public const string ImageEndpoint = GptFlareImageEndpoint;
+
+            /// <summary>GPT Image 2.5 Flare's image editing queue.</summary>
+            public const string GptFlareImageEndpoint = "https://queue.fal.run/openai/gpt-image-2.5/flare/edit";
+
+            /// <summary>FLUX 3 Klein supports the full-width panorama and object layout request.</summary>
+            public const string KleinImageEndpoint = "https://queue.fal.run/blackforestlabs/flux-3/klein/edit-image";
         }
 
         /// <summary>The rules a stored setting can break, for the error message.</summary>
@@ -582,7 +583,7 @@ public static partial class Constants
             public const double CutoutMaxForeground = 0.96;
         }
 
-        /// <summary>Turning a built room's 3D view into a realistic photo with an image model on fal.ai (FLUX 3 Image Klein).</summary>
+        /// <summary>Turning a built room's 3D view into a realistic photo with fal.ai.</summary>
         public static class Images
         {
             /// <summary>The photo's width, the same as the 3D view the browser draws (<c>BUILDER.guide</c>).</summary>
@@ -593,6 +594,14 @@ public static partial class Constants
 
             /// <summary>The photo's format.</summary>
             public const string OutputFormat = "jpeg";
+
+            /// <summary>The GPT Flare quality used in the room fidelity comparison.</summary>
+            public const string GptQuality = "medium";
+
+            /// <summary>Guide priority for still generation, including when a second image shows another camera angle.</summary>
+            public const string GptGuidePriority = "Use the first image as the fixed camera frame. Preserve its crop, perspective, object count, silhouettes, " +
+                "proportions, facing and occlusion. Preserve the visible backs, arms and legs of chairs without widening or duplicating them. " +
+                "Use any second image only for furniture appearance. Keep the existing lighting direction and bare floor.";
 
             /// <summary>The reference photo's position in the image list (the 3D view is first, at 0).</summary>
             public const int ReferenceIndex = 1;
@@ -642,6 +651,8 @@ public static partial class Constants
                 public const string Height = "height";
                 /// <summary>The photo's format.</summary>
                 public const string OutputFormat = "output_format";
+                /// <summary>The GPT Flare output-quality tier.</summary>
+                public const string Quality = "quality";
                 /// <summary>Whether the model may rewrite the prompt.</summary>
                 public const string PromptExpansion = "enable_prompt_expansion";
                 /// <summary>The seed that makes a photo repeatable.</summary>

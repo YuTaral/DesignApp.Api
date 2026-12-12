@@ -79,6 +79,12 @@ internal sealed partial class SkiaPhotoColors(ILogger<SkiaPhotoColors> logger) :
         }
 
         var pixels = new PhotoPixels(width, height, [], Lab(picture), Lab(guide));
+
+        if (regions.CheckGuideAlignment && !PhotoGuideAlignment.CanApplyMasks(pixels))
+        {
+            return false;
+        }
+
         var (labels, count) = Label(masks.GetPixelSpan(), pixels.Guide, regions);
         var labelled = pixels with { Regions = labels };
         var shift = new float[width * height * 3];
