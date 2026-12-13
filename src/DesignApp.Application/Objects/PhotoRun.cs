@@ -19,5 +19,6 @@ namespace DesignApp.Application.Objects;
 /// <param name="ProductReferences">Whether to try cropped product references for later Realistic views.</param>
 /// <param name="Ai">The AI that makes the photo and that the new room keeps; <c>null</c> for the plan's own.</param>
 /// <param name="Palette">Optional furniture colors for this run only.</param>
+/// <param name="ReferenceShot">Camera of the first successful automatic photo, when supplied.</param>
 public sealed record PhotoRun(Guid? RoomId, string? Note, Guid? Replaces = null, IReadOnlyList<ItemBox>? ReferenceBoxes = null,
-    PhotoLook Look = PhotoLook.Exact, bool ProductReferences = false, AiMode? Ai = null, PhotoPalette? Palette = null);
+    PhotoLook Look = PhotoLook.Exact, bool ProductReferences = false, AiMode? Ai = null, PhotoPalette? Palette = null, PlanShot? ReferenceShot = null);

@@ -216,6 +216,8 @@ internal static class PlanEndpoints
     /// The optional <c>view</c> form field: the number of the wall the photo looks at, when it isn't the room's own (the
     /// guide must be drawn from it).
     /// </param>
+    /// <param name="referenceView">Wall seen by the first automatic photo.</param>
+    /// <param name="referenceCorner">Camera position of that photo.</param>
     /// <param name="corner">The optional <c>corner</c> form field, with <c>view</c>: where the camera stands (<c>None</c> when missing).</param>
     /// <param name="roomId">
     /// The optional <c>roomId</c> form field: the room of this run's earlier photos, to add this photo to (missing for the
@@ -239,11 +241,10 @@ internal static class PlanEndpoints
     /// <returns>200 with the room, 400 when no photo could be made, or 404.</returns>
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> GenerateAsync(
         Guid id, IFormFile guide, IFormFile? masks, [FromForm] string? style, [FromForm] string? instructions, [FromForm] int? seed, [FromForm] string? boxes,
-        [FromForm] int? view, [FromForm] string? corner, [FromForm] Guid? roomId, [FromForm] string? note, [FromForm] Guid? replaces, [FromForm] string? referenceBoxes,
+        [FromForm] int? view, [FromForm] string? corner, [FromForm] int? referenceView, [FromForm] string? referenceCorner,
+        [FromForm] Guid? roomId, [FromForm] string? note, [FromForm] Guid? replaces, [FromForm] string? referenceBoxes,
         [FromForm] string? look, [FromForm] string? palette, [FromForm] bool? productReferences, [FromForm] string? ai, IAiProviders aiProviders, GeneratePlanRoom generate, CancellationToken cancellationToken)
     {
-        PlanShot? shot = null;
-
         if (!TryReadAi(ai, aiProviders, out var aiMode, out var aiProblem))
         {
             return aiProblem!;
@@ -279,21 +280,16 @@ internal static class PlanEndpoints
             return Problems.BadRequest(Application.Constants.Messages.PhotoMasks, Constants.Titles.GenerateFailed);
         }
 
-        if (view is { } wall)
+        if (!TryReadChoice(corner, ViewCorner.None, out var spot) || !TryReadChoice(referenceCorner, ViewCorner.None, out var firstSpot))
         {
-            var spot = ViewCorner.None;
-
-            if (!string.IsNullOrWhiteSpace(corner) && (!Enum.TryParse(corner, ignoreCase: true, out spot) || !Enum.IsDefined(spot)))
-            {
-                return Problems.BadRequest(Application.Constants.Messages.PhotoShot, Constants.Titles.GenerateFailed);
-            }
-
-            shot = new PlanShot(wall, spot);
+            return Problems.BadRequest(Application.Constants.Messages.PhotoShot, Constants.Titles.GenerateFailed);
         }
 
+        var shot = view is { } wall ? new PlanShot(wall, spot) : null;
+        var source = referenceView is { } firstWall ? new PlanShot(firstWall, firstSpot) : null;
         var bytes = await ReadAllAsync(guide, cancellationToken);
         var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
-        var run = new PhotoRun(roomId, note, replaces, inReference, photoLook, productReferences == true, aiMode, colors);
+        var run = new PhotoRun(roomId, note, replaces, inReference, photoLook, productReferences == true, aiMode, colors, source);
         var request = new PlanPhotoRequest(bytes, photoStyle, masksBytes, instructions, seed, layout, shot);
         var outcome = await generate.HandleAsync(id, request, run, cancellationToken);
 

@@ -29,6 +29,35 @@ namespace DesignApp.Application.Helpers;
 /// </remarks>
 public static partial class PlanPrompt
 {
+    /// <summary>Anchor a later still to its empty guide and express the change relative to the first successful shot.</summary>
+    internal static string AutomaticCamera(RoomPlan plan, PlanShot target, PlanShot? reference)
+    {
+        Frame From(PlanShot shot) => new(plan.Outline, shot.View, shot.Corner, plan.CameraSpot);
+
+        double Heading(Frame frame)
+        {
+            var lens = new PlanCamera(frame.Across, plan.Height * 100, frame.Pose, frame.RearOpening);
+            return Math.Atan2(frame.Far.Dy, frame.Far.Dx) + lens.Turn;
+        }
+
+        var frame = From(target);
+        var movement = "";
+        if (reference is not null)
+        {
+            var radians = Heading(frame) - Heading(From(reference));
+            var degrees = (int)Math.Round(Math.IEEERemainder(radians, 2 * Math.PI) * 180 / Math.PI);
+            movement = degrees switch
+            {
+                0 => "Keep the viewing direction and match the camera position in image 1. ",
+                180 or -180 => "Face the opposite direction from image 2, showing the wall behind its camera. ",
+                _ => FormattableString.Invariant($"Relative to image 2, turn the camera {Math.Abs(degrees)} degrees {(degrees > 0 ? "right" : "left")}. "),
+            };
+        }
+
+        return "Photograph this same room from the camera in image 1. Its wall junctions, floor edges, vanishing points and crop are fixed. " +
+            movement + frame.CameraPlace.Sentence(frame.Pose) + " ";
+    }
+
     /// <summary>The instruction for a plan.</summary>
     /// <param name="plan">The room.</param>
     /// <param name="style">The interior style of the photo.</param>

@@ -393,6 +393,39 @@ public class PlanTests
         Assert.Empty(plan.Items);
     }
 
+    [Theory]
+    [InlineData(0, ViewCorner.Left, "36 degrees right")]
+    [InlineData(0, ViewCorner.Right, "36 degrees left")]
+    [InlineData(1, ViewCorner.None, "90 degrees right")]
+    [InlineData(2, ViewCorner.None, "opposite direction")]
+    [InlineData(3, ViewCorner.None, "90 degrees left")]
+    public async Task Later_automatic_views_follow_the_guide_camera(int wall, ViewCorner corner, string turn)
+    {
+        var plan = NewPlan();
+        _plans.Add(plan);
+        var images = new RecordingImageGenerator();
+        var generate = Generator(images: images);
+        var front = new PlanShot(0, ViewCorner.None);
+        var request = new PlanPhotoRequest(TestImages.Create(800, 600, SKEncodedImageFormat.Png), PhotoStyle.Modern, Shot: front);
+        Assert.True(PhotoPalette.TryRead("#112233,#445566,#778899,#ABCDEF", out var colors));
+        var run = new PhotoRun(null, null, Look: PhotoLook.Automatic, Palette: colors);
+        var first = await generate.HandleAsync(plan.Id, request, run, CancellationToken.None);
+        Assert.True(first!.Succeeded, first.Error);
+        Assert.DoesNotContain("image 2", images.Calls[0].Prompt, StringComparison.Ordinal);
+
+        run = run with { RoomId = first.Value.Id, ReferenceShot = front };
+        var next = request with { Shot = new PlanShot(wall, corner) };
+        var invalid = await generate.HandleAsync(plan.Id, next, run with { ReferenceShot = new PlanShot(-1, corner) }, CancellationToken.None);
+        Assert.False(invalid!.Succeeded);
+        Assert.Single(images.Calls);
+        var result = await generate.HandleAsync(plan.Id, next, run, CancellationToken.None);
+        Assert.True(result!.Succeeded, result.Error);
+        Assert.NotNull(images.References[1]);
+        Assert.Contains(turn, images.Calls[1].Prompt, StringComparison.Ordinal);
+        Assert.Contains("Never copy image 2's composition", images.Calls[1].Prompt, StringComparison.Ordinal);
+        Assert.Contains("Dominant #112233", images.Calls[1].Prompt, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task The_direct_render_saves_each_view_without_calling_the_image_model()
     {

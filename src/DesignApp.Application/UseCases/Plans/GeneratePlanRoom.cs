@@ -107,6 +107,11 @@ public sealed class GeneratePlanRoom(
         {
             var first = await planPhotos.ReferenceAsync(room, takes, cancellationToken);
             var design = Constants.Builder.Prompt.Automatic(plan, style, run.Palette!, false, first is not null, instructions);
+            if (first is not null)
+            {
+                design = PlanPrompt.AutomaticCamera(plan, shot ?? new PlanShot(plan.View, plan.Corner), run.ReferenceShot) + design;
+            }
+
             return await ai.Images(run.Ai ?? plan.AiMode).GenerateAsync(guidePng, first, design, seed, null, null, cancellationToken);
         }
 
@@ -163,7 +168,7 @@ public sealed class GeneratePlanRoom(
     /// <returns>The message for the user, or <c>null</c> when the inputs are fine.</returns>
     private static string? InputProblem(RoomPlan plan, PlanPhotoRequest request, PhotoRun run)
     {
-        var shot = request.Shot;
+        bool Invalid(PlanShot? shot) => shot is not null && (shot.View < 0 || shot.View >= plan.Outline.Walls.Count || !Enum.IsDefined(shot.Corner));
 
         if ((run.Note?.Trim().Length ?? 0) > Domain.Constants.Rooms.MaxTakeNoteLength)
         {
@@ -190,7 +195,7 @@ public sealed class GeneratePlanRoom(
             return Constants.Messages.PhotoBoxes;
         }
 
-        if (shot is not null && (shot.View < 0 || shot.View >= plan.Outline.Walls.Count || !Enum.IsDefined(shot.Corner)))
+        if (Invalid(request.Shot) || Invalid(run.ReferenceShot))
         {
             return Constants.Messages.PhotoShot;
         }

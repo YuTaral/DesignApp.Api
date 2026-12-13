@@ -888,9 +888,14 @@ public static partial class Constants
                 var projection = panorama
                     ? "Create a seamless 360-degree 2:1 equirectangular photograph with matching left and right edges."
                     : "Create a photorealistic interior photograph with natural perspective.";
-                var design = referenced
-                    ? "The second image shows this same room from another angle. Reproduce its exact furniture, positions, finishes and lighting from the first image's camera."
-                    : "Choose the furniture, lighting, openings, decoration and arrangement to suit the room's use. Leave clear walkways and use realistic dimensions.";
+                var design = (referenced, panorama) switch
+                {
+                    (false, _) => "Choose the furniture, lighting, openings, decoration and arrangement to suit the room's use. Leave clear walkways and use realistic dimensions.",
+                    (true, true) => "The second image shows this same room from another angle. Reproduce its exact furniture, positions, finishes and lighting from the first image's camera.",
+                    _ => "Use image 2 only for the identity, materials, colors and physical placement of furnishings and openings. " +
+                        "Keep them fixed in the room. Recalculate their visible faces, scale, overlap and screen positions from image 1. " +
+                        "Let objects leave the frame and reveal previously hidden surfaces. Never copy image 2's composition.",
+                };
                 var extra = string.IsNullOrWhiteSpace(instructions) ? "" : " " + Extra(instructions.Trim().TrimEnd('.'));
                 var size = FormattableString.Invariant($"{plan.Width} × {plan.Length} m, ceiling {plan.Height} m");
 

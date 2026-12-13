@@ -55,6 +55,7 @@ public sealed class PlanCamera
         }
 
         (_stand, _across) = (stand, slope);
+        Turn = turn;
         (_sin, _cos) = (Math.Sin(turn), Math.Cos(turn));
         // The taller frame's half height (as a slope), of which the picture shows the lower part.
         var tall = _across * (1 + C.LensShift) / C.Aspect;
@@ -62,6 +63,9 @@ public sealed class PlanCamera
         _below = tall;
         _above = tall * (2 / (1 + C.LensShift) - 1);
     }
+
+    /// <summary>Clockwise angle in radians from the wall normal after fitting the guide.</summary>
+    internal double Turn { get; }
 
     /// <summary>Backs up until the full picture fits through the opening, preserving its framing at the far wall.</summary>
     private double MiddleStand(double stand, double slope, (double Distance, double HalfWidth) opening, double height)
