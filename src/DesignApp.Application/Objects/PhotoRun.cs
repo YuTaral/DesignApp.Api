@@ -1,3 +1,5 @@
+using DesignApp.Domain.Objects;
+
 using static DesignApp.Domain.Constants;
 
 namespace DesignApp.Application.Objects;
@@ -16,5 +18,6 @@ namespace DesignApp.Application.Objects;
 /// <param name="Look">Exact, or Realistic (see <see cref="PhotoLook"/>); every photo of a run has the same.</param>
 /// <param name="ProductReferences">Whether to try cropped product references for later Realistic views.</param>
 /// <param name="Ai">The AI that makes the photo and that the new room keeps; <c>null</c> for the plan's own.</param>
+/// <param name="Palette">Optional furniture colors for this run only.</param>
 public sealed record PhotoRun(Guid? RoomId, string? Note, Guid? Replaces = null, IReadOnlyList<ItemBox>? ReferenceBoxes = null,
-    PhotoLook Look = PhotoLook.Exact, bool ProductReferences = false, AiMode? Ai = null);
+    PhotoLook Look = PhotoLook.Exact, bool ProductReferences = false, AiMode? Ai = null, PhotoPalette? Palette = null);

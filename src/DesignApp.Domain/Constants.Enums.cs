@@ -387,6 +387,10 @@ public static partial class Constants
         /// render's look.
         /// </summary>
         Realistic,
+        /// <summary>The rendered pixels are saved directly, with no image synthesis.</summary>
+        Render,
+        /// <summary>Furnish an empty room from its dimensions, type, style and palette.</summary>
+        Automatic,
     }
 
     /// <summary>The interior style a built room's photo is made in: its materials and finishes, not its layout.</summary>

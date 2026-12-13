@@ -1,6 +1,7 @@
 using DesignApp.Application.Interfaces;
 using DesignApp.Application.Objects;
 using DesignApp.Domain.Entities;
+using DesignApp.Domain.Objects;
 using Microsoft.Extensions.Logging;
 
 using static DesignApp.Domain.Constants;
@@ -25,7 +26,10 @@ public sealed partial class PlanPhotos(IRoomRepository rooms, ICurrentUser curre
     /// <param name="maxBytes">The largest 3D view allowed.</param>
     /// <param name="style">The interior style.</param>
     /// <param name="instructions">The user's own extra instructions, if any.</param>
-    public static string? Problem(RoomPlan plan, byte[] guide, int maxBytes, PhotoStyle style, string? instructions)
+    /// <param name="look">Automatic may furnish a shell with no placed objects.</param>
+    /// <param name="palette">The required color scheme for automatic designs.</param>
+    public static string? Problem(RoomPlan plan, byte[] guide, int maxBytes, PhotoStyle style, string? instructions,
+        PhotoLook look = PhotoLook.Exact, PhotoPalette? palette = null)
     {
         ArgumentNullException.ThrowIfNull(plan);
         ArgumentNullException.ThrowIfNull(guide);
@@ -35,7 +39,12 @@ public sealed partial class PlanPhotos(IRoomRepository rooms, ICurrentUser curre
             return Constants.Messages.GuideImage;
         }
 
-        if (plan.Items.Count == 0)
+        if (look == PhotoLook.Automatic && (style == PhotoStyle.AsBuilt || palette is null))
+        {
+            return Constants.Messages.AutomaticChoices;
+        }
+
+        if (plan.Items.Count == 0 && look != PhotoLook.Automatic)
         {
             return Constants.Messages.EmptyPlan;
         }

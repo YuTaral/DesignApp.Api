@@ -333,6 +333,99 @@ public class PlanTests
     }
 
     [Fact]
+    public void Automatic_palette_controls_furniture_across_rooms_and_styles()
+    {
+        Assert.True(PhotoPalette.TryRead("#112233,#445566,#778899,#ABCDEF", out var colors));
+        var surfaces = new HashSet<string>();
+        foreach (var room in Enum.GetValues<RoomType>())
+        {
+            var plan = RoomPlan.Create(Guid.NewGuid(), "user-1", "", room, 4, 5, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, Now);
+            foreach (var style in Enum.GetValues<PhotoStyle>().Where(value => value != PhotoStyle.AsBuilt))
+            {
+                var prompt = Application.Constants.Builder.Prompt.Automatic(plan, style, colors!, false, false, null);
+                Assert.Contains("palette takes priority", prompt, StringComparison.Ordinal);
+                Assert.Contains("Dominant #112233 (60%)", prompt, StringComparison.Ordinal);
+                Assert.Contains("Secondary #445566 (30%)", prompt, StringComparison.Ordinal);
+                Assert.Contains("Accent #778899 (10%)", prompt, StringComparison.Ordinal);
+                Assert.Contains($"Keep walls {Wall} and Wood flooring {Floor}", prompt, StringComparison.Ordinal);
+                var dominant = prompt.Split("Dominant ")[1].Split("Secondary")[0];
+                surfaces.Add(dominant);
+                if (room == RoomType.DiningRoom)
+                {
+                    Assert.Contains("full dining tabletop, chair backs and seats", dominant, StringComparison.Ordinal);
+                    Assert.Contains("Secondary #445566 (30%) on the table base and chair frames", prompt, StringComparison.Ordinal);
+                }
+                else
+                {
+                    Assert.DoesNotContain("dining tabletop", prompt, StringComparison.Ordinal);
+                }
+            }
+        }
+
+        Assert.Equal(Enum.GetValues<RoomType>().Length, surfaces.Count);
+    }
+
+    [Fact]
+    public async Task Automatic_design_furnishes_an_empty_shell_only_with_a_style_and_palette()
+    {
+        var plan = NewPlan();
+        _plans.Add(plan);
+        var images = new RecordingImageGenerator();
+        var generate = Generator(images: images);
+        var request = new PlanPhotoRequest(TestImages.Create(800, 600, SKEncodedImageFormat.Png), PhotoStyle.Japandi);
+        var run = new PhotoRun(null, null, Look: PhotoLook.Automatic);
+
+        var missing = await generate.HandleAsync(plan.Id, request, run, CancellationToken.None);
+        Assert.False(missing!.Succeeded);
+        Assert.True(PhotoPalette.TryRead("#112233,#445566,#778899,#ABCDEF", out var colors));
+        run = run with { Palette = colors };
+        var original = await generate.HandleAsync(plan.Id, request with { Style = PhotoStyle.AsBuilt }, run, CancellationToken.None);
+        Assert.False(original!.Succeeded);
+        Assert.Empty(images.Calls);
+
+        var made = await generate.HandleAsync(plan.Id, request, run, CancellationToken.None);
+        Assert.True(made!.Succeeded, made.Error);
+        var call = Assert.Single(images.Calls);
+        Assert.Null(call.Boxes);
+        Assert.Contains("living room", call.Prompt, StringComparison.Ordinal);
+        Assert.Contains("Japandi", call.Prompt, StringComparison.Ordinal);
+        Assert.Contains("#ABCDEF", call.Prompt, StringComparison.Ordinal);
+        Assert.Empty(plan.Items);
+    }
+
+    [Fact]
+    public async Task The_direct_render_saves_each_view_without_calling_the_image_model()
+    {
+        var plan = NewPlan();
+        var images = new RecordingImageGenerator();
+        var generate = Generator(images: images);
+        var guide = TestImages.Create(1600, 1200, SKEncodedImageFormat.Png);
+        var other = TestImages.Create(1280, 960, SKEncodedImageFormat.Png);
+        using var source = new MemoryStream(guide);
+        var expected = new SkiaPhotoProcessor().Process(source).Value.Content;
+
+        _plans.Add(plan);
+        plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, [Sofa()], Now);
+
+        var first = await generate.HandleAsync(plan.Id,
+            new PlanPhotoRequest(guide, PhotoStyle.AsBuilt, Shot: new PlanShot(0, ViewCorner.Left)),
+            new PhotoRun(null, "Left", Look: PhotoLook.Render, Ai: AiMode.Real), CancellationToken.None);
+
+        Assert.True(first!.Succeeded, first.Error);
+        var room = first.Value;
+        var second = await generate.HandleAsync(plan.Id,
+            new PlanPhotoRequest(other, PhotoStyle.AsBuilt, Shot: new PlanShot(0, ViewCorner.Right)),
+            new PhotoRun(room.Id, "Right", Look: PhotoLook.Render, Ai: AiMode.Real), CancellationToken.None);
+
+        Assert.True(second!.Succeeded, second.Error);
+        Assert.Equal(room.Id, second.Value.Id);
+        Assert.Empty(images.Calls);
+        Assert.Equal(expected, _storage.Files[room.PhotoKey].Content);
+        Assert.Equal((1600, 1200), (room.Width, room.Height));
+        Assert.Equal(2, _rooms.Takes.Count);
+    }
+
+    [Fact]
     public async Task Generating_makes_a_photo_and_a_new_room_with_the_plans_ai()
     {
         var plan = NewPlan();

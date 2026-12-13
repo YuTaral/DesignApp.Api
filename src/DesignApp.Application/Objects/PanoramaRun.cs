@@ -1,3 +1,5 @@
+using DesignApp.Domain.Objects;
+
 using static DesignApp.Domain.Constants;
 
 namespace DesignApp.Application.Objects;
@@ -12,4 +14,5 @@ namespace DesignApp.Application.Objects;
 /// </param>
 /// <param name="ReferenceBoxes">Where each object is in that first photo, to copy it from there; <c>null</c> for none.</param>
 /// <param name="Ai">The AI that makes the photo and that the new room keeps; <c>null</c> for the plan's own.</param>
-public sealed record PanoramaRun(Guid? Replaces, PhotoLook Look = PhotoLook.Exact, Guid? RoomId = null, IReadOnlyList<ItemBox>? ReferenceBoxes = null, AiMode? Ai = null);
+/// <param name="Palette">Optional furniture colors for this run only.</param>
+public sealed record PanoramaRun(Guid? Replaces, PhotoLook Look = PhotoLook.Exact, Guid? RoomId = null, IReadOnlyList<ItemBox>? ReferenceBoxes = null, AiMode? Ai = null, PhotoPalette? Palette = null);

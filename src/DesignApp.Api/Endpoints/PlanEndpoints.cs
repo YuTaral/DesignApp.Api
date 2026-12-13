@@ -207,6 +207,7 @@ internal static class PlanEndpoints
     /// The optional <c>masks</c> file: which object or surface each pixel of the 3D view shows (PNG, the id in its red
     /// channel), to bring the photo's colors back to the room as planned.
     /// </param>
+    /// <param name="palette">Optional four comma-separated furniture colors in #RRGGBB format.</param>
     /// <param name="style">The optional <c>style</c> form field: the photo's interior style.</param>
     /// <param name="instructions">The optional <c>instructions</c> form field: the user's own words for the AI.</param>
     /// <param name="seed">The optional <c>seed</c> form field: makes the photo repeatable, to compare changes fairly.</param>
@@ -229,7 +230,7 @@ internal static class PlanEndpoints
     /// The optional <c>referenceBoxes</c> form field, with the run's later photos: a JSON list of each object's box in the
     /// run's first photo (<see cref="ItemBoxRequest"/>), from which those objects are copied.
     /// </param>
-    /// <param name="look">The optional <c>look</c> form field: <c>Exact</c> (when missing) or <c>Realistic</c> (see <see cref="PhotoLook"/>).</param>
+    /// <param name="look">The optional <c>look</c> form field: <c>Exact</c> (when missing), <c>Realistic</c>, <c>Automatic</c>, or <c>Render</c> (see <see cref="PhotoLook"/>).</param>
     /// <param name="productReferences">Whether to try cropped product references on a later Realistic view.</param>
     /// <param name="ai">The optional <c>ai</c> form field: <c>Fake</c> or <c>Real</c> (where <c>GET /api/ai</c> allows it) for this photo, instead of the plan's own.</param>
     /// <param name="aiProviders">Says which AI may be chosen.</param>
@@ -239,7 +240,7 @@ internal static class PlanEndpoints
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> GenerateAsync(
         Guid id, IFormFile guide, IFormFile? masks, [FromForm] string? style, [FromForm] string? instructions, [FromForm] int? seed, [FromForm] string? boxes,
         [FromForm] int? view, [FromForm] string? corner, [FromForm] Guid? roomId, [FromForm] string? note, [FromForm] Guid? replaces, [FromForm] string? referenceBoxes,
-        [FromForm] string? look, [FromForm] bool? productReferences, [FromForm] string? ai, IAiProviders aiProviders, GeneratePlanRoom generate, CancellationToken cancellationToken)
+        [FromForm] string? look, [FromForm] string? palette, [FromForm] bool? productReferences, [FromForm] string? ai, IAiProviders aiProviders, GeneratePlanRoom generate, CancellationToken cancellationToken)
     {
         PlanShot? shot = null;
 
@@ -251,6 +252,11 @@ internal static class PlanEndpoints
         if (!TryReadChoice(style, PhotoStyle.AsBuilt, out var photoStyle))
         {
             return Problems.BadRequest(Application.Constants.Messages.UnknownPhotoStyle, Constants.Titles.GenerateFailed);
+        }
+
+        if (!PhotoPalette.TryRead(palette, out var colors))
+        {
+            return Problems.BadRequest(Application.Constants.Messages.InvalidPhotoPalette, Constants.Titles.GenerateFailed);
         }
 
         if (!TryReadChoice(look, PhotoLook.Exact, out var photoLook))
@@ -287,7 +293,7 @@ internal static class PlanEndpoints
 
         var bytes = await ReadAllAsync(guide, cancellationToken);
         var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
-        var run = new PhotoRun(roomId, note, replaces, inReference, photoLook, productReferences == true, aiMode);
+        var run = new PhotoRun(roomId, note, replaces, inReference, photoLook, productReferences == true, aiMode, colors);
         var request = new PlanPhotoRequest(bytes, photoStyle, masksBytes, instructions, seed, layout, shot);
         var outcome = await generate.HandleAsync(id, request, run, cancellationToken);
 
@@ -304,11 +310,12 @@ internal static class PlanEndpoints
     /// <param name="spotX">The <c>spotX</c> form field: where the camera stands, across the plan in cm.</param>
     /// <param name="spotY">The <c>spotY</c> form field: where the camera stands, down the plan in cm.</param>
     /// <param name="startYaw">The optional <c>startYaw</c> form field: which way its views start, in degrees from its middle (0 when missing).</param>
+    /// <param name="palette">Optional four comma-separated furniture colors in #RRGGBB format.</param>
     /// <param name="style">The optional <c>style</c> form field: the photo's interior style.</param>
     /// <param name="instructions">The optional <c>instructions</c> form field: the user's own words for the AI.</param>
     /// <param name="boxes">The optional <c>boxes</c> form field: a JSON list of each object's box in the 3D view (<see cref="ItemBoxRequest"/>).</param>
     /// <param name="replaces">The optional <c>replaces</c> form field: an older room of the plan which the new room replaces.</param>
-    /// <param name="look">The optional <c>look</c> form field: <c>Exact</c> (when missing) or <c>Realistic</c> (see <see cref="PhotoLook"/>).</param>
+    /// <param name="look">The optional <c>look</c> form field: <c>Exact</c> (when missing), <c>Realistic</c>, <c>Automatic</c>, or <c>Render</c> (see <see cref="PhotoLook"/>).</param>
     /// <param name="roomId">
     /// The optional <c>roomId</c> form field: the room of a run's views, which the 360-degree photo goes into, every object
     /// copied from the room's first photo so it matches the views.
@@ -324,7 +331,7 @@ internal static class PlanEndpoints
     /// <returns>200 with the room, 400 when no photo could be made, or 404.</returns>
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> GeneratePanoramaAsync(
         Guid id, IFormFile guide, IFormFile? masks, [FromForm] double spotX, [FromForm] double spotY, [FromForm] double? startYaw, [FromForm] string? style, [FromForm] string? instructions,
-        [FromForm] string? boxes, [FromForm] Guid? replaces, [FromForm] string? look, [FromForm] Guid? roomId, [FromForm] string? referenceBoxes, [FromForm] string? ai, IAiProviders aiProviders,
+        [FromForm] string? boxes, [FromForm] Guid? replaces, [FromForm] string? look, [FromForm] string? palette, [FromForm] Guid? roomId, [FromForm] string? referenceBoxes, [FromForm] string? ai, IAiProviders aiProviders,
         GeneratePlanPanorama generate, CancellationToken cancellationToken)
     {
         var spot = new OutlinePoint(spotX, spotY);
@@ -337,6 +344,11 @@ internal static class PlanEndpoints
         if (!TryReadChoice(style, PhotoStyle.AsBuilt, out var photoStyle))
         {
             return Problems.BadRequest(Application.Constants.Messages.UnknownPhotoStyle, Constants.Titles.GenerateFailed);
+        }
+
+        if (!PhotoPalette.TryRead(palette, out var colors))
+        {
+            return Problems.BadRequest(Application.Constants.Messages.InvalidPhotoPalette, Constants.Titles.GenerateFailed);
         }
 
         if (!TryReadChoice(look, PhotoLook.Exact, out var photoLook))
@@ -361,7 +373,7 @@ internal static class PlanEndpoints
 
         var bytes = await ReadAllAsync(guide, cancellationToken);
         var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
-        var run = new PanoramaRun(replaces, photoLook, roomId, inReference, aiMode);
+        var run = new PanoramaRun(replaces, photoLook, roomId, inReference, aiMode, colors);
         var request = new PanoramaRequest(bytes, photoStyle, spot, masksBytes, instructions, layout, startYaw ?? 0);
         var outcome = await generate.HandleAsync(id, request, run, cancellationToken);
 

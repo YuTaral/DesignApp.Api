@@ -67,6 +67,45 @@ public class PanoramaTests
     }
 
     [Fact]
+    public async Task Automatic_panorama_leaves_the_layout_to_the_model()
+    {
+        var plan = Plan();
+        plan.Update("", 4, 5, 2.6, plan.WallColor, plan.FloorColor, FloorType.Wood, PlanWall.Back, [], Now);
+        Assert.True(PhotoPalette.TryRead("#112233,#445566,#778899,#ABCDEF", out var palette));
+        var made = await Generator().HandleAsync(plan.Id,
+            new PanoramaRequest(_guide, PhotoStyle.Modern, new OutlinePoint(200, 300)),
+            new PanoramaRun(null, PhotoLook.Automatic, Palette: palette), CancellationToken.None);
+
+        Assert.True(made!.Succeeded, made.Error);
+        var call = Assert.Single(_images.Calls);
+        Assert.Null(call.Boxes);
+        Assert.Contains("360-degree", call.Prompt, StringComparison.Ordinal);
+        Assert.Contains("modern", call.Prompt, StringComparison.Ordinal);
+        Assert.Contains("Dominant #112233 (60%)", call.Prompt, StringComparison.Ordinal);
+        Assert.Empty(_colors.Calls);
+    }
+
+    [Fact]
+    public async Task The_direct_panorama_saves_the_capture_and_initial_view_without_ai()
+    {
+        var plan = Plan();
+        var spot = new OutlinePoint(200, 300);
+
+        var made = await Generator().HandleAsync(plan.Id,
+            new PanoramaRequest(_guide, PhotoStyle.AsBuilt, spot, MasksPng: _guide),
+            new PanoramaRun(null, PhotoLook.Render, Ai: AiMode.Real), CancellationToken.None);
+
+        Assert.True(made!.Succeeded, made.Error);
+        var panorama = made.Value.Panorama!;
+
+        Assert.Equal(spot, panorama.Spot);
+        Assert.True(_storage.Files.ContainsKey(panorama.Key));
+        Assert.Single(_rooms.Takes);
+        Assert.Empty(_images.Calls);
+        Assert.Empty(_colors.Calls);
+    }
+
+    [Fact]
     public async Task A_panorama_makes_a_room_whose_photo_is_the_view_straight_ahead()
     {
         var plan = Plan();

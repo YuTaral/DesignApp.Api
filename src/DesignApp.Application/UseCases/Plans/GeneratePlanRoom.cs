@@ -8,7 +8,7 @@ using static DesignApp.Domain.Constants;
 namespace DesignApp.Application.UseCases;
 
 /// <summary>
-/// Turns a built room into a realistic photo: the prompt is written from the plan with its exact sizes and positions
+/// Saves a built room as a direct render or as an AI photo: the prompt is written from the plan with its exact sizes and positions
 /// (<see cref="PlanPrompt"/>), and the image model turns the room's simple 3D view into a photo with that layout. The
 /// photos of one Generate run are one room: the first makes the room (its photo, the room's), the others are added to
 /// it to choose from, each made with the run's first photo as a reference: the objects it shows are copied from it, so
@@ -40,7 +40,6 @@ public sealed class GeneratePlanRoom(
     /// <returns>The room, a failure the user can read, or <c>null</c> when the user has no such plan.</returns>
     public async Task<Result<Room>?> HandleAsync(Guid planId, PlanPhotoRequest request, PhotoRun run, CancellationToken cancellationToken)
     {
-        var (guidePng, style, masksPng, instructions, seed, boxes, shot) = request;
         var plan = await plans.FindAsync(planId, currentUser.Id, cancellationToken);
 
         if (plan is null)
@@ -65,6 +64,50 @@ public sealed class GeneratePlanRoom(
         if (InputProblem(plan, request, run) is { } problem)
         {
             return Result.Failure<Room>(problem);
+        }
+
+        var aiMode = run.Ai ?? plan.AiMode;
+        var photo = run.Look is PhotoLook.Render
+            ? Result.Success(request.GuidePng)
+            : await MakeAiPhotoAsync(plan.ForPhoto(run.Palette), room, request, run, cancellationToken);
+
+        if (!photo.Succeeded)
+        {
+            return Result.Failure<Room>(photo.Error);
+        }
+
+        var newId = room?.Id ?? Guid.CreateVersion7(clock.GetUtcNow());
+        var stored = await takes.StoreAsync(newId, photo.Value, run.Note ?? "", null, cancellationToken);
+
+        if (!stored.Succeeded)
+        {
+            return Result.Failure<Room>(stored.Error);
+        }
+
+        if (room is null)
+        {
+            await takes.UseAsRoomPhotoAsync(stored.Value, cancellationToken);
+            room = Room.FromPlan(newId, currentUser.Id, Constants.Rooms.PhotoKey(newId), stored.Value, clock.GetUtcNow(), aiMode, plan.Id);
+            rooms.Add(room);
+        }
+
+        rooms.AddTake(stored.Value);
+        await rooms.SaveChangesAsync(cancellationToken);
+
+        await planPhotos.PlaceAsync(plan, room, replaced.Value, cancellationToken);
+
+        return room;
+    }
+
+    /// <summary>Applies an AI look, with any reference and color correction, to one captured view.</summary>
+    private async Task<Result<byte[]>> MakeAiPhotoAsync(RoomPlan plan, Room? room, PlanPhotoRequest request, PhotoRun run, CancellationToken cancellationToken)
+    {
+        var (guidePng, style, masksPng, instructions, seed, boxes, shot) = request;
+        if (run.Look == PhotoLook.Automatic)
+        {
+            var first = await planPhotos.ReferenceAsync(room, takes, cancellationToken);
+            var design = Constants.Builder.Prompt.Automatic(plan, style, run.Palette!, false, first is not null, instructions);
+            return await ai.Images(run.Ai ?? plan.AiMode).GenerateAsync(guidePng, first, design, seed, null, null, cancellationToken);
         }
 
         var view = shot ?? new PlanShot(plan.View, plan.Corner);
@@ -98,37 +141,16 @@ public sealed class GeneratePlanRoom(
 
         var prompt = PlanPrompt.Write(plan, style, instructions, shot, reference is not null, run.Look, sheet is not null,
             useVisibility ? target : null, hasUploads && sheet is not null);
-        var aiMode = run.Ai ?? plan.AiMode;
-        var photo = await ai.Images(aiMode).GenerateAsync(guidePng, reference, prompt, seed, layout, null, cancellationToken);
+        prompt += Constants.Builder.Prompt.Palette(run.Palette);
+        var photo = await ai.Images(run.Ai ?? plan.AiMode).GenerateAsync(guidePng, reference, prompt, seed, layout, null, cancellationToken);
 
         if (!photo.Succeeded)
         {
-            return Result.Failure<Room>(photo.Error);
+            return photo;
         }
 
-        var colored = masksPng is null ? photo.Value : colors.Correct(photo.Value, guidePng, masksPng,
-            PhotoRegionsOf.Plan(plan) with { CheckGuideAlignment = true });
-        var newId = room?.Id ?? Guid.CreateVersion7(clock.GetUtcNow());
-        var stored = await takes.StoreAsync(newId, colored, run.Note ?? "", null, cancellationToken);
-
-        if (!stored.Succeeded)
-        {
-            return Result.Failure<Room>(stored.Error);
-        }
-
-        if (room is null)
-        {
-            await takes.UseAsRoomPhotoAsync(stored.Value, cancellationToken);
-            room = Room.FromPlan(newId, currentUser.Id, Constants.Rooms.PhotoKey(newId), stored.Value, clock.GetUtcNow(), aiMode, plan.Id);
-            rooms.Add(room);
-        }
-
-        rooms.AddTake(stored.Value);
-        await rooms.SaveChangesAsync(cancellationToken);
-
-        await planPhotos.PlaceAsync(plan, room, replaced.Value, cancellationToken);
-
-        return room;
+        return masksPng is null ? photo : Result.Success(colors.Correct(photo.Value, guidePng, masksPng,
+            PhotoRegionsOf.Plan(plan) with { CheckGuideAlignment = true }));
     }
 
     /// <summary>
@@ -148,7 +170,7 @@ public sealed class GeneratePlanRoom(
             return Constants.Messages.PhotoNote;
         }
 
-        if (PlanPhotos.Problem(plan, request.GuidePng, Constants.Builder.MaxGuideBytes, request.Style, request.Instructions) is { } problem)
+        if (PlanPhotos.Problem(plan, request.GuidePng, Constants.Builder.MaxGuideBytes, request.Style, request.Instructions, run.Look, run.Palette) is { } problem)
         {
             return problem;
         }

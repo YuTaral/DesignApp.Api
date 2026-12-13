@@ -395,6 +395,12 @@ public static partial class Constants
                 return $", a fitted kitchen run made, from left to right, of: {string.Join("; ", modules)}{panel}";
             }
 
+            /// <summary>Keep accents consistent between camera views, even when only some furniture is visible.</summary>
+            public static string Palette(DesignApp.Domain.Objects.PhotoPalette? colors)
+            {
+                return colors is null ? "" : $" Furniture palette: upholstery {colors.Fabric}, cabinetry and tables {colors.Cabinet}, chairs and rugs {colors.Accent}, lamps and frames {colors.Detail}. Preserve walls, flooring and uploaded products.";
+            }
+
             /// <summary>Keep product notes outside the provider's short box descriptions.</summary>
             /// <param name="note">Appearance requested for this object only.</param>
             public static string ItemNote(string? note)
@@ -823,7 +829,13 @@ public static partial class Constants
             /// <returns>The sentence, or empty for no style.</returns>
             public static string Style(PhotoStyle style)
             {
-                var words = style switch
+                return FinishStyle(StyleDetails(style));
+            }
+
+            /// <summary>Material and construction details shared by planned and automatic designs.</summary>
+            private static string StyleDetails(PhotoStyle style)
+            {
+                return style switch
                 {
                     PhotoStyle.Modern => "modern: flat handleless fronts, sleek lacquered surfaces, thin metal legs and frames, crisp edges",
                     PhotoStyle.Scandinavian => "Scandinavian: rounded edges, solid wood legs and knobs, wool and linen upholstery, simple shapes",
@@ -838,7 +850,61 @@ public static partial class Constants
                     PhotoStyle.ArtDeco => "Art Deco: fluted and ribbed panels, geometric inlays, polished metal handles and trims, curved velvet upholstery",
                     _ => "",
                 };
+            }
 
+            // The dominant finish belongs on broad, visible surfaces even in rooms without upholstery.
+            private static readonly Dictionary<RoomType, (string Main, string Secondary)> FurnitureSurfaces = new()
+            {
+                [RoomType.LivingRoom] = ("sofa upholstery and large seating", "tables and media storage"),
+                [RoomType.Bedroom] = ("duvet and headboard", "bedside tables and wardrobe"),
+                [RoomType.Kitchen] = ("cabinet fronts and island panels", "worktops and open shelves"),
+                [RoomType.Bathroom] = ("vanity fronts, storage and bath textiles", "countertop and shelving"),
+                // The tabletop fills much of the view. Keep the material texture while giving it the dominant finish.
+                [RoomType.DiningRoom] = ("the full dining tabletop, chair backs and seats, and sideboard fronts where present. " +
+                    "Tint the tabletop itself in this dominant color, retaining the grain or surface texture", "the table base and chair frames"),
+                [RoomType.HomeOffice] = ("desk panels and storage fronts", "chair and desktop"),
+                [RoomType.KidsRoom] = ("bedding and toy storage fronts", "desk and shelving"),
+                [RoomType.Hallway] = ("coat storage and shoe cabinet fronts", "bench and console"),
+                [RoomType.Laundry] = ("cupboard and drawer fronts", "worktop and shelves"),
+                [RoomType.WalkInCloset] = ("wardrobe fronts and inner panels", "shelves and drawer fronts"),
+            };
+
+            /// <summary>In automatic mode the first two swatches follow room function, independent of material.</summary>
+            private static string FurniturePalette(RoomType room, PhotoPalette colors)
+            {
+                var (main, secondary) = FurnitureSurfaces[room];
+                return "The palette takes priority over style conventions. Target visible furnishing area only, excluding the room shell, appliances and plumbing fixtures. " +
+                    $"Dominant {colors.Fabric} (60%) on {main}. Secondary {colors.Cabinet} (30%) on {secondary}. " +
+                    $"Accent {colors.Accent} (10%) on small accessories. Reserve {colors.Detail} for tiny hardware and trim. " +
+                    $"Make {colors.Fabric} the largest furnishing color. Preserve its hue and depth under neutral light. ";
+            }
+
+            /// <summary>Use the empty shell for scale and camera only. Subsequent views share the first design.</summary>
+            public static string Automatic(DesignApp.Domain.Entities.RoomPlan plan, PhotoStyle style, PhotoPalette colors,
+                bool panorama, bool referenced, string? instructions)
+            {
+                ArgumentNullException.ThrowIfNull(plan);
+                ArgumentNullException.ThrowIfNull(colors);
+                var projection = panorama
+                    ? "Create a seamless 360-degree 2:1 equirectangular photograph with matching left and right edges."
+                    : "Create a photorealistic interior photograph with natural perspective.";
+                var design = referenced
+                    ? "The second image shows this same room from another angle. Reproduce its exact furniture, positions, finishes and lighting from the first image's camera."
+                    : "Choose the furniture, lighting, openings, decoration and arrangement to suit the room's use. Leave clear walkways and use realistic dimensions.";
+                var extra = string.IsNullOrWhiteSpace(instructions) ? "" : " " + Extra(instructions.Trim().TrimEnd('.'));
+                var size = FormattableString.Invariant($"{plan.Width} × {plan.Length} m, ceiling {plan.Height} m");
+
+                return $"{projection} Design and furnish a {Helpers.PlanPrompt.RoomWords(plan.RoomType)} ({size}). " +
+                    $"The first image supplies the empty shell and camera. Keep its proportions and framing. {design} " +
+                    $"Keep walls {plan.WallColor} and {plan.FloorType} flooring {plan.FloorColor}. " +
+                    FurniturePalette(plan.RoomType, colors) +
+                    $"Apply {StyleDetails(style)} through form, construction and texture only. Tint materials to the assigned colors. " +
+                    $"Soft daylight, accurate shadows, realistic material textures. No text or labels.{extra}";
+            }
+
+            /// <summary>Keep the original plan's construction and colors when applying finish details.</summary>
+            private static string FinishStyle(string words)
+            {
                 return words.Length == 0
                     ? ""
                     : $"Style every object as {words}. Give each object the handles, legs, fronts, trims and textures of this style, " +

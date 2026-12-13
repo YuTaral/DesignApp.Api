@@ -65,6 +65,19 @@ public sealed class RoomPlan
     /// <summary>The objects placed in the room.</summary>
     public IReadOnlyList<PlanItem> Items => _items;
 
+    /// <summary>Build a read-only photo snapshot without recoloring the persisted plan or changing item order.</summary>
+    public RoomPlan ForPhoto(PhotoPalette? palette)
+    {
+        if (palette is null)
+        {
+            return this;
+        }
+
+        var snapshot = (RoomPlan)MemberwiseClone();
+        snapshot._items = [.. _items.Select(item => item with { Color = palette.For(item) })];
+        return snapshot;
+    }
+
     /// <summary>The AI its photos are made with (and the rooms made from them use).</summary>
     public AiMode AiMode { get; private set; }
 

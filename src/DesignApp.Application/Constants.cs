@@ -592,8 +592,14 @@ public static partial class Constants
         /// <summary>A photo style that isn't one of the choices.</summary>
         public const string UnknownPhotoStyle = "Choose one of the styles.";
 
+        /// <summary>Automatic design needs both choices before any generation work.</summary>
+        public const string AutomaticChoices = "Choose a design style and color palette for automatic design.";
+
+        /// <summary>Malformed furniture colors in a generation request.</summary>
+        public const string InvalidPhotoPalette = "Choose a palette with four valid colors.";
+
         /// <summary>A photo's look (exact or realistic) that doesn't exist.</summary>
-        public const string UnknownPhotoLook = "Choose the exact layout or a realistic photo.";
+        public const string UnknownPhotoLook = "Unknown photo generation mode.";
 
         /// <summary>A 3D view for a photo that is missing or too large.</summary>
         public const string GuideImage = "The 3D view of the room didn't arrive. Try again.";

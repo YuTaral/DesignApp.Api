@@ -46,6 +46,24 @@ public class FinishAndDressingTests
     }
 
     [Fact]
+    public void Photo_palette_changes_both_prompts_without_changing_the_plan()
+    {
+        var plan = Room(RoomFinish.Default);
+        Assert.True(PhotoPalette.TryRead("#629571,#CCDDEE,#FFAA11,#AA1111", out var palette));
+        var photo = plan.ForPhoto(palette);
+
+        Assert.Equal("#629571", photo.Items.Single().Color.Value);
+        Assert.Equal(Grey, plan.Items.Single().Color);
+        Assert.Equal(plan.WallColor, photo.WallColor);
+        Assert.Equal(plan.FloorColor, photo.FloorColor);
+        Assert.NotEqual(PlanPrompt.Write(plan), PlanPrompt.Write(photo));
+        Assert.NotEqual(PanoramaPrompt.Write(plan), PanoramaPrompt.Write(photo));
+        Assert.Same(plan, plan.ForPhoto(null));
+        Assert.False(PhotoPalette.TryRead("#629571,#CCDDEE,#FFAA11,#XXXXXX", out _));
+        Assert.False(PhotoPalette.TryRead("#629571", out _));
+    }
+
+    [Fact]
     public void Product_notes_survive_storage_and_apply_to_photos_without_lengthening_box_descriptions()
     {
         var plan = Room(RoomFinish.Default);

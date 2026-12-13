@@ -10,7 +10,7 @@ using static DesignApp.Domain.Constants;
 namespace DesignApp.Application.UseCases;
 
 /// <summary>
-/// Turns a built room into one 360-degree photo from one spot: the browser's 360-degree 3D view and each object's box in
+/// Saves a built room as one 360-degree render or AI photo from one spot: the browser's 360-degree 3D view and each object's box in
 /// it go to the image model with the room in words (<see cref="PanoramaPrompt"/>). The photo is stored with the new room,
 /// whose own photo is the view straight ahead cut out of it, so every view saved later shows exactly the same room. With
 /// the 360-degree view's object masks, the photo's colors are brought back to the room as planned first, as a Generate
@@ -45,7 +45,8 @@ public sealed class GeneratePlanPanorama(
         ArgumentNullException.ThrowIfNull(request.Spot);
         ArgumentNullException.ThrowIfNull(run);
 
-        var (guidePng, style, spot, masksPng, instructions, boxes, startYaw) = request;
+        var spot = request.Spot;
+        var startYaw = request.StartYaw;
         var plan = await plans.FindAsync(planId, currentUser.Id, cancellationToken);
 
         if (plan is null)
@@ -72,21 +73,18 @@ public sealed class GeneratePlanPanorama(
             return Result.Failure<Room>(problem);
         }
 
-        // In a run's room, every object copies its look from the room's first photo, as a run's later views do.
-        var reference = await planPhotos.ReferenceAsync(existing, takes, cancellationToken);
-        var prompt = PanoramaPrompt.Write(plan, style, instructions, run.Look, reference is not null);
-        var layout = boxes?.Select(box => PlanPhotos.Layout(plan, box, reference is null ? null : run.ReferenceBoxes)).ToList();
         var size = new PhotoSize(Constants.Panoramas.Width, Constants.Panoramas.Height);
         var aiMode = run.Ai ?? plan.AiMode;
-        var photo = await ai.Images(aiMode).GenerateAsync(guidePng, reference, prompt, null, layout, size, cancellationToken);
+        var photo = run.Look is PhotoLook.Render
+            ? Result.Success(request.GuidePng)
+            : await MakeAiPhotoAsync(plan.ForPhoto(run.Palette), existing, request, run, cancellationToken);
 
         if (!photo.Succeeded)
         {
             return Result.Failure<Room>(photo.Error);
         }
 
-        var colored = masksPng is null ? photo.Value : colors.Correct(photo.Value, guidePng, masksPng, PhotoRegionsOf.Plan(plan));
-        var picture = imaging.Prepare(colored, size.Width, size.Height);
+        var picture = imaging.Prepare(photo.Value, size.Width, size.Height);
 
         if (!picture.Succeeded)
         {
@@ -130,6 +128,32 @@ public sealed class GeneratePlanPanorama(
         return room;
     }
 
+    /// <summary>Applies the selected AI look to a 360-degree capture.</summary>
+    private async Task<Result<byte[]>> MakeAiPhotoAsync(RoomPlan plan, Room? existing, PanoramaRequest request, PanoramaRun run, CancellationToken cancellationToken)
+    {
+        var (guidePng, style, _, masksPng, instructions, boxes, _) = request;
+        var size = new PhotoSize(Constants.Panoramas.Width, Constants.Panoramas.Height);
+        // In a run's room, every object copies its look from the room's first photo, as a run's later views do.
+        var reference = await planPhotos.ReferenceAsync(existing, takes, cancellationToken);
+        if (run.Look == PhotoLook.Automatic)
+        {
+            var design = Constants.Builder.Prompt.Automatic(plan, style, run.Palette!, true, reference is not null, instructions);
+            return await ai.Images(run.Ai ?? plan.AiMode).GenerateAsync(guidePng, reference, design, null, null, size, cancellationToken);
+        }
+
+        var prompt = PanoramaPrompt.Write(plan, style, instructions, run.Look, reference is not null);
+        var layout = boxes?.Select(box => PlanPhotos.Layout(plan, box, reference is null ? null : run.ReferenceBoxes)).ToList();
+        prompt += Constants.Builder.Prompt.Palette(run.Palette);
+        var photo = await ai.Images(run.Ai ?? plan.AiMode).GenerateAsync(guidePng, reference, prompt, null, layout, size, cancellationToken);
+
+        if (!photo.Succeeded)
+        {
+            return photo;
+        }
+
+        return masksPng is null ? photo : Result.Success(colors.Correct(photo.Value, guidePng, masksPng, PhotoRegionsOf.Plan(plan)));
+    }
+
     /// <summary>
     /// What is wrong with a 360-degree photo's inputs for a plan, checked before any paid work: the guide, style and
     /// instructions (<see cref="PlanPhotos.Problem"/>), the guide's proportions, the masks' size, the object boxes, the
@@ -143,7 +167,7 @@ public sealed class GeneratePlanPanorama(
     {
         var (guidePng, style, spot, masksPng, instructions, boxes, startYaw) = request;
 
-        if (PlanPhotos.Problem(plan, guidePng, Constants.Panoramas.MaxGuideBytes, style, instructions) is { } problem)
+        if (PlanPhotos.Problem(plan, guidePng, Constants.Panoramas.MaxGuideBytes, style, instructions, run.Look, run.Palette) is { } problem)
         {
             return problem;
         }

@@ -39,7 +39,7 @@ public sealed record PlanItem
     public int Rotation { get; }
 
     /// <summary>Its color.</summary>
-    public HexColor Color { get; }
+    public HexColor Color { get; internal init; }
 
     /// <summary>The number of the wall a window, door or hung object is on (see <see cref="RoomOutline"/>); <c>null</c> for an object standing on the floor.</summary>
     public int? Wall { get; }
