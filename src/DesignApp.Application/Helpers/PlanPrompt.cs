@@ -169,23 +169,23 @@ public static partial class PlanPrompt
         if (standing.Count > 0)
         {
             text.Append(culture, $" {B.Prompt.ObjectsHeading}");
-            text.Append(string.Join("; ", standing.Select((seen, n) => $"{n + 1}. {Standing(seen.Item, frame)}{Cut(seen.Seen)}{Decorations(seen.Item)}{Switch(seen.Item, plan)}")));
+            text.Append(string.Join("; ", standing.Select((seen, n) => $"{n + 1}. {Standing(seen.Item, frame)}{Cut(seen.Seen)}{Decorations(seen.Item)}{Switch(seen.Item, plan)}{B.Prompt.ItemNote(seen.Item.PhotoInstructions)}")));
             text.Append('.');
         }
 
         if (openings.Count > 0)
         {
-            text.Append(culture, $" {B.Prompt.OpeningsHeading}{string.Join("; ", openings.Select(seen => OnWall(seen.Item, frame) + Cut(seen.Seen) + Decorations(seen.Item)))}.");
+            text.Append(culture, $" {B.Prompt.OpeningsHeading}{string.Join("; ", openings.Select(seen => OnWall(seen.Item, frame) + Cut(seen.Seen) + Decorations(seen.Item) + B.Prompt.ItemNote(seen.Item.PhotoInstructions)))}.");
         }
 
         if (mounted.Count > 0)
         {
-            text.Append(culture, $" {B.Prompt.MountedHeading}{string.Join("; ", mounted.Select(seen => Hung(seen.Item, frame) + Cut(seen.Seen) + Decorations(seen.Item) + Switch(seen.Item, plan)))}.");
+            text.Append(culture, $" {B.Prompt.MountedHeading}{string.Join("; ", mounted.Select(seen => Hung(seen.Item, frame) + Cut(seen.Seen) + Decorations(seen.Item) + Switch(seen.Item, plan) + B.Prompt.ItemNote(seen.Item.PhotoInstructions)))}.");
         }
 
         if (ceiling.Count > 0)
         {
-            text.Append(culture, $" {B.Prompt.CeilingHeading}{string.Join("; ", ceiling.Select(seen => Ceiling(seen.Item, frame) + Cut(seen.Seen) + Switch(seen.Item, plan)))}.");
+            text.Append(culture, $" {B.Prompt.CeilingHeading}{string.Join("; ", ceiling.Select(seen => Ceiling(seen.Item, frame) + Cut(seen.Seen) + Switch(seen.Item, plan) + B.Prompt.ItemNote(seen.Item.PhotoInstructions)))}.");
         }
 
         if (standing.Count > 0 || mounted.Count > 0)

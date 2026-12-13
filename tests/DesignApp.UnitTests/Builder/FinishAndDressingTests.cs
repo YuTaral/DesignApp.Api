@@ -6,6 +6,7 @@ using DesignApp.Domain.Exceptions;
 using DesignApp.Domain.Extensions;
 using DesignApp.Domain.Objects;
 using DesignApp.Infrastructure.Builder;
+using DesignApp.Infrastructure.Database;
 
 using static DesignApp.Domain.Constants;
 
@@ -42,6 +43,24 @@ public class FinishAndDressingTests
     {
         return new RoomFinish(WallFinish.Plaster, [.. brickWalls.Select(w => new WallLook(w, WallFinish.Brick, Brick))], HexColor.Parse("#3A3A3A"), HexColor.Parse("#1E1E1E"),
             TimeOfDay.Evening, LightTone.Cool, PlanWall.Right);
+    }
+
+    [Fact]
+    public void Product_notes_survive_storage_and_apply_to_photos_without_lengthening_box_descriptions()
+    {
+        var plan = Room(RoomFinish.Default);
+        var sofa = new PlanItem("sofa", ItemShape.Sofa, 200, 100, 220, 95, 85, 0, Grey, photoInstructions: "  Blue piping  ");
+        var json = (string)PlanItemsJson.Converter.ConvertToProvider(new[] { sofa })!;
+        var stored = (IReadOnlyList<PlanItem>)PlanItemsJson.Converter.ConvertFromProvider(json)!;
+
+        plan.Update("", plan.Outline, 2.6, Wall, Floor, FloorType.Wood, (int)PlanWall.Back, stored, Now, plan.Finish);
+
+        Assert.Equal("Blue piping", stored.Single().PhotoInstructions);
+        Assert.Contains("Blue piping", PlanPrompt.Write(plan), StringComparison.Ordinal);
+        Assert.Contains("Blue piping", PanoramaPrompt.Write(plan), StringComparison.Ordinal);
+        Assert.DoesNotContain("Blue piping", PlanPrompt.Describe(sofa), StringComparison.Ordinal);
+        Assert.Throws<DomainException>(() => new PlanItem("sofa", ItemShape.Sofa, 200, 100, 220, 95, 85, 0, Grey,
+            photoInstructions: new string('x', Plans.MaxPhotoInstructions + 1)));
     }
 
     [Fact]

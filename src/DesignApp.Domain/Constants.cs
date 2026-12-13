@@ -93,6 +93,9 @@ public static partial class Constants
         /// <summary>The smallest part of an L- or P-shaped object (its run, leg or chaise), in centimetres.</summary>
         public const double MinPartCentimetres = 20;
 
+        /// <summary>Maximum length of one product-specific photo instruction.</summary>
+        public const int MaxPhotoInstructions = 200;
+
         /// <summary>The most decorations one object may have.</summary>
         public const int MaxDecorations = 8;
 
@@ -442,6 +445,9 @@ public static partial class Constants
 
         /// <summary>A floor or wall area whose material isn't a floor type or wall finish, or that has decorations.</summary>
         public const string PlanZoneMaterial = "A floor area needs a floor material (such as Tiles), and a wall area a wall finish (such as Brick); neither has decorations.";
+
+        /// <summary>The photo instructions exceed the product limit.</summary>
+        public static readonly string PlanItemInstructions = $"Use up to {Plans.MaxPhotoInstructions} characters for product photo instructions.";
 
         /// <summary>An object's decorations are too many, too long, empty or repeated.</summary>
         public static readonly string PlanItemDecorations =

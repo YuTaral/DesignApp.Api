@@ -395,6 +395,13 @@ public static partial class Constants
                 return $", a fitted kitchen run made, from left to right, of: {string.Join("; ", modules)}{panel}";
             }
 
+            /// <summary>Keep product notes outside the provider's short box descriptions.</summary>
+            /// <param name="note">Appearance requested for this object only.</param>
+            public static string ItemNote(string? note)
+            {
+                return note is null ? "" : $", for this item only ({note.ReplaceLineEndings(" ")})";
+            }
+
             /// <summary>An object's decorations, after its description.</summary>
             /// <param name="names">Their names, such as "cushions and throw blanket".</param>
             public static string Decorated(string names)

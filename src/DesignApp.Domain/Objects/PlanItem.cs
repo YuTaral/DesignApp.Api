@@ -83,6 +83,9 @@ public sealed record PlanItem
     /// <summary>The modules of a fitted kitchen (its base units, appliances and wall cabinets side by side); <c>null</c> for everything else.</summary>
     public KitchenLayout? Kitchen { get; }
 
+    /// <summary>Optional appearance instructions for this product in generated photos.</summary>
+    public string? PhotoInstructions { get; }
+
     /// <summary>Creates an object.</summary>
     /// <param name="label">What it is.</param>
     /// <param name="shape">How it is drawn.</param>
@@ -105,13 +108,15 @@ public sealed record PlanItem
     /// <param name="style">The style's name (one of <see cref="ObjectStyles.Names"/>, in any letter case), if chosen.</param>
     /// <param name="sheen">How shiny it is; <c>null</c> when not said.</param>
     /// <param name="productId">The uploaded product it was made from, if any.</param>
+    /// <param name="photoInstructions">Optional appearance details for this product only.</param>
     /// <param name="kitchen">A fitted kitchen's modules, if it is one.</param>
     /// <exception cref="DomainException">The name, a side, the position, the shape, the turn, the wall, the outline, a part, the material or the kitchen is invalid.</exception>
     public PlanItem(string label, ItemShape shape, double x, double y, double width, double depth, double height, int rotation, HexColor color,
         int? wall = null, double elevation = 0, ItemForm form = ItemForm.Standard, ItemParts? parts = null, ItemDecorations? decorations = null,
         string? material = null, WindowCovering? covering = null, Worktop? worktop = null, bool? lit = null, Sheen? sheen = null, string? style = null, Guid? productId = null,
-        KitchenLayout? kitchen = null)
+        KitchenLayout? kitchen = null, string? photoInstructions = null)
     {
+        var note = photoInstructions?.Trim();
         var made = (material ?? "").Trim();
 
         var fits = form switch
@@ -238,6 +243,13 @@ public sealed record PlanItem
         }
 
         (Wall, Elevation, Form, Parts, Decorations, Material) = (wall, elevation, form, parts, decorations ?? ItemDecorations.None, made);
+
+        if (note?.Length > Constants.Plans.MaxPhotoInstructions)
+        {
+            throw new DomainException(Constants.Messages.PlanItemInstructions);
+        }
+
+        PhotoInstructions = string.IsNullOrEmpty(note) ? null : note;
         (Covering, Worktop, Lit, Sheen, Style, ProductId, Kitchen) = (covering, worktop, lit, sheen, named, productId, kitchen);
     }
 

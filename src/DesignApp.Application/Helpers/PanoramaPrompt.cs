@@ -35,7 +35,7 @@ public static class PanoramaPrompt
         var text = new StringBuilder(realistic ? (referenced ? P.RealisticIntroWithReference(room) : P.RealisticIntro(room)) : P.Intro(room));
         var objects = plan.Items
             .Where(i => !i.Shape.IsZone())
-            .Select((item, n) => $"{n + 1}. {PlanPrompt.Describe(item, P.Wide(PlanPrompt.Cm(item.Width)))}{PlanPrompt.Switch(item, plan)}");
+            .Select((item, n) => $"{n + 1}. {PlanPrompt.Describe(item, P.Wide(PlanPrompt.Cm(item.Width)))}{PlanPrompt.Switch(item, plan)}{B.Prompt.ItemNote(item.PhotoInstructions)}");
         var areas = plan.Items.Where(i => i.Shape.IsZone()).Select(Area).ToList();
 
         // The style and the user's own words come early, as in the photo prompt: at the end the model ignored them.
