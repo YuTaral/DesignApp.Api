@@ -76,9 +76,12 @@ public static partial class Constants
             /// (December 2026 test).
             /// </summary>
             /// <param name="room">The room type in words.</param>
-            public static string RealisticIntro(string room)
+            /// <param name="corner">Whether the corner guide supplies the lens perspective.</param>
+            public static string RealisticIntro(string room, bool corner = false)
             {
-                return $"Photorealistic real-estate interior photograph of a {room}, shot on a full-frame camera with a 24 mm lens, " +
+                var lens = corner ? "" : ", shot on a full-frame camera with a 24 mm lens";
+
+                return $"Photorealistic real-estate interior photograph of a {room}{lens}, " +
                     "with level vertical lines. The image is only a layout sketch of this photo: keep its camera position, angle " +
                     "and framing. Preserve each object's place, size, outline and visible construction. Give the same " +
                     "surfaces realistic materials, lighting and shadows. Do not zoom out or show more of the room.";
@@ -89,7 +92,8 @@ public static partial class Constants
             /// first photo, whose look every object keeps, each copied from its box there into its box here.
             /// </summary>
             /// <param name="room">The room type in words.</param>
-            public static string RealisticIntroWithReference(string room)
+            /// <param name="corner">Whether the corner guide supplies the lens perspective.</param>
+            public static string RealisticIntroWithReference(string room, bool corner = false)
             {
                 return $"Photorealistic real-estate interior photograph of the same {room}, from exactly the camera position, angle " +
                     "and framing of the first image, with level vertical lines; do not zoom out or show more of the room. The first " +
@@ -99,17 +103,23 @@ public static partial class Constants
                     "second image, now seen from the first image's camera. Take only their look from the second image, never its " +
                     "camera or framing. Each object is copied from its box in the second image into its box in this view, and only there: " +
                     "where the first image shows bare floor or wall, this view shows bare floor or wall, even if the second image has an " +
-                    "object at that place in its own frame. " +
-                    "Full-frame camera, 24 mm lens.";
+                    "object at that place in its own frame." +
+                    (corner ? "" : " Full-frame camera, 24 mm lens.");
             }
+
+            /// <summary>Locks projected object scale and crop to the guide for every corner view.</summary>
+            public const string KeepCornerScale =
+                "Use the perspective of image one. Keep each object's on-screen width, height, and points of contact with the floor at the same " +
+                "positions as in image one. Keep the same size relationship between near and distant objects. " +
+                "Keep furniture cut off by the frame or hidden behind another object cropped in the same places.";
 
             /// <summary>The most uploaded product images used as appearance references in a photo.</summary>
             public const int MaxUploadReferences = 12;
 
             /// <summary>Explains the independent product crops supplied to a later Realistic view.</summary>
-            public static string RealisticIntroWithProductReferences(string room)
+            public static string RealisticIntroWithProductReferences(string room, bool corner = false)
             {
-                return RealisticIntro(room) + " Image two is a separate contact sheet of product appearances. " +
+                return RealisticIntro(room, corner) + " Image two is a separate contact sheet of product appearances. " +
                     "Use a matched crop only to preserve the corresponding object's finish and details. " +
                     "Draw each product only in its target box and respect all occlusion in image one. " +
                     "Leave the bare floor and walls of image one empty.";

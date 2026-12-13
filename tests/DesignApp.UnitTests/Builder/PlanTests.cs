@@ -214,16 +214,16 @@ public class PlanTests
         Assert.DoesNotContain("armchair", text, StringComparison.Ordinal);
 
         // Looking at the left wall: the plan's back wall is on the photo's right, and the sofa (facing the plan's front) faces left.
-        // The first sofa is now beside the camera, only partly in view; the second is whole (the wide lens shows the side
-        // walls from halfway to the far wall); the window on the right wall shows, the door beside the camera does not.
+        // The first sofa is clipped on the right and the second is whole. The middle camera also sees part of the near-side door.
         plan.Update("", 4, 5, 2.6, Wall, Floor, FloorType.Parquet, PlanWall.Left, [Sofa(210, 60), Sofa(120, 250), window, door, sideWindow], Now);
         var sideways = PlanPrompt.Write(plan);
 
         Assert.Contains("500 cm wide from the left wall to the right wall, 400 cm deep", sideways, StringComparison.Ordinal);
-        Assert.Contains("1. warm grey (#8A8580) sofa: middle 440 cm from the left wall and 210 cm from the far wall, 95 × 220 × 85 cm, facing left, partly cut off by the right and bottom edges of the photo;", sideways, StringComparison.Ordinal);
+        Assert.Contains("1. warm grey (#8A8580) sofa: middle 440 cm from the left wall and 210 cm from the far wall, 95 × 220 × 85 cm, facing left, partly cut off by the right edge of the photo;", sideways, StringComparison.Ordinal);
         Assert.Contains("2. warm grey (#8A8580) sofa: middle 250 cm from the left wall and 120 cm from the far wall, 95 × 220 × 85 cm, facing left.", sideways, StringComparison.Ordinal);
-        Assert.Contains("Windows and doors, and no others: off-white (#F4F1EA) window, on the right wall, its middle 100 cm from the far wall, 120 cm wide and 140 cm high, its bottom 90 cm above the floor; off-white (#F4F1EA) side window, on the far wall, its middle 400 cm from the left wall", sideways, StringComparison.Ordinal);
-        Assert.DoesNotContain("(#F4F1EA) door", sideways, StringComparison.Ordinal);
+        Assert.Contains("off-white (#F4F1EA) window, on the right wall, its middle 100 cm from the far wall, 120 cm wide and 140 cm high, its bottom 90 cm above the floor", sideways, StringComparison.Ordinal);
+        Assert.Contains("off-white (#F4F1EA) side window, on the far wall, its middle 400 cm from the left wall", sideways, StringComparison.Ordinal);
+        Assert.Contains("off-white (#F4F1EA) door, on the left wall, its middle 250 cm from the far wall", sideways, StringComparison.Ordinal);
         Assert.Equal("living room", PlanPrompt.Words(nameof(RoomType.LivingRoom)));
     }
 
@@ -867,7 +867,7 @@ public class PlanTests
     [Fact]
     public void An_object_with_only_a_corner_of_its_box_in_view_is_not_named()
     {
-        var beside = new PlanItem("toilet", ItemShape.Rounded, 346, 235, 38, 65, 75, 90, Wall);
+        var beside = new PlanItem("toilet", ItemShape.Rounded, 346, 318, 38, 65, 75, 90, Wall);
         var inside = new PlanItem("toilet", ItemShape.Rounded, 346, 60, 38, 65, 75, 90, Wall);
 
         var hidden = NewPlan(3.8, 3.4);

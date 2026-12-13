@@ -33,6 +33,9 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
     private readonly List<(PlanWall Wall, double From, double To, double Bottom, double Top)> _openings = [];
     private readonly List<(PlanWall Wall, double From, double To, double Bottom, double Top)> _hung = [];
 
+    // Only suggested rooms supply a palette. Photo imports preserve the source finishes.
+    internal IReadOnlyDictionary<string, StarterFinish>? Finishes { get; init; }
+
     /// <summary>The objects placed so far.</summary>
     public List<PlanItem> Items { get; } = [];
 
@@ -181,10 +184,12 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
             return null;
         }
 
+        var finish = Finishes?.GetValueOrDefault(key);
         var w = Math.Round(width ?? o.Width);
         var bottom = Math.Round(Math.Min(elevation ?? o.Elevation, Height - o.Height - SL.CeilingGap));
-        var item = new PlanItem(o.Label, o.Shape, Math.Round(Along(wall, at)), 0, w, o.Depth, o.Height, 0, o.Color, (int)wall, bottom,
-            form: o.Form, decorations: Dress(o), material: o.Material);
+        var item = new PlanItem(o.Label, o.Shape, Math.Round(Along(wall, at)), 0, w, o.Depth, o.Height, 0,
+            finish is null ? o.Color : HexColor.Parse(finish.Color), (int)wall, bottom, form: o.Form, decorations: Dress(o, finish),
+            material: finish?.Material ?? o.Material, style: finish?.Style);
 
         return HangItem(item);
     }
@@ -493,8 +498,10 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
 
         var (w, d) = (Math.Round(width ?? o.Width), Math.Round(depth ?? o.Depth));
         var h = Math.Min(o.Height, Height - 5);
-        var item = new PlanItem(label ?? o.Label, o.Shape, Math.Round(x), Math.Round(y), w, d, h, rotation, o.Color, form: o.Form, decorations: Dress(o), material: o.Material,
-            worktop: StartingWorktop(o));
+        var finish = Finishes?.GetValueOrDefault(key);
+        var item = new PlanItem(label ?? o.Label, o.Shape, Math.Round(x), Math.Round(y), w, d, h, rotation,
+            finish is null ? o.Color : HexColor.Parse(finish.Color), form: o.Form, decorations: Dress(o, finish),
+            material: finish?.Material ?? o.Material, worktop: StartingWorktop(o), style: finish?.Style);
 
         return Add(item);
     }
@@ -640,8 +647,10 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
 
     /// <summary>The decorations an object starts with in a furnished room, if any.</summary>
     /// <param name="o">The catalog object.</param>
-    private static ItemDecorations? Dress(CatalogObject o)
+    /// <param name="finish">The optional room-specific decoration selection.</param>
+    private static ItemDecorations? Dress(CatalogObject o, StarterFinish? finish)
     {
-        return o.Dressing is { Count: > 0 } names ? new ItemDecorations(names) : null;
+        // An explicit empty selection leaves the surface clear, even on a shared catalog item.
+        return (finish?.Decorations ?? o.Dressing) is { Count: > 0 } names ? new ItemDecorations(names) : null;
     }
 }

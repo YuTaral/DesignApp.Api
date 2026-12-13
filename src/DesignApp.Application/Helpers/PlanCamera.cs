@@ -28,22 +28,62 @@ public sealed class PlanCamera
     /// <param name="across">From the photo's left wall to its right wall.</param>
     /// <param name="height">From the floor to the ceiling.</param>
     /// <param name="pose">Where it stands, how it is turned and its lens.</param>
-    public PlanCamera(double across, double height, CameraPose pose)
+    /// <param name="opening">The near wall's distance from the far wall and the clear half-width centred on the camera.</param>
+    public PlanCamera(double across, double height, CameraPose pose, (double Distance, double HalfWidth)? opening = null)
     {
         ArgumentNullException.ThrowIfNull(pose);
         // The lens fitted so the room's whole width shows from part of the way to the far wall, kept in a wide lens's range.
         var fit = 2 * Math.Atan(across / 2 / Math.Max(C.MinFitDistance, pose.Stand * C.FitDepthShare)) * 180 / Math.PI;
         var horizontal = (pose.Fov ?? Math.Clamp(fit, C.MinFov, C.MaxFov)) * Math.PI / 180;
 
-        (_middle, _stand) = (pose.FromLeft, pose.Stand);
+        _middle = pose.FromLeft;
         _eye = Math.Min(C.EyeHeight, height - C.CeilingGap);
-        (_sin, _cos) = (Math.Sin(pose.Turn), Math.Cos(pose.Turn));
-        _across = Math.Tan(horizontal / 2);
+        var slope = Math.Tan(horizontal / 2);
+        var (stand, turn) = (pose.Stand, pose.Turn);
+
+        if (opening is { HalfWidth: > 0 } clear)
+        {
+            if (turn == 0)
+            {
+                stand = MiddleStand(stand, slope, clear, height);
+                slope *= pose.Stand / stand;
+            }
+            else
+            {
+                (stand, slope, turn) = FitCorner(stand, Math.Sign(turn), clear, height);
+            }
+        }
+
+        (_stand, _across) = (stand, slope);
+        (_sin, _cos) = (Math.Sin(turn), Math.Cos(turn));
         // The taller frame's half height (as a slope), of which the picture shows the lower part.
         var tall = _across * (1 + C.LensShift) / C.Aspect;
 
         _below = tall;
         _above = tall * (2 / (1 + C.LensShift) - 1);
+    }
+
+    /// <summary>Backs up until the full picture fits through the opening, preserving its framing at the far wall.</summary>
+    private double MiddleStand(double stand, double slope, (double Distance, double HalfWidth) opening, double height)
+    {
+        var clear = Math.Min(opening.HalfWidth, Math.Min(_eye * C.Aspect / (1 + C.LensShift), (height - _eye) * C.Aspect / (1 - C.LensShift)));
+        var share = Math.Min(1, C.OpeningFit * clear / (stand * slope));
+        var preferred = stand * (1 + C.MiddlePullback);
+
+        return Math.Min(preferred, opening.Distance / (1 - share));
+    }
+
+    /// <summary>Fits the entire corner image through the omitted rear wall with a narrower lens.</summary>
+    private (double Stand, double Slope, double Turn) FitCorner(double stand, int handedness, (double Distance, double HalfWidth) opening, double height)
+    {
+        var angle = C.FittedCornerTurn * Math.PI / 180;
+        var slope = Math.Tan(angle);
+        var vertical = Math.Min(_eye * C.Aspect / (1 + C.LensShift), (height - _eye) * C.Aspect / (1 - C.LensShift));
+        var throughOpening = (2 * opening.HalfWidth - C.Inset) / Math.Tan(2 * angle);
+        var underCeiling = vertical * Math.Cos(2 * angle) / (slope * Math.Cos(angle));
+        var setback = Math.Min(stand * C.CornerPullback, C.OpeningFit * Math.Min(throughOpening, underCeiling));
+
+        return (opening.Distance + setback, slope, handedness * angle);
     }
 
     /// <summary>

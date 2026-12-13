@@ -82,6 +82,10 @@ public static partial class Constants
             /// side walls and what stands by them are in the picture (fitting only the far wall left them out).
             /// </summary>
             public const double FitDepthShare = 0.5;
+            /// <summary>The most the level middle camera backs away, as a share of its initial distance.</summary>
+            public const double MiddlePullback = 0.35;
+            /// <summary>The share of the open wall that the projected picture may use.</summary>
+            public const double OpeningFit = 0.9;
             /// <summary>The narrowest horizontal view, in degrees.</summary>
             public const double MinFov = 80;
             /// <summary>The widest horizontal view, in degrees (a real-estate photographer's widest lens).</summary>
@@ -104,6 +108,10 @@ public static partial class Constants
             public const double CornerFov = 90;
             /// <summary>How far a corner camera is turned from looking straight at the wall in view, in degrees (towards the room).</summary>
             public const double CornerTurn = 45;
+            /// <summary>The fitted corner view's turn in degrees, also its horizontal half-angle.</summary>
+            public const double FittedCornerTurn = 36;
+            /// <summary>The maximum travel behind the open rear wall as a share of the initial distance.</summary>
+            public const double CornerPullback = 0.2;
         }
 
         /// <summary>
@@ -148,10 +156,10 @@ public static partial class Constants
             public const string BlindFabric = "fabric";
             /// <summary>The least room left between something hung on a wall and the ceiling, in centimetres.</summary>
             public const double CeilingGap = 10;
-            /// <summary>The color of the wall behind a furnished bedroom's bed: a muted sage.</summary>
-            public const string BedroomAccent = "#8A9A84";
-            /// <summary>The color of the wall beside a furnished kids' room's bed: a pale sky blue.</summary>
-            public const string KidsAccent = "#BFD5E3";
+            /// <summary>The color of the wall behind a furnished bedroom's bed: soft chalk white.</summary>
+            public const string BedroomAccent = "#E7E5E1";
+            /// <summary>The color of the wall beside a furnished kids' room's bed: a muted blue-grey.</summary>
+            public const string KidsAccent = "#91A6B4";
             /// <summary>A walk-in closet's walkway between its wardrobes, narrower than a room's.</summary>
             public const double ClosetAisle = 80;
             /// <summary>A window's height above the floor in a living room, bedroom, dining room, office or kids' room.</summary>

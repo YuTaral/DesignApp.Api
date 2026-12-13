@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <EmbeddedResource Include="Data/starter-finishes.json" />
     <ProjectReference Include="..\DesignApp.Domain\DesignApp.Domain.csproj" />
   </ItemGroup>
 

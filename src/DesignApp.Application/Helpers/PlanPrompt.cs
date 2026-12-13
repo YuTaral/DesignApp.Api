@@ -52,7 +52,7 @@ public static partial class PlanPrompt
         var (view, corner) = shot is null ? (plan.View, plan.Corner) : (shot.View, shot.Corner);
         var frame = new Frame(plan.Outline, view, corner, plan.CameraSpot);
         var text = new StringBuilder();
-        var camera = new PlanCamera(frame.Across, plan.Height * 100, frame.Pose);
+        var camera = new PlanCamera(frame.Across, plan.Height * 100, frame.Pose, frame.RearOpening);
         var visibleItems = visibleBoxes?.Where(box => !box.Occluded).Select(box => plan.Items[box.Item]).ToHashSet(ReferenceEqualityComparer.Instance);
         var obscured = visibleBoxes?.Where(box => box.Occluded).Select(box => plan.Items[box.Item].Label).Distinct().ToArray();
         var candidates = visibleItems is null ? plan.Items : plan.Items.Where(item => visibleItems.Contains(item)).ToArray();
@@ -79,6 +79,7 @@ public static partial class PlanPrompt
         // Decorations are drawn only on objects the photo shows, so only those decide the sentence.
         var decorated = standing.Concat(openings).Concat(mounted).Any(seen => !seen.Item.Decorations.IsEmpty);
         var realistic = look == PhotoLook.Realistic;
+        var cornerPhoto = frame.CameraPlace is CornerCamera;
         var room = RoomWords(plan.RoomType);
         var visible = standing.Concat(openings).Concat(mounted).Concat(ceiling).Select(seen => seen.Item).ToList();
         var construction = visible.Any(item => item.Style is { } piece && !ObjectStyles.IsDesignStyle(piece));
@@ -87,12 +88,17 @@ public static partial class PlanPrompt
 
         text.Append((realistic, referenced) switch
         {
-            (true, true) when productReferences => B.Prompt.RealisticIntroWithProductReferences(room),
-            (true, true) => B.Prompt.RealisticIntroWithReference(room),
-            (true, false) => B.Prompt.RealisticIntro(room),
+            (true, true) when productReferences => B.Prompt.RealisticIntroWithProductReferences(room, cornerPhoto),
+            (true, true) => B.Prompt.RealisticIntroWithReference(room, cornerPhoto),
+            (true, false) => B.Prompt.RealisticIntro(room, cornerPhoto),
             (false, true) => B.Prompt.IntroWithReference(room),
             _ => B.Prompt.Intro(room),
         });
+
+        if (cornerPhoto)
+        {
+            text.Append(culture, $" {B.Prompt.KeepCornerScale}");
+        }
 
         if (plan.RoomType == RoomType.Kitchen && visible.Any(item => item.Shape is ItemShape.Chair ||
             item.Shape is ItemShape.Cylinder && item.Label.Contains("stool", StringComparison.OrdinalIgnoreCase)))
@@ -1077,6 +1083,7 @@ public static partial class PlanPrompt
 
             CameraPlace = CameraPlace.For(corner, geometry);
             Pose = CameraPlace.Pose(geometry);
+            RearOpening = outline.IsRectangle && near is not null && CameraPlace.Corner != ViewCorner.Spot ? (Deep, Across / 2) : null;
             var (along, stand) = (Pose.FromLeft + _leftmost, Pose.Stand);
 
             Camera = new OutlinePoint(Far.Start.X + Far.Dx * along + Far.NormalX * stand, Far.Start.Y + Far.Dy * along + Far.NormalY * stand);
@@ -1096,6 +1103,9 @@ public static partial class PlanPrompt
 
         /// <summary>Where the camera stands from the photo's left wall and the far wall, how it is turned, and its lens.</summary>
         public CameraPose Pose { get; }
+
+        /// <summary>The clear opening behind a level view of a rectangular room.</summary>
+        public (double Distance, double HalfWidth)? RearOpening { get; }
 
         /// <summary>The room's size from the photo's left wall to its right wall.</summary>
         public double Across { get; }

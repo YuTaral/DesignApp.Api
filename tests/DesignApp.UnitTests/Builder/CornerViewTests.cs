@@ -147,6 +147,53 @@ public class CornerViewTests
     }
 
     [Fact]
+    public void The_middle_camera_keeps_the_far_wall_framing_while_showing_more_foreground()
+    {
+        var pose = new MiddleCamera().Pose(new ViewGeometry(400, 500, 200, 0, 400, null));
+        var original = new PlanCamera(400, 260, pose);
+        var pulledBack = new PlanCamera(400, 260, pose, (500, 200));
+        var narrowOpening = new PlanCamera(400, 260, pose, (500, 10));
+
+        Assert.Empty(original.Sees([(395, 0, 100)])!);
+        Assert.Empty(pulledBack.Sees([(395, 0, 100)])!);
+        Assert.Null(original.Sees([(350, 350, 100)]));
+        Assert.Empty(pulledBack.Sees([(350, 350, 100)])!);
+        Assert.Null(narrowOpening.Sees([(350, 350, 100)]));
+    }
+
+    [Fact]
+    public void A_rectangular_corner_fits_a_narrower_lens_with_mirrored_visibility()
+    {
+        var geometry = new ViewGeometry(400, 350, 200, 0, 400, null);
+        var left = new PlanCamera(400, 290, new CornerCamera(left: true).Pose(geometry), (350, 200));
+        var right = new PlanCamera(400, 290, new CornerCamera(left: false).Pose(geometry), (350, 200));
+
+        Assert.Empty(left.Sees([(150, 260, 100)])!);
+        Assert.Empty(right.Sees([(250, 260, 100)])!);
+        Assert.Null(left.Sees([(390, 345, 100)]));
+        Assert.Null(right.Sees([(10, 345, 100)]));
+    }
+
+    [Fact]
+    public void Corner_prompts_anchor_apparent_scale_to_the_guide_instead_of_a_fixed_lens()
+    {
+        var corner = Room(ViewCorner.Left);
+        var straight = Room(ViewCorner.None);
+        var first = PlanPrompt.Write(corner, look: PhotoLook.Realistic);
+        var later = PlanPrompt.Write(corner, referenced: true, look: PhotoLook.Realistic);
+        var exact = PlanPrompt.Write(corner);
+        var front = PlanPrompt.Write(straight, look: PhotoLook.Realistic);
+
+        foreach (var prompt in new[] { first, later, exact })
+        {
+            Assert.Contains("same size relationship between near and distant objects", prompt, StringComparison.Ordinal);
+            Assert.DoesNotContain("24 mm lens", prompt, StringComparison.Ordinal);
+        }
+
+        Assert.Contains("24 mm lens", front, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void The_corner_camera_looks_diagonally_through_its_fixed_lens()
     {
         // From the near left corner of a 400 × 500 room (5 cm in from both walls), turned 45° to the right.

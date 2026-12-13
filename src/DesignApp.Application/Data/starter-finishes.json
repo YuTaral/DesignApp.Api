@@ -1,0 +1,104 @@
+{
+  "LivingRoom": {
+    "sofa": { "style": "TrackArms", "color": "#D4CFC6", "material": "linen" },
+    "armchair": { "style": "ChannelBack", "color": "#B7B3AB", "material": "bouclé" },
+    "coffee-table": { "style": "PedestalTop", "color": "#E8E4DA", "material": "travertine" },
+    "tv-stand": { "style": "SlattedMedia", "color": "#28292B", "material": "matt lacquer" },
+    "rug": { "style": "RibbedRug", "color": "#EAE7DF", "material": "wool" },
+    "bookshelf": { "style": "GridBookcase", "color": "#D2B994", "material": "oak" },
+    "side-table": { "style": "MetalGlass", "color": "#292B2D", "material": "metal" },
+    "floor-lamp": { "style": "GlobeShade", "color": "#292B2D", "material": "blackened steel" },
+    "wall-tv": { "style": "SlimScreen", "color": "#1F2022" }
+  },
+  "Bedroom": {
+    "double-bed": { "style": "ChannelBed", "color": "#45474A", "material": "linen upholstered" },
+    "wardrobe": { "style": "SlabWardrobe", "color": "#F4F2ED", "material": "matt lacquer" },
+    "nightstand": { "style": "FlutedNightstand", "color": "#CDB08C", "material": "oak" },
+    "dresser": { "style": "HandlelessDrawers", "color": "#CDB08C", "material": "oak" },
+    "rug": { "style": "BorderedRug", "color": "#EAE7E1", "material": "wool" },
+    "bed-bench": { "style": "ChannelBench", "color": "#AFA89E", "material": "bouclé" },
+    "reading-chair": { "style": "PillowBack", "color": "#E2DED6", "material": "bouclé" },
+    "floor-lamp": { "style": "GlobeShade", "color": "#252525", "material": "blackened steel" }
+  },
+  "Kitchen": {
+    "base-cabinets": { "style": "HandlelessFront", "color": "#323336", "material": "matt lacquer" },
+    "sink-unit": { "style": "PullDownSink", "color": "#323336", "material": "matt lacquer" },
+    "dishwasher": { "style": "HiddenControlDishwasher", "color": "#323336", "material": "matt lacquer" },
+    "upper-cabinets": { "style": "HandlelessFront", "color": "#E3DCD1", "material": "matt lacquer" },
+    "fridge": { "style": "PanelFridge", "color": "#292A2C" },
+    "cooker": { "style": "InductionCooker", "color": "#222326" },
+    "cooker-hood": { "style": "BoxHood", "color": "#252629" },
+    "island": { "style": "SeatingIsland", "color": "#323336", "material": "matt lacquer" },
+    "stool": { "style": "FourLegStool", "color": "#D6BA95", "material": "oak" },
+    "dining-table": { "style": "PedestalTop", "color": "#D6BA95", "material": "oak" },
+    "chair": { "style": "ShellChair", "color": "#272B30" }
+  },
+  "Bathroom": {
+    "bathtub": { "style": "SquareRimTub", "color": "#FCFBF8", "material": "stone resin" },
+    "glass-shower": { "style": "FramelessGlass", "color": "#D8E7E5" },
+    "shower": { "style": "LinearDrainTray", "color": "#F4F2ED" },
+    "vanity": { "style": "FloatingVanity", "color": "#D6C1A5", "material": "oak veneer" },
+    "mirror-cabinet": { "style": "ArchedMirrorCabinet", "color": "#EDEBE8" },
+    "toilet": { "style": "SkirtedToilet", "color": "#F4F2ED" },
+    "towel-rail": { "style": "FlatBarRail", "color": "#212223" },
+    "bath-mat": { "style": "RibbedRug", "color": "#D5D1C9" }
+  },
+  "DiningRoom": {
+    "dining-table": { "style": "TwinPedestalTable", "color": "#D3B68E", "material": "oak" },
+    "round-table": { "style": "PedestalTop", "color": "#D3B68E", "material": "oak" },
+    "chair": { "style": "UpholsteredChair", "color": "#252B31", "material": "upholstered fabric" },
+    "sideboard": { "style": "SlattedMedia", "color": "#313337", "material": "matt lacquer" },
+    "rug": { "style": "BorderedRug", "color": "#E7E2DB", "material": "wool" },
+    "display-cabinet": { "style": "ReededGlassDisplay", "color": "#333538" },
+    "floor-lamp": { "style": "ConeShade", "color": "#24262A", "material": "blackened steel" }
+  },
+  "HomeOffice": {
+    "desk": { "style": "TwinDrawerDesk", "color": "#343538", "material": "painted wood" },
+    "office-chair": { "style": "TaskSwivel", "color": "#28292B", "material": "mesh" },
+    "bookshelf": { "style": "AsymmetricBookcase", "color": "#CEB38D", "material": "oak" },
+    "filing-cabinet": { "style": "RecessedPullFile", "color": "#303236" },
+    "pinboard": { "style": "OakFramePinboard", "color": "#D5C5B0" },
+    "armchair": { "style": "TrackArms", "color": "#B8B8B4", "material": "linen" },
+    "rug": { "style": "RibbedRug", "color": "#E4E2DC" },
+    "printer-cabinet": { "style": "DrawerMedia", "color": "#F5F3EE", "material": "matt lacquer" }
+  },
+  "KidsRoom": {
+    "single-bed": { "style": "DrawerBed", "color": "#E7E0D6", "material": "oak", "decorations": ["cushions", "throw blanket"] },
+    "wardrobe": { "style": "SlabWardrobe", "color": "#F6F4ED" },
+    "desk": { "style": "WritingDesk", "color": "#D4B791", "material": "oak", "decorations": ["desk lamp", "small plant"] },
+    "chair": { "style": "ShellChair", "color": "#617787" },
+    "play-table": { "style": "RoundLegPlayTable", "color": "#D4B791", "material": "oak" },
+    "toy-box": { "style": "OpenFrontChest", "color": "#8298AA" },
+    "kids-bookshelf": { "style": "LedgeBookRack", "color": "#D4B791", "material": "oak" },
+    "beanbag": { "style": "PuffBeanbag", "color": "#C9944B" },
+    "rug": { "style": "StripedRug", "color": "#DADFE2" },
+    "wall-stickers": { "style": "CloudStickers", "color": "#F6F4EF" }
+  },
+  "Hallway": {
+    "shoe-cabinet": { "style": "FlutedShoe", "color": "#CDB594", "material": "oak veneer", "decorations": ["key bowl", "plant on top"] },
+    "entry-bench": { "style": "DrawerHallBench", "color": "#D1B995", "material": "oak" },
+    "coat-hooks": { "style": "BarHooks", "color": "#292B2C", "material": "blackened steel" },
+    "runner": { "style": "StripedRug", "color": "#D0C8BA", "material": "wool" },
+    "umbrella-stand": { "style": "WireUmbrella", "color": "#282829" },
+    "console-table": { "style": "DrawerStorage", "color": "#D1B995", "material": "oak" }
+  },
+  "Laundry": {
+    "washing-machine": { "style": "DarkDoorWasher", "color": "#FAFAF9", "decorations": ["folded towels"] },
+    "utility-sink": { "style": "PullDownSink", "color": "#D7C4AF", "material": "oak veneer" },
+    "base-cabinets": { "style": "HandlelessFront", "color": "#D7C4AF", "material": "oak veneer", "decorations": [] },
+    "upper-cabinets": { "style": "HandlelessFront", "color": "#F6F5F1", "material": "matt lacquer" },
+    "laundry-shelves": { "style": "SlatLaundryShelves", "color": "#D4BC9F", "material": "oak" },
+    "drying-rack": { "style": "ConcertinaAirer", "color": "#333436" },
+    "ironing-board": { "style": "TBaseBoard", "color": "#C2C7BC" }
+  },
+  "WalkInCloset": {
+    "wardrobe": { "style": "MirrorWardrobe", "color": "#EEECE6", "material": "matt lacquer" },
+    "hanging-rail": { "style": "TrackClosetRail", "color": "#D5BEA2", "material": "oak veneer" },
+    "shoe-shelves": { "style": "SlantShoeShelves", "color": "#D5BEA2", "material": "oak veneer" },
+    "closet-island": { "style": "FlatDrawerIsland", "color": "#373739", "material": "walnut veneer" },
+    "dressing-table": { "style": "TwinDrawerDesk", "color": "#D5BEA2", "material": "oak" },
+    "ottoman": { "style": "ChanneledCushion", "color": "#D9D5D0", "material": "bouclé" },
+    "rug": { "style": "RibbedRug", "color": "#E8E7E4", "material": "wool" },
+    "laundry-hamper": { "style": "LiddedBasket", "color": "#C0A383" }
+  }
+}

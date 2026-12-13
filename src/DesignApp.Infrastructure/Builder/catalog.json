@@ -701,7 +701,7 @@
         {"key": "lounge", "name": "Lounge", "label": "lounge chair", "width": 70, "depth": 75, "height": 80},
         {"key": "stool", "name": "Stool", "label": "office stool", "width": 40, "depth": 40, "height": 65}
       ] },
-      { "key": "room-divider", "shape": "Box", "color": "#C9A27E", "materials": "wood", "variants": [
+      { "key": "room-divider", "decorations": ["books", "small plants", "picture frames", "vases", "storage baskets"], "shape": "Box", "color": "#C9A27E", "materials": "wood", "variants": [
         {"key": "standard", "name": "Screen", "label": "folding room divider screen", "width": 150, "depth": 4, "height": 170},
         {"key": "shelving", "name": "Open shelving", "label": "open shelving room divider", "width": 120, "depth": 35, "height": 180},
         {"key": "plants", "name": "Planter", "label": "planter room divider", "width": 120, "depth": 40, "height": 120}

@@ -30,7 +30,7 @@ public static class StarterLayout
     public static IReadOnlyList<PlanItem> For(RoomType type, double width, double length, double height, IReadOnlyList<CatalogObject> catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        var room = new LayoutRoom(width * 100, length * 100, height * 100, catalog);
+        var room = new LayoutRoom(width * 100, length * 100, height * 100, catalog) { Finishes = StarterFinish.For(type) };
         var wet = type is RoomType.Kitchen or RoomType.Bathroom or RoomType.Laundry;
 
         room.Door();
@@ -38,7 +38,15 @@ public static class StarterLayout
             ? new WindowCovering(CoveringKind.RollerBlind, HexColor.Parse(SL.CoveringColor), SL.BlindFabric, CurtainLength.Sill)
             : new WindowCovering(CoveringKind.Sheers, HexColor.Parse(SL.CoveringColor), SL.SheerFabric, CurtainLength.Floor);
 
-        room.Windows(wet ? SL.WetSill : SL.Sill, type is RoomType.Bathroom ? SL.BathroomGlassShare : SL.GlassShare, dressed);
+        // Broader glazing behind the lounge and dining area, with a solid wall for the media unit.
+        var glazing = type switch
+        {
+            RoomType.Bathroom => SL.BathroomGlassShare,
+            RoomType.LivingRoom or RoomType.DiningRoom => SL.GlassShare * 1.6,
+            _ => SL.GlassShare,
+        };
+
+        room.Windows(wet ? SL.WetSill : SL.Sill, glazing, dressed);
 
         switch (type)
         {
@@ -147,7 +155,7 @@ public static class StarterLayout
 
     /// <summary>
     /// A sofa along the left wall with art above it, facing a TV stand on the right with the TV hung above it, a coffee
-    /// table, ottoman and rug between them, an armchair, lamp, side table, plant and bookshelf, and a radiator under the window.
+    /// table and rug between them, an armchair, lamp, side table, plant and bookshelf, and a radiator under the window.
     /// </summary>
     /// <param name="room">The room.</param>
     private static void LivingRoom(LayoutRoom room)
@@ -155,26 +163,39 @@ public static class StarterLayout
         var (w, l) = (room.Width, room.Length);
         var free = room.FreeAlongLeft;
         var sofa = room.Size("sofa", Math.Clamp(free - 2 * SL.SideGap, 140, 220));
-        var sofaY = Math.Max(sofa.Width / 2 + SL.SideGap, free / 2);
+        // Leave the back corner free for a second sofa at right angles to the first.
+        var pair = w >= 410 && free >= sofa.Width + 120;
+        var sofaY = Math.Max(sofa.Width / 2 + (pair ? 105 : SL.SideGap), free / 2);
         var sofaPlaced = room.Against("sofa", PlanWall.Left, sofaY, sofa.Width);
         var depth = room.Get("sofa")?.Depth ?? 95;
 
         if (sofaPlaced is { } s)
         {
             var tableLength = Math.Clamp(sofa.Width * 0.6, 80, 120);
-            var tableX = depth + SL.SofaToTable + 30;
+            var halfDepth = (room.Get("coffee-table")?.Depth ?? 60) / 2;
+            var tableX = depth + SL.SofaToTable + halfDepth;
+            var tableY = pair ? Math.Max(s.Y, depth + SL.SofaToTable + tableLength / 2) : s.Y;
             var tvDepth = room.Get("tv-stand")?.Depth ?? 40;
 
             // The table only goes in when a walkway is left between it and the TV.
-            if (w - (tableX + 30) - tvDepth >= SL.Walkway)
+            if (w - (tableX + halfDepth) - tvDepth >= SL.Walkway)
             {
-                room.Place("coffee-table", tableX, s.Y, 90, width: tableLength);
-                room.Place("ottoman", tableX, s.Y + tableLength / 2 + 40, 0);
+                room.Place("coffee-table", tableX, tableY, 90, width: tableLength);
+
+                // Leave the approach from the door open. A footstool belongs in the reading corner.
+                if (w >= 450 && l >= 450)
+                {
+                    room.Place("ottoman", w - 105, 125, 0);
+                }
             }
 
-            room.Rug("rug", (depth - 20 + w - tvDepth - 30) / 2, s.Y, Math.Min(w - depth - tvDepth - 10, 200), Math.Min(sofa.Width + 60, l - 60));
+            // The rug reaches under both sofas' front feet and stops before the media unit.
+            var rugWidth = Math.Min(w - depth - tvDepth, 260);
+            var rugLength = Math.Min(sofa.Width + 60, l - 60);
 
-            if (room.Against("tv-stand", PlanWall.Right, s.Y, Math.Clamp(sofa.Width * 0.7, 100, 180)) is { } tv)
+            room.Rug("rug", depth - 25 + rugWidth / 2, pair ? depth - 25 + rugLength / 2 : s.Y, rugWidth, rugLength);
+
+            if (room.Against("tv-stand", PlanWall.Right, s.Y, Math.Clamp(free - 130, 100, 260)) is { } tv)
             {
                 room.Hang("wall-tv", PlanWall.Right, tv.Y);
             }
@@ -184,9 +205,13 @@ public static class StarterLayout
             room.Corner("floor-lamp", PlanWall.Back, PlanWall.Left);
         }
 
-        room.Against("armchair", PlanWall.Back, w - 100);
+        if (!pair || room.Against("sofa", PlanWall.Back, depth + 100, width: 185) is null)
+        {
+            room.Against("armchair", PlanWall.Back, w - 110);
+        }
+
         room.Corner("plant", PlanWall.Back, PlanWall.Right);
-        room.Against("bookshelf", PlanWall.Right, l - 70);
+        room.Against("bookshelf", PlanWall.Right, l - 55);
         room.UnderWindow("radiator");
     }
 
@@ -204,7 +229,7 @@ public static class StarterLayout
         // A double bed when it leaves room beside it; otherwise a smaller one.
         var bedWidth = l >= 160 + 2 * (nightstand + 10) + 40 ? 160 : l >= 120 + 2 * SL.BedSide ? 120 : 90;
         var bedLength = w - 210 >= SL.Walkway + 60 ? 210 : 200;
-        var bedY = Math.Max(bedWidth / 2 + nightstand + 10, Math.Min(l * 0.42, room.FreeAlongLeft - bedWidth / 2));
+        var bedY = l / 2;
         var bed = room.Against("double-bed", PlanWall.Right, bedY, bedWidth, bedLength, bedWidth == 160 ? null : bedWidth == 120 ? "small double bed" : "single bed");
 
         if (bed is { } b)
@@ -221,14 +246,21 @@ public static class StarterLayout
             }
         }
 
-        room.Against("wardrobe", PlanWall.Left, 30 + 75, Math.Clamp(room.FreeAlongLeft - 60, 80, 150));
+        if (w - bedLength >= wardrobeDepth + SL.BedSide)
+        {
+            room.Against("wardrobe", PlanWall.Left, room.FreeAlongLeft / 2, Math.Clamp(room.FreeAlongLeft - 40, 80, 220));
+        }
+        else
+        {
+            room.Against("wardrobe", PlanWall.Front, w - 65, 110);
+        }
 
         if (room.Against("dresser", PlanWall.Back, w * 0.4) is { } dresser)
         {
             room.Hang("mirror", PlanWall.Back, dresser.X);
         }
 
-        room.Against("armchair", PlanWall.Back, 110);
+        room.Against("reading-chair", PlanWall.Back, 105);
         room.Corner("floor-lamp", PlanWall.Back, PlanWall.Left);
         room.Corner("plant", PlanWall.Back, PlanWall.Right);
         room.UnderWindow("radiator");
@@ -236,7 +268,7 @@ public static class StarterLayout
 
     /// <summary>
     /// The back wall's worktop: the sink under the window with the dishwasher beside it, the cooker with its hood, the
-    /// fridge at the end, base cabinets between them and wall cabinets above them; a tall cabinet and bin on the left,
+    /// fridge at the end, base cabinets between them and wall cabinets above them; a bin on the left,
     /// open shelves on the right, and an island with stools or a table with chairs.
     /// </summary>
     /// <param name="room">The room.</param>
@@ -247,8 +279,8 @@ public static class StarterLayout
         var tableY = (60 + SL.KitchenAisle + l) / 2;
         var fridge = KitchenRun(room);
 
-        room.Against("tall-cabinets", PlanWall.Left, 60 + 30);
-        room.Against("bin", PlanWall.Left, 60 + 60 + 25);
+        // A side pantry hard against the back run blocks the first cabinet's doors.
+        room.Place("bin", 15, room.FreeAlongLeft - 20, 270);
         room.Hang("open-shelves", PlanWall.Right, (fridge?.Depth ?? 65) + 80);
 
         if (Island(room, l) is not null)
@@ -274,7 +306,7 @@ public static class StarterLayout
         var w = room.Width;
         var cookerWidth = room.Get("cooker")?.Width ?? 60;
         var wanted = LayoutRoom.Within(w * 0.4, cookerWidth / 2 + 40, w - 70 - cookerWidth);
-        var fridge = room.Against("fridge", PlanWall.Back, w - 32);
+        var fridge = room.Against("fridge", PlanWall.Back, w - 30);
         var clear = ClearOfBackWindows(room, Math.Max(cookerWidth, room.Get("cooker-hood")?.Width ?? 60), wanted, fridge);
         var cooker = clear is { } x
             ? room.Against("cooker", PlanWall.Back, x)
@@ -292,6 +324,11 @@ public static class StarterLayout
             var onRight = c.Rotation == 90;
 
             room.Hang("cooker-hood", onRight ? PlanWall.Right : PlanWall.Back, onRight ? c.Y : c.X);
+        }
+
+        if (fridge is null)
+        {
+            fridge = room.Against("fridge", PlanWall.Left, 95);
         }
 
         // The worktop fills the rest of the back wall, with wall cabinets above it where there is no window.
@@ -340,27 +377,27 @@ public static class StarterLayout
     private static PlanItem? Island(LayoutRoom room, double before)
     {
         var w = room.Width;
-        var islandY = 60 + SL.KitchenAisle + 45;
-        var islandLength = Math.Clamp(w - 2 * SL.KitchenAisle, 120, 180);
+        var islandY = 60 + 45 + Math.Clamp(before / 2 - 120, SL.KitchenAisle, 140);
+        var islandLength = Math.Clamp(w - 2 * SL.KitchenAisle, 120, 260);
 
         if (w < islandLength + 2 * SL.KitchenAisle || before < islandY + 45 + 50 + SL.Walkway || room.Place("island", w / 2, islandY, 0, width: islandLength) is not { } island)
         {
             return null;
         }
 
-        var stools = (int)(islandLength / 60);
+        var stools = Math.Min(3, (int)(islandLength / 60));
 
         for (var i = 0; i < stools; i++)
         {
-            room.Place("stool", w / 2 - islandLength / 2 + islandLength / stools * (i + 0.5), islandY + 45 + 25, 0);
+            room.Place("stool", w / 2 - islandLength / 2 + islandLength / stools * (i + 0.5), islandY + 45 + 25, 180);
         }
 
         return island;
     }
 
     /// <summary>
-    /// A bathtub (or a shower in a small room) with a shelf above it and a vanity with a mirror cabinet above it on the
-    /// back wall, the toilet on the right wall, a tall cabinet, a towel rail with towels, a bath mat, a laundry basket and a plant.
+    /// A bath under the window or a compact shower, a vanity with a mirror on the solid right wall,
+    /// the toilet further down that wall, a tall cabinet, a towel rail with towels, a bath mat, a laundry basket and a plant.
     /// </summary>
     /// <param name="room">The room.</param>
     private static void Bathroom(LayoutRoom room)
@@ -375,12 +412,18 @@ public static class StarterLayout
             room.Hang("bath-shelf", PlanWall.Back, t.X);
         }
 
-        if (room.Against("vanity", PlanWall.Back, w - 45) is { } vanity)
+        if (room.Against("vanity", PlanWall.Right, 90, width: Math.Clamp(l - 155, 60, 110)) is { } vanity)
         {
-            room.Hang("mirror-cabinet", PlanWall.Back, vanity.X);
+            room.Hang("mirror-cabinet", PlanWall.Right, vanity.Y, width: Math.Min(90, vanity.Width));
         }
 
-        room.Against("toilet", PlanWall.Right, Math.Max(l * 0.5, 100));
+        room.Against("toilet", PlanWall.Right, Math.Max(l * 0.62, 155));
+
+        if (bath is not null && w >= 330 && l >= 360)
+        {
+            room.Against("glass-shower", PlanWall.Left, 155);
+        }
+
         room.Against("tall-cabinet", PlanWall.Right, l - 40);
         room.Against("towel-rail", PlanWall.Left, Math.Min(l * 0.45, room.FreeAlongLeft - 40));
         room.Against("laundry-basket", PlanWall.Left, room.FreeAlongLeft - 30);
@@ -398,7 +441,7 @@ public static class StarterLayout
         var chairDepth = room.Get("chair")?.Depth ?? 52;
         var along = l > w;
         var (longSide, shortSide) = along ? (l, w) : (w, l);
-        var tableLength = Math.Clamp(longSide - 2 * (chairDepth + SL.BehindChair), 0, 180);
+        var tableLength = Math.Clamp(longSide - 2 * (chairDepth + SL.BehindChair) - 45, 0, 240);
         var tableDepth = room.Get("dining-table")?.Depth ?? 90;
         var rotation = along ? 90 : 0;
         var fits = tableLength >= 120 && shortSide >= tableDepth + 2 * (chairDepth + SL.BehindChair);
@@ -411,15 +454,12 @@ public static class StarterLayout
             room.Rug("rug", middle.x, middle.y, Math.Min(spanX + 2 * 60, w - 40), Math.Min(spanY + 2 * 60, l - 40));
             room.Chairs("chair", middle.x, middle.y, tableLength, tableDepth, rotation);
         }
-        else if (room.Place("round-table", middle.x, middle.y, 0) is not null)
+        else
         {
-            var diameter = room.Get("round-table")?.Width ?? 120;
-
-            room.Rug("rug", middle.x, middle.y, Math.Min(diameter + 120, w - 40), Math.Min(diameter + 120, l - 40));
-            room.Chairs("chair", middle.x, middle.y, diameter, diameter, 0);
+            CompactDining(room);
         }
 
-        var sideboard = room.Against("sideboard", PlanWall.Back, w / 2);
+        var sideboard = room.Against("sideboard", PlanWall.Back, w / 2, Math.Clamp(w - 120, 90, 180));
 
         room.HangAny("art-set", (PlanWall.Back, sideboard?.X ?? w / 2), (PlanWall.Left, room.FreeAlongLeft / 2));
         room.Against("display-cabinet", PlanWall.Right, 70);
@@ -428,42 +468,50 @@ public static class StarterLayout
         room.UnderWindow("radiator");
     }
 
-    /// <summary>
-    /// A desk under the back window with its chair and a pinboard above it (or on the left wall), a filing cabinet, a
-    /// bookshelf on the right wall, a sofa bed (or an armchair) on the left, a rug, a lamp, a plant, and a radiator under the window.
-    /// </summary>
-    /// <param name="room">The room.</param>
+    /// <summary>A small round table takes one seat on each axis, keeping the corners open.</summary>
+    private static void CompactDining(LayoutRoom room)
+    {
+        var (w, l) = (room.Width, room.Length);
+        var diameter = Math.Clamp(Math.Min(w, l) - 140, 80, 115);
+        var middle = (x: w / 2, y: l / 2);
+
+        if (room.Place("round-table", middle.x, middle.y, 0, diameter, diameter) is not null)
+        {
+            room.Rug("rug", middle.x, middle.y, Math.Min(diameter + 120, w - 40), Math.Min(diameter + 120, l - 40));
+            room.Chairs("chair", middle.x, middle.y, diameter, diameter, 0);
+        }
+    }
+
+    /// <summary>Side daylight at the desk, storage within reach and a separate reading corner.</summary>
     private static void HomeOffice(LayoutRoom room)
     {
         var (w, l) = (room.Width, room.Length);
-        var deskWidth = Math.Clamp(w * 0.45, 100, 160);
-        var deskDepth = room.Get("desk")?.Depth ?? 70;
-        var desk = room.Against("desk", PlanWall.Back, w / 2, deskWidth);
+        var deskWidth = Math.Clamp(l - 120, 100, 160);
+        var desk = room.Against("desk", PlanWall.Right, Math.Max(deskWidth / 2 + 20, l * 0.35), deskWidth);
 
         if (desk is { } d)
         {
-            room.Place("office-chair", d.X, deskDepth + 35, 180);
-            room.Against("filing-cabinet", PlanWall.Back, d.X + deskWidth / 2 + 30);
-            room.Rug("rug", d.X, deskDepth + 80, Math.Min(deskWidth + 40, w - 60), Math.Min(160, l - deskDepth - 60));
+            room.Place("office-chair", w - d.Depth - 35, d.Y, 270);
+            if (room.Hang("wall-shelves", PlanWall.Right, d.Y, width: d.Width, elevation: d.Height + 65) is null)
+            {
+                room.Hang("pinboard", PlanWall.Right, d.Y);
+            }
+
+            room.Against("filing-cabinet", PlanWall.Right, d.Y + d.Width / 2 + 25);
+            room.Rug("rug", w - d.Depth - 40, d.Y, Math.Min(160, w - 80), Math.Min(d.Width + 40, l - 40));
         }
 
-        room.Against("bookshelf", PlanWall.Right, 60);
-        var sofaFits = room.FreeAlongLeft >= 190 + 2 * SL.SideGap && w >= 90 + SL.Walkway + deskDepth;
-
-        if (!sofaFits || room.Against("sofa-bed", PlanWall.Left, room.FreeAlongLeft / 2) is null)
-        {
-            room.Against("armchair", PlanWall.Left, room.FreeAlongLeft / 2);
-        }
-
-        room.HangAny("pinboard", (PlanWall.Back, desk?.X ?? w / 2), (PlanWall.Left, room.FreeAlongLeft / 2));
-        room.Corner("plant", PlanWall.Back, PlanWall.Left);
-        room.Against("floor-lamp", PlanWall.Right, 60 + 40 + 30);
+        room.Against("bookshelf", PlanWall.Left, 55);
+        room.Against("armchair", PlanWall.Left, room.FreeAlongLeft - 55);
+        room.Against("floor-lamp", PlanWall.Left, room.FreeAlongLeft - 125);
+        room.Against("printer-cabinet", PlanWall.Back, w / 2);
+        room.Corner("plant", PlanWall.Back, PlanWall.Right);
         room.UnderWindow("radiator");
     }
 
     /// <summary>
     /// A single bed along the right wall with its head at the back and wall stickers above it, a nightstand, a wardrobe and
-    /// toy box on the left, a desk with its chair, a bookcase, a rug, a beanbag, a play tent when there is room, and a lamp.
+    /// toy box on the left, a desk with its chair, a bookcase, a rug, a beanbag, a low play table when there is room, and a lamp.
     /// </summary>
     /// <param name="room">The room.</param>
     private static void KidsRoom(LayoutRoom room)
@@ -472,11 +520,15 @@ public static class StarterLayout
         var bedLength = room.Get("single-bed")?.Depth ?? 200;
         var bed = room.Place("single-bed", w - 45, bedLength / 2, 0);
 
-        room.Against("nightstand", PlanWall.Back, w - 90 - 5 - 20);
+        if (w >= 340)
+        {
+            room.Against("nightstand", PlanWall.Back, w - 115);
+        }
+
         room.Against("wardrobe", PlanWall.Left, 60);
         room.Against("toy-box", PlanWall.Left, 60 + 50 + 60);
 
-        if (room.Against("desk", PlanWall.Back, Math.Max(150, w * 0.4)) is { } desk)
+        if (room.Against("desk", PlanWall.Back, (w - 90) / 2, Math.Clamp(w - 155, 75, 110)) is { } desk)
         {
             room.Place("chair", desk.X, (room.Get("desk")?.Depth ?? 55) + 30, 180);
         }
@@ -486,42 +538,51 @@ public static class StarterLayout
             room.Hang("wall-stickers", PlanWall.Right, b.Y, elevation: b.Height + 20);
         }
 
-        room.Against("bookcase", PlanWall.Right, bedLength + 10 + 50);
+        room.Against("kids-bookshelf", PlanWall.Right, bedLength + 55);
         room.Rug("rug", w / 2 - 20, l * 0.55, Math.Min(140, w - 200), Math.Min(200, l - 160));
-        room.Place("beanbag", 100, l - 160, 0);
-        room.Corner("play-tent", PlanWall.Front, PlanWall.Right);
+        room.Place("beanbag", w - 80, bedLength + 60, 0);
+
+        if (w >= 360 && l >= 440)
+        {
+            room.Place("play-table", w / 2 - 30, l * 0.53, 0);
+        }
+
         room.Corner("floor-lamp", PlanWall.Back, PlanWall.Left);
     }
 
     /// <summary>
     /// A shoe cabinet with a mirror above it and a bench with coat hooks above it on the right wall, a console table on
-    /// the back wall, a runner down the middle, a hall tree by the front corner, an umbrella stand by the door, and a plant.
+    /// the back wall, a runner down the middle, an umbrella stand by the door, and a plant.
     /// </summary>
     /// <param name="room">The room.</param>
     private static void Hallway(LayoutRoom room)
     {
         var (w, l) = (room.Width, room.Length);
 
-        if (room.Against("shoe-cabinet", PlanWall.Right, l * 0.3) is { } shoes)
+        if (room.Against("shoe-cabinet", PlanWall.Right, Math.Max(50, l * 0.36), Math.Clamp(l - 125, 65, 110)) is { } shoes)
         {
             room.Hang("mirror", PlanWall.Right, shoes.Y);
         }
 
-        if (room.Against("entry-bench", PlanWall.Right, l * 0.65) is { } bench)
+        if (room.Against("entry-bench", PlanWall.Right, l * 0.66, Math.Clamp(l - 130, 70, 110)) is { } bench)
         {
             room.Hang("coat-hooks", PlanWall.Right, bench.Y);
         }
 
-        room.Against("console-table", PlanWall.Back, w / 2);
-        room.Rug("runner", w / 2, l / 2, Math.Min(80, w - 100), Math.Min(250, l - 80));
-        room.Corner("coat-stand", PlanWall.Front, PlanWall.Right);
-        room.Against("umbrella-stand", PlanWall.Left, room.FreeAlongLeft - 20);
+        if (w >= 200)
+        {
+            room.Against("console-table", PlanWall.Back, w / 2);
+            room.Against("umbrella-stand", PlanWall.Left, room.FreeAlongLeft - 20);
+        }
+
+        room.Rug("runner", w / 2, l / 2, Math.Min(85, w - 65), Math.Min(340, l - 100));
+        // Avoid a second coat station and keep the path opposite the entrance clear.
         room.Corner("plant", PlanWall.Back, PlanWall.Left);
     }
 
     /// <summary>
-    /// The washing machine and dryer side by side on the back wall, the utility sink under the window, base cabinets
-    /// between them with wall cabinets above, a tall cabinet and a laundry basket with a shelf above it on the left, open
+    /// The washing machine and dryer side by side on the back wall, the utility sink at the opposite end, base cabinets
+    /// between them with wall cabinets above, a laundry basket with a shelf above it on the left, open
     /// shelving and a wall drying rack on the right, and an ironing board when there is room.
     /// </summary>
     /// <param name="room">The room.</param>
@@ -529,33 +590,44 @@ public static class StarterLayout
     {
         var (w, l) = (room.Width, room.Length);
 
-        if (room.Against("washing-machine", PlanWall.Back, 35) is { } washer)
+        if (room.Against("washing-machine", PlanWall.Back, 30) is { } washer)
         {
             room.Against("washing-machine", PlanWall.Back, washer.X + 60, label: "tumble dryer");
         }
 
-        room.Against("utility-sink", PlanWall.Back, room.BackWindow()?.X ?? w * 0.7);
+        // Keep one uninterrupted folding counter between the machines and the sink.
+        room.Against("utility-sink", PlanWall.Back, w - 30);
+        room.Hang("wall-shelf", PlanWall.Back, 60, width: 110);
 
         foreach (var run in room.FillBack("base-cabinets"))
         {
             room.Hang("upper-cabinets", PlanWall.Back, run.X, width: run.Width);
         }
 
-        room.Against("tall-cabinets", PlanWall.Left, 60 + 30);
+        // Keep an uninterrupted working aisle across the washer, dryer and utility sink.
+        var clear = 60 + SL.Walkway;
 
-        if (room.Against("laundry-basket", PlanWall.Left, room.FreeAlongLeft - 25) is { } basket)
+        if (room.FreeAlongLeft >= clear + 40 && room.Place("laundry-basket", 20, room.FreeAlongLeft - 20, 270) is { } basket)
         {
             room.Hang("wall-shelf", PlanWall.Left, basket.Y);
         }
 
-        room.Against("laundry-shelves", PlanWall.Right, 60 + 45);
+        if (l >= clear + 80)
+        {
+            room.Place("laundry-shelves", w - 17.5, clear + 40, 90);
+        }
+
         room.Hang("drying-rack", PlanWall.Right, l - 70);
-        room.Place("ironing-board", w / 2, l - 60, 0);
+
+        if (w >= 240 && l >= 340)
+        {
+            room.Place("ironing-board", w - 17.5, l - 75, 90);
+        }
     }
 
     /// <summary>
-    /// Wardrobes down the right wall and open shelving with rails on the left, a dressing table under the window, a
-    /// dressing island in the middle (or an ottoman in a narrow closet), shoe shelving after the rails, a rug, a floor
+    /// Wardrobes down the right wall and open shelving with rails on the left, a dressing table under the window, an
+    /// ottoman and an optional central island, shoe shelving after the rails, a rug, a floor
     /// mirror and a lamp.
     /// </summary>
     /// <param name="room">The room.</param>
@@ -566,7 +638,7 @@ public static class StarterLayout
         var islandDepth = room.Get("closet-island")?.Depth ?? 60;
         var shoes = room.Get("shoe-shelves")?.Width ?? 90;
 
-        room.Against("wardrobe", PlanWall.Right, l / 2, Math.Clamp(l - 80, 80, 300), label: "built-in wardrobes");
+        room.Against("wardrobe", PlanWall.Right, l / 2, Math.Clamp(l - 30, 80, 300), label: "built-in wardrobes");
 
         // The rail along the left wall, then the shoe shelving after it: nothing stands against the front wall, where
         // the camera of the main view stands.
@@ -575,13 +647,20 @@ public static class StarterLayout
             room.Against("shoe-shelves", PlanWall.Left, rail.Y + rail.Width / 2 + 10 + shoes / 2);
         }
 
-        room.Against("dressing-table", PlanWall.Back, w / 2);
-
-        // The island only when a closet aisle is left on both sides of it.
-        if (w - 2 * depth - islandDepth < 2 * SL.ClosetAisle || room.Place("closet-island", w / 2, l / 2, 90) is null)
+        if (room.Against("dressing-table", PlanWall.Back, w / 2) is { } vanity && l >= 300)
         {
-            room.Place("ottoman", w / 2, l / 2, 0);
+            room.Place("ottoman", vanity.X, vanity.Depth + 30, 0);
         }
+
+        // Keep the central aisle empty in a narrow closet, including the approach to the vanity.
+        if (w - 2 * depth - islandDepth >= 2 * SL.ClosetAisle && l >= 400)
+        {
+            var turn = w - 2 * depth - (room.Get("closet-island")?.Width ?? 120) >= 2 * SL.ClosetAisle ? 0 : 90;
+
+            room.Place("closet-island", w / 2, l / 2 + 25, turn);
+        }
+
+        room.Against("laundry-hamper", PlanWall.Right, l - 30);
 
         room.Rug("rug", w / 2, l / 2, Math.Min(160, w - 2 * depth - 20), Math.Min(240, l - 100));
         room.Hang("floor-mirror", PlanWall.Front, w - 50);
