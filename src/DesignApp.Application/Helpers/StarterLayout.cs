@@ -1,3 +1,5 @@
+using DesignApp.Application.Interfaces;
+using DesignApp.Domain.Entities;
 using DesignApp.Application.Objects;
 using DesignApp.Domain.Objects;
 
@@ -20,17 +22,34 @@ namespace DesignApp.Application.Helpers;
 /// </remarks>
 public static class StarterLayout
 {
+    /// <summary>Use one deterministic layout for the rendered guide and its scale instructions. Custom outlines cannot use rectangular fitting.</summary>
+    internal static IReadOnlyList<PlanItem> PhotoItems(RoomPlan plan, PhotoPalette colors, IObjectCatalog catalog)
+    {
+        if (plan.Items.Count != 0 || !plan.Outline.IsRectangle)
+        {
+            return [];
+        }
+
+        return For(plan.RoomType, plan.Width, plan.Length, plan.Height, catalog.ForRoom(plan.RoomType), colors);
+    }
+
     /// <summary>The starting objects of a room.</summary>
     /// <param name="type">The room type.</param>
     /// <param name="width">The room's width, in metres.</param>
     /// <param name="length">The room's length, in metres.</param>
     /// <param name="height">The ceiling height, in metres.</param>
     /// <param name="catalog">The room type's objects (with the windows and doors), for their names, sizes and colors.</param>
+    /// <param name="guide">Automatic photo colors. Omit for the editable suggested layout.</param>
     /// <returns>The objects, the door and windows first.</returns>
-    public static IReadOnlyList<PlanItem> For(RoomType type, double width, double length, double height, IReadOnlyList<CatalogObject> catalog)
+    public static IReadOnlyList<PlanItem> For(RoomType type, double width, double length, double height, IReadOnlyList<CatalogObject> catalog, PhotoPalette? guide = null)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        var room = new LayoutRoom(width * 100, length * 100, height * 100, catalog) { Finishes = StarterFinish.For(type) };
+        var room = new LayoutRoom(width * 100, length * 100, height * 100, catalog)
+        {
+            Finishes = guide is null ? StarterFinish.For(type) : null,
+            Guide = guide,
+            GuideRoom = type,
+        };
         var wet = type is RoomType.Kitchen or RoomType.Bathroom or RoomType.Laundry;
 
         room.Door();
@@ -164,10 +183,13 @@ public static class StarterLayout
         var free = room.FreeAlongLeft;
         var sofa = room.Size("sofa", Math.Clamp(free - 2 * SL.SideGap, 140, 220));
         // Leave the back corner free for a second sofa at right angles to the first.
-        var pair = w >= 410 && free >= sofa.Width + 120;
-        var sofaY = Math.Max(sofa.Width / 2 + (pair ? 105 : SL.SideGap), free / 2);
-        var sofaPlaced = room.Against("sofa", PlanWall.Left, sofaY, sofa.Width);
         var depth = room.Get("sofa")?.Depth ?? 95;
+        var tvDepth = room.Get("tv-stand")?.Depth ?? 40;
+        var pair = w >= 410 && free >= sofa.Width + 120 &&
+            (room.Guide is null || w >= depth + SL.ReturnSofaWidth + tvDepth + SL.Walkway + 10);
+        var sofaY = Math.Max(sofa.Width / 2 + (pair ? 105 : SL.SideGap), free / 2);
+        var compact = room.Guide is not null && sofa.Width < 180;
+        var sofaPlaced = room.Against("sofa", PlanWall.Left, sofaY, sofa.Width, label: compact ? "two-seat sofa" : null);
 
         if (sofaPlaced is { } s)
         {
@@ -175,7 +197,6 @@ public static class StarterLayout
             var halfDepth = (room.Get("coffee-table")?.Depth ?? 60) / 2;
             var tableX = depth + SL.SofaToTable + halfDepth;
             var tableY = pair ? Math.Max(s.Y, depth + SL.SofaToTable + tableLength / 2) : s.Y;
-            var tvDepth = room.Get("tv-stand")?.Depth ?? 40;
 
             // The table only goes in when a walkway is left between it and the TV.
             if (w - (tableX + halfDepth) - tvDepth >= SL.Walkway)
@@ -205,9 +226,14 @@ public static class StarterLayout
             room.Corner("floor-lamp", PlanWall.Back, PlanWall.Left);
         }
 
-        if (!pair || room.Against("sofa", PlanWall.Back, depth + 100, width: 185) is null)
+        if (!pair || room.Against("sofa", PlanWall.Back, depth + 100, width: SL.ReturnSofaWidth) is null)
         {
-            room.Against("armchair", PlanWall.Back, w - 110);
+            var chairWidth = room.Get("armchair")?.Width ?? 85;
+
+            if (room.Guide is null || w >= depth + chairWidth + SL.Walkway + tvDepth)
+            {
+                room.Against("armchair", PlanWall.Back, w - 110);
+            }
         }
 
         room.Corner("plant", PlanWall.Back, PlanWall.Right);
@@ -227,10 +253,32 @@ public static class StarterLayout
         var nightstand = room.Get("nightstand")?.Width ?? 45;
         var wardrobeDepth = room.Get("wardrobe")?.Depth ?? 60;
         // A double bed when it leaves room beside it; otherwise a smaller one.
-        var bedWidth = l >= 160 + 2 * (nightstand + 10) + 40 ? 160 : l >= 120 + 2 * SL.BedSide ? 120 : 90;
-        var bedLength = w - 210 >= SL.Walkway + 60 ? 210 : 200;
+        double bedWidth = l >= 160 + 2 * (nightstand + 10) + 40 ? 160 : l >= 120 + 2 * SL.BedSide ? 120 : 90;
+        var bedLength = w - 210 >= SL.Walkway + 60 ? 210 : SL.BedLength;
+
+        if (room.Guide is not null)
+        {
+            // Turn a bed lengthwise when even the shortest standard bed would block the foot passage.
+            if (w < SL.BedLength + SL.BedSide)
+            {
+                var width = w >= SL.CompactWidth + 2 * SL.BedSide ? SL.CompactWidth : SL.SingleWidth;
+                var label = width == SL.CompactWidth ? "small double bed" : "single bed";
+
+                // The back wall carries the window. Keep the high headboard on the solid front wall.
+                if (room.Against("double-bed", PlanWall.Front, w - width / 2, width, SL.BedLength, label) is { } narrow)
+                {
+                    room.Against("nightstand", PlanWall.Front, narrow.X - (width + nightstand) / 2);
+                }
+
+                return;
+            }
+
+            bedWidth = w - bedLength >= SL.Walkway && l >= SL.DoubleWidth + 2 * SL.BedSide
+                ? SL.DoubleWidth : l >= SL.CompactWidth + 2 * SL.BedSide ? SL.CompactWidth : SL.SingleWidth;
+        }
+
         var bedY = l / 2;
-        var bed = room.Against("double-bed", PlanWall.Right, bedY, bedWidth, bedLength, bedWidth == 160 ? null : bedWidth == 120 ? "small double bed" : "single bed");
+        var bed = room.Against("double-bed", PlanWall.Right, bedY, bedWidth, bedLength, bedWidth == SL.DoubleWidth ? null : bedWidth == SL.CompactWidth ? "small double bed" : "single bed");
 
         if (bed is { } b)
         {
@@ -246,13 +294,19 @@ public static class StarterLayout
             }
         }
 
-        if (w - bedLength >= wardrobeDepth + SL.BedSide)
+        if (w - bedLength >= wardrobeDepth + (room.Guide is null ? SL.BedSide : SL.Walkway))
         {
             room.Against("wardrobe", PlanWall.Left, room.FreeAlongLeft / 2, Math.Clamp(room.FreeAlongLeft - 40, 80, 220));
         }
-        else
+        else if (room.Guide is null || (l - bedWidth) / 2 >= wardrobeDepth + SL.BedSide)
         {
             room.Against("wardrobe", PlanWall.Front, w - 65, 110);
+        }
+
+        // Keep the side passage clear of storage and lounge furniture in compact sleeping areas.
+        if (room.Guide is not null && (l - bedWidth) / 2 < SL.BedSide + (room.Get("dresser")?.Depth ?? 45))
+        {
+            return;
         }
 
         if (room.Against("dresser", PlanWall.Back, w * 0.4) is { } dresser)
@@ -280,12 +334,32 @@ public static class StarterLayout
         var fridge = KitchenRun(room);
 
         // A side pantry hard against the back run blocks the first cabinet's doors.
-        room.Place("bin", 15, room.FreeAlongLeft - 20, 270);
+        if (room.Guide is null)
+        {
+            room.Place("bin", 15, room.FreeAlongLeft - 20, 270);
+        }
+
         room.Hang("open-shelves", PlanWall.Right, (fridge?.Depth ?? 65) + 80);
 
         if (Island(room, l) is not null)
         {
             return;
+        }
+
+        // End chairs and occupied seats also need a clear route to the door.
+        if (room.Guide is not null)
+        {
+            var chair = room.Get("chair")?.Depth ?? 52;
+            var tableDepth = room.Get("dining-table")?.Depth ?? 90;
+            var run = KitchenDepth(room);
+
+            tableLength = Math.Min(tableLength, w - 2 * (chair + SL.Walkway));
+            tableY = run + SL.KitchenAisle + chair + tableDepth / 2;
+
+            if (tableLength < 80 || l - tableY < tableDepth / 2 + chair + SL.Walkway)
+            {
+                return;
+            }
         }
 
         if (room.Place("dining-table", w / 2, tableY, 0, width: tableLength) is not null)
@@ -367,6 +441,13 @@ public static class StarterLayout
             .FirstOrDefault();
     }
 
+    /// <summary>Measure the deepest projection of the installed run, including a cooker on the return wall.</summary>
+    private static double KitchenDepth(LayoutRoom room)
+    {
+        return room.Items.Where(i => i.Wall is null && i.Shape == ItemShape.Box)
+            .Select(i => i.Y + (i.Rotation is 90 or 270 ? i.Width : i.Depth) / 2).DefaultIfEmpty(60).Max();
+    }
+
     /// <summary>
     /// A kitchen island across the room, a kitchen aisle in front of the back run, with stools on its far side, when it
     /// leaves a walkway before <paramref name="before"/> (such as the front wall).
@@ -377,19 +458,22 @@ public static class StarterLayout
     private static PlanItem? Island(LayoutRoom room, double before)
     {
         var w = room.Width;
-        var islandY = 60 + 45 + Math.Clamp(before / 2 - 120, SL.KitchenAisle, 140);
+        var halfDepth = room.Guide is null ? 45 : (room.Get("island")?.Depth ?? 90) / 2;
+        var seat = room.Guide is null ? 50 : (room.Get("stool")?.Depth ?? 40) + 2 * SL.StoolGap;
+        var run = room.Guide is null ? 60 : KitchenDepth(room);
+        var islandY = run + halfDepth + Math.Clamp(before / 2 - 120, SL.KitchenAisle, 140);
         var islandLength = Math.Clamp(w - 2 * SL.KitchenAisle, 120, 260);
 
-        if (w < islandLength + 2 * SL.KitchenAisle || before < islandY + 45 + 50 + SL.Walkway || room.Place("island", w / 2, islandY, 0, width: islandLength) is not { } island)
+        if (w < islandLength + 2 * SL.KitchenAisle || before < islandY + halfDepth + seat + SL.Walkway || room.Place("island", w / 2, islandY, 0, width: islandLength) is not { } island)
         {
             return null;
         }
 
-        var stools = Math.Min(3, (int)(islandLength / 60));
+        var stools = Math.Min(3, (int)(islandLength / SL.PlaceWidth));
 
         for (var i = 0; i < stools; i++)
         {
-            room.Place("stool", w / 2 - islandLength / 2 + islandLength / stools * (i + 0.5), islandY + 45 + 25, 180);
+            room.Place("stool", w / 2 - islandLength / 2 + islandLength / stools * (i + 0.5), islandY + halfDepth + seat / 2, 180);
         }
 
         return island;

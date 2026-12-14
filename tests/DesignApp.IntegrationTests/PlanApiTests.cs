@@ -52,6 +52,22 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
+    public async Task Automatic_guide_applies_colors_without_saving_furniture()
+    {
+        using var created = await Client.PostAsJsonAsync("/api/plans",
+            new { roomType = "LivingRoom", width = 4.0, length = 4.5, height = 2.7, wallColor = "#E8E2D6", floorColor = "#B89B7A", furnish = false, name = "Guide" });
+        var id = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var path = $"/api/plans/{id}";
+        var palette = Uri.EscapeDataString("#537B96,#C6AE8D,#DFE6E6,#233F56");
+        var guide = await Client.GetFromJsonAsync<JsonElement>($"{path}?guidePalette={palette}");
+        Assert.Contains(guide.GetProperty("items").EnumerateArray(), i =>
+            i.GetProperty("shape").GetString() == "Sofa" && i.GetProperty("color").GetString() == "#537B96");
+        Assert.Empty((await Client.GetFromJsonAsync<JsonElement>(path)).GetProperty("items").EnumerateArray());
+        using var malformed = await Client.GetAsync($"{path}?guidePalette=invalid");
+        Assert.Equal(HttpStatusCode.BadRequest, malformed.StatusCode);
+    }
+
+    [Fact]
     public async Task A_room_is_built_saved_and_read_back_by_its_owner_only()
     {
         using var created = await Client.PostAsJsonAsync("/api/plans",

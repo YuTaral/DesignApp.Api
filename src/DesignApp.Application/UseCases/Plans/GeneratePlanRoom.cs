@@ -28,8 +28,9 @@ namespace DesignApp.Application.UseCases;
 /// <param name="clock">When the room is made.</param>
 /// <param name="productReferenceSheet">Packs reliable product crops from preceding views.</param>
 /// <param name="uploadedPhotoReferences">Packs the marked product images from the catalog.</param>
+/// <param name="catalog">Products used to reproduce the measured automatic guide.</param>
 public sealed class GeneratePlanRoom(
-    IPlanRepository plans, IRoomRepository rooms, ICurrentUser currentUser, IAiProviders ai, TakeStore takes, PlanPhotos planPhotos, IPhotoColors colors,
+    IObjectCatalog catalog, IPlanRepository plans, IRoomRepository rooms, ICurrentUser currentUser, IAiProviders ai, TakeStore takes, PlanPhotos planPhotos, IPhotoColors colors,
     TimeProvider clock, IProductReferenceSheet productReferenceSheet, UploadedPhotoReferences uploadedPhotoReferences)
 {
     /// <summary>Generates the photo and the room.</summary>
@@ -106,7 +107,8 @@ public sealed class GeneratePlanRoom(
         if (run.Look == PhotoLook.Automatic)
         {
             var first = await planPhotos.ReferenceAsync(room, takes, cancellationToken);
-            var design = Constants.Builder.Prompt.Automatic(plan, style, run.Palette!, false, first is not null, instructions);
+            var measured = StarterLayout.PhotoItems(plan, run.Palette!, catalog);
+            var design = Constants.Builder.Prompt.Automatic(plan, style, run.Palette!, false, first is not null, instructions, measured);
             if (first is not null)
             {
                 design = PlanPrompt.AutomaticCamera(plan, shot ?? new PlanShot(plan.View, plan.Corner), run.ReferenceShot) + design;

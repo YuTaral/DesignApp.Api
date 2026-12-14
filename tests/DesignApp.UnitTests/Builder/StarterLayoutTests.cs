@@ -1,3 +1,4 @@
+using DesignApp.Domain.Objects;
 using DesignApp.Application.Helpers;
 using DesignApp.Infrastructure.Builder;
 
@@ -9,6 +10,61 @@ namespace DesignApp.UnitTests.Builder;
 public class StarterLayoutTests
 {
     private readonly EmbeddedObjectCatalog _catalog = new();
+
+    /// <summary>Check both sides of the work aisle and stool clearance boundaries.</summary>
+    [Theory]
+    [InlineData(3.39, 5, false)]
+    [InlineData(4, 4.04, false)]
+    [InlineData(4, 4.05, true)]
+    [InlineData(4, 4.5, true)]
+    [InlineData(6, 6.5, true)]
+    public void Automatic_island_reserves_work_and_seating_aisles(double width, double length, bool fits)
+    {
+        var items = Automatic(RoomType.Kitchen, width, length);
+        var island = items.SingleOrDefault(i => i.Label == "kitchen island");
+
+        Assert.Equal(fits, island is not null);
+
+        if (island is not null)
+        {
+            Assert.True(island.X - island.Width / 2 >= 110);
+            Assert.True(island.Y - island.Depth / 2 >= 65 + 110);
+            Assert.All(items.Where(i => i.Label == "bar stool"), i => Assert.True(length * 100 - i.Y - i.Depth / 2 >= 90));
+        }
+    }
+
+    [Theory]
+    [InlineData(2.4, 3.2, 120, 180)]
+    [InlineData(2.6, 3.2, 120, 90)]
+    [InlineData(2.89, 3.2, 120, 90)]
+    [InlineData(2.9, 3.2, 160, 90)]
+    [InlineData(4, 2.7, 120, 90)]
+    [InlineData(6, 6.5, 160, 90)]
+    public void Automatic_bed_respects_both_room_axes(double width, double length, double expected, int rotation)
+    {
+        var bed = Assert.Single(Automatic(RoomType.Bedroom, width, length), i => i.Shape == ItemShape.Bed);
+        Assert.Equal(expected, bed.Width);
+        Assert.Equal(rotation, bed.Rotation);
+    }
+
+    [Theory]
+    [InlineData(2.6, 3.2, false, false)]
+    [InlineData(4, 4.5, true, false)]
+    [InlineData(4.1, 6.5, true, false)]
+    [InlineData(6, 6.5, true, true)]
+    public void Automatic_lounge_preserves_the_route_to_the_media_unit(double width, double length, bool table, bool pair)
+    {
+        var items = Automatic(RoomType.LivingRoom, width, length);
+        Assert.Equal(table, items.Any(i => i.Label == "coffee table"));
+        Assert.Equal(pair, items.Count(i => i.Shape == ItemShape.Sofa && i.Width >= 140) == 2);
+    }
+
+    private IReadOnlyList<PlanItem> Automatic(RoomType type, double width, double length)
+    {
+        Assert.True(PhotoPalette.TryRead("#112233,#445566,#778899,#ABCDEF", out var colors));
+
+        return StarterLayout.For(type, width, length, 2.7, _catalog.ForRoom(type), colors);
+    }
 
     [Theory]
     [InlineData(RoomType.LivingRoom, "three-seat sofa", "coffee table", "TV stand")]

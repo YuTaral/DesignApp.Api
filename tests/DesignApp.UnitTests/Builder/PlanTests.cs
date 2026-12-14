@@ -388,6 +388,9 @@ public class PlanTests
         var call = Assert.Single(images.Calls);
         Assert.Null(call.Boxes);
         Assert.Contains("living room", call.Prompt, StringComparison.Ordinal);
+        Assert.Contains("measured 3D guide", call.Prompt, StringComparison.Ordinal);
+        Assert.Contains("three-seat sofa 220×95×", call.Prompt, StringComparison.Ordinal);
+        Assert.Contains("unlisted coffee table", call.Prompt, StringComparison.Ordinal);
         Assert.Contains("Japandi", call.Prompt, StringComparison.Ordinal);
         Assert.Contains("#ABCDEF", call.Prompt, StringComparison.Ordinal);
         Assert.Empty(plan.Items);
@@ -824,20 +827,29 @@ public class PlanTests
     }
 
     [Theory]
+    [InlineData(2.6, 3.2, true)]
+    [InlineData(4.0, 4.5, true)]
+    [InlineData(6.0, 6.5, true)]
     [InlineData(2.4, 3.0)]
     [InlineData(3.0, 3.5)]
     [InlineData(4.0, 5.0)]
     [InlineData(6.0, 7.0)]
     [InlineData(3.0, 8.0)]
     [InlineData(8.0, 3.0)]
-    public void Every_room_type_starts_with_a_door_windows_and_furniture_that_fit(double width, double length)
+    public void Every_room_type_starts_with_a_door_windows_and_furniture_that_fit(double width, double length, bool automatic = false)
     {
         var catalog = new EmbeddedObjectCatalog();
+        Assert.True(PhotoPalette.TryRead(automatic ? "#112233,#445566,#778899,#ABCDEF" : null, out var palette));
 
         Assert.All(Enum.GetValues<RoomType>(), type =>
         {
-            var items = StarterLayout.For(type, width, length, 2.6, catalog.ForRoom(type));
+            var items = StarterLayout.For(type, width, length, 2.6, catalog.ForRoom(type), palette);
             var plan = NewPlan(width, length);
+            if (automatic && type == RoomType.Kitchen)
+            {
+                Assert.Equal(width >= 4, items.Any(i => i.Label.Contains("island", StringComparison.OrdinalIgnoreCase)));
+                Assert.Contains(items, i => i.Color == palette!.Fabric && i.Worktop?.Color == palette.Cabinet);
+            }
 
             // A valid plan: every window and door fits on its wall.
             plan.Update("", width, length, 2.6, Wall, Floor, FloorType.Wood, PlanWall.Back, items, Now);
@@ -1191,7 +1203,7 @@ public class PlanTests
         var clock = new FixedClock(Now);
         var takes = new TakeStore(new SkiaPhotoProcessor(), _storage, clock);
 
-        return new GeneratePlanRoom(_plans, _rooms, new FixedUser(user), Ai(images), takes,
+        return new GeneratePlanRoom(new EmbeddedObjectCatalog(), _plans, _rooms, new FixedUser(user), Ai(images), takes,
             new PlanPhotos(_rooms, new FixedUser(user), new PlanDesigns(_designs, _plans, clock), new RoomRemover(_rooms, _storage, NullLogger<RoomRemover>.Instance), NullLogger<PlanPhotos>.Instance), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), clock, new SkiaProductReferenceSheet(), new UploadedPhotoReferences(products ?? new FakeProducts(), _storage, new SkiaProductReferenceSheet()));
     }
 }

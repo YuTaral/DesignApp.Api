@@ -1,3 +1,4 @@
+using DesignApp.Infrastructure.Builder;
 using DesignApp.Application.Helpers;
 using DesignApp.Application.Objects;
 using DesignApp.Application.UseCases;
@@ -314,13 +315,13 @@ public class PanoramaTests
     /// <summary>The use case making a Generate run's photos, for the first user.</summary>
     private GeneratePlanRoom RoomPhotos()
     {
-        return new GeneratePlanRoom(_plans, _rooms, new FixedUser("user-1"), Ai(), Takes(), Photos("user-1"), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), _clock, new SkiaProductReferenceSheet(), new UploadedPhotoReferences(new FakeProducts(), _storage, new SkiaProductReferenceSheet()));
+        return new GeneratePlanRoom(new EmbeddedObjectCatalog(), _plans, _rooms, new FixedUser("user-1"), Ai(), Takes(), Photos("user-1"), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), _clock, new SkiaProductReferenceSheet(), new UploadedPhotoReferences(new FakeProducts(), _storage, new SkiaProductReferenceSheet()));
     }
 
     /// <summary>The panorama use case for a user.</summary>
     /// <param name="user">The current user.</param>
     private GeneratePlanPanorama Generator(string user = "user-1")
     {
-        return new GeneratePlanPanorama(_plans, _rooms, new FixedUser(user), Ai(), _imaging, _storage, Takes(), Photos(user), _colors, _clock);
+        return new GeneratePlanPanorama(new EmbeddedObjectCatalog(), _plans, _rooms, new FixedUser(user), Ai(), _imaging, _storage, Takes(), Photos(user), _colors, _clock);
     }
 }

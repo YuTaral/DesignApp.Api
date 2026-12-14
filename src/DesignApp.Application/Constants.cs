@@ -192,6 +192,18 @@ public static partial class Constants
             public const double BedSide = 60;
             /// <summary>A kitchen aisle between the worktop and the island.</summary>
             public const double KitchenAisle = 110;
+            /// <summary>Clearance from the island edge to the nearest stool edge, in centimetres.</summary>
+            public const double StoolGap = 5;
+            /// <summary>Automatic bedroom footprints, in centimetres.</summary>
+            public const double BedLength = 200;
+            /// <summary>Double bed width in centimetres.</summary>
+            public const double DoubleWidth = 160;
+            /// <summary>Compact bed width in centimetres.</summary>
+            public const double CompactWidth = 120;
+            /// <summary>Single bed width in centimetres.</summary>
+            public const double SingleWidth = 90;
+            /// <summary>Width of the perpendicular sofa in a two-sofa lounge.</summary>
+            public const double ReturnSofaWidth = 185;
             /// <summary>The space behind a dining chair, to pull it out and walk past.</summary>
             public const double BehindChair = 45;
             /// <summary>The table edge each seat takes.</summary>

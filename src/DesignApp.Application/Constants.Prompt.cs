@@ -879,9 +879,40 @@ public static partial class Constants
                     $"Make {colors.Fabric} the largest furnishing color. Preserve its hue and depth under neutral light. ";
             }
 
-            /// <summary>Use the empty shell for scale and camera only. Subsequent views share the first design.</summary>
+            /// <summary>Describe only measured furniture, independent of style, finish and camera visibility.</summary>
+            private static string FurnitureScale(RoomType type, IReadOnlyList<PlanItem>? layout)
+            {
+                if (layout is null || layout.Count == 0)
+                {
+                    return "";
+                }
+
+                var pieces = layout.Where(i => i.Wall is null && i.Shape is ItemShape.Sofa or ItemShape.Bed or ItemShape.Box
+                    or ItemShape.Table or ItemShape.Chair or ItemShape.Rounded or ItemShape.Cylinder)
+                    .GroupBy(i => (i.Label, i.Width, i.Depth, i.Height))
+                    .Select(group =>
+                    {
+                        var (label, width, depth, height) = group.Key;
+                        var count = group.Count();
+
+                        return FormattableString.Invariant($"{count} × {label} {width:0.#}×{depth:0.#}×{height:0.#}");
+                    });
+                var circulation = type switch
+                {
+                    RoomType.Kitchen => $"Keep {Layout.KitchenAisle} cm work aisles around any planned island. Never add an unlisted island, table or stools. ",
+                    RoomType.Bedroom => "Keep the bed footprint fixed. Preserve access beside and beyond the bed. ",
+                    RoomType.LivingRoom => "Keep sofas straight. Never add a chaise, sectional return, extra seating or unlisted coffee table. ",
+                    _ => "",
+                };
+
+                return $"Room inventory (count × item, width×depth×height in cm): {string.Join(", ", pieces)}. " +
+                    "Render only what this camera sees. No zoom or wider lens to fit hidden pieces. Preserve clear routes and add no floor furniture. " +
+                    circulation;
+            }
+
+            /// <summary>Use measured geometry for placement and the chosen style for appearance. Subsequent views share the first design.</summary>
             public static string Automatic(DesignApp.Domain.Entities.RoomPlan plan, PhotoStyle style, PhotoPalette colors,
-                bool panorama, bool referenced, string? instructions)
+                bool panorama, bool referenced, string? instructions, IReadOnlyList<PlanItem>? layout = null)
             {
                 ArgumentNullException.ThrowIfNull(plan);
                 ArgumentNullException.ThrowIfNull(colors);
@@ -890,7 +921,7 @@ public static partial class Constants
                     : "Create a photorealistic interior photograph with natural perspective.";
                 var design = (referenced, panorama) switch
                 {
-                    (false, _) => "Choose the furniture, lighting, openings, decoration and arrangement to suit the room's use. Leave clear walkways and use realistic dimensions.",
+                    (false, _) => "Design the lighting, materials and decorative details. Leave clear walkways and use realistic dimensions.",
                     (true, true) => "The second image shows this same room from another angle. Reproduce its exact furniture, positions, finishes and lighting from the first image's camera.",
                     _ => "Use image 2 only for the identity, materials, colors and physical placement of furnishings and openings. " +
                         "Keep them fixed in the room. Recalculate their visible faces, scale, overlap and screen positions from image 1. " +
@@ -900,7 +931,11 @@ public static partial class Constants
                 var size = FormattableString.Invariant($"{plan.Width} × {plan.Length} m, ceiling {plan.Height} m");
 
                 return $"{projection} Design and furnish a {Helpers.PlanPrompt.RoomWords(plan.RoomType)} ({size}). " +
-                    $"The first image supplies the empty shell and camera. Keep its proportions and framing. {design} " +
+                    "Image 1 is a measured 3D guide. Preserve the room proportions, wall junctions and framing. " +
+                    "Keep the major furniture and openings shown at their exact scale, position and orientation. Keep clear floor areas open. " +
+                    "Use the guide for geometry only. Redesign the furniture details, materials and finishes in the requested style. " +
+                    FurnitureScale(plan.RoomType, layout) +
+                    $"{design} " +
                     $"Keep walls {plan.WallColor} and {plan.FloorType} flooring {plan.FloorColor}. " +
                     FurniturePalette(plan.RoomType, colors) +
                     $"Apply {StyleDetails(style)} through form, construction and texture only. Tint materials to the assigned colors. " +

@@ -148,12 +148,18 @@ internal static class PlanEndpoints
 
     /// <summary><c>GET /api/plans/{id}</c>: a built room.</summary>
     /// <param name="id">The plan's id.</param>
+    /// <param name="guidePalette">Optional four swatches for a transient, furnished 3D guide.</param>
     /// <param name="getPlan">The use case.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
     /// <returns>200 with the plan, or 404.</returns>
-    private static async Task<Results<Ok<PlanResponse>, NotFound>> GetAsync(Guid id, GetPlan getPlan, CancellationToken cancellationToken)
+    private static async Task<Results<Ok<PlanResponse>, ProblemHttpResult, NotFound>> GetAsync(Guid id, string? guidePalette, GetPlan getPlan, CancellationToken cancellationToken)
     {
-        var plan = await getPlan.HandleAsync(id, cancellationToken);
+        if (!PhotoPalette.TryRead(guidePalette, out var palette))
+        {
+            return Problems.BadRequest(Application.Constants.Messages.InvalidPhotoPalette, Constants.Titles.GenerateFailed);
+        }
+
+        var plan = await getPlan.HandleAsync(id, palette, cancellationToken);
 
         return plan is null ? TypedResults.NotFound() : TypedResults.Ok(PlanResponse.From(plan));
     }

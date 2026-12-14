@@ -65,6 +65,14 @@ public sealed class RoomPlan
     /// <summary>The objects placed in the room.</summary>
     public IReadOnlyList<PlanItem> Items => _items;
 
+    /// <summary>Validate a temporary layout against the original shell without replacing the tracked items.</summary>
+    public RoomPlan WithPhotoLayout(IReadOnlyList<PlanItem> items)
+    {
+        var snapshot = (RoomPlan)MemberwiseClone();
+        snapshot.Update(Name, Outline, Height, WallColor, FloorColor, FloorType, Viewpoint, items, UpdatedAt, Finish);
+        return snapshot;
+    }
+
     /// <summary>Build a read-only photo snapshot without recoloring the persisted plan or changing item order.</summary>
     public RoomPlan ForPhoto(PhotoPalette? palette)
     {

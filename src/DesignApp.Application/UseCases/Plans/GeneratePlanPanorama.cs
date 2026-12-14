@@ -28,8 +28,9 @@ namespace DesignApp.Application.UseCases;
 /// <param name="planPhotos">Checks the request, and puts the room into the plan's design or a replaced room's place.</param>
 /// <param name="colors">Brings the photo's colors back to the room as planned.</param>
 /// <param name="clock">When the room is made.</param>
+/// <param name="catalog">Products used to reproduce the measured automatic guide.</param>
 public sealed class GeneratePlanPanorama(
-    IPlanRepository plans, IRoomRepository rooms, ICurrentUser currentUser, IAiProviders ai, IPanoramaImaging imaging, IFileStorage storage, TakeStore takes,
+    IObjectCatalog catalog, IPlanRepository plans, IRoomRepository rooms, ICurrentUser currentUser, IAiProviders ai, IPanoramaImaging imaging, IFileStorage storage, TakeStore takes,
     PlanPhotos planPhotos, IPhotoColors colors, TimeProvider clock)
 {
     /// <summary>Generates the 360-degree photo and the room.</summary>
@@ -137,7 +138,8 @@ public sealed class GeneratePlanPanorama(
         var reference = await planPhotos.ReferenceAsync(existing, takes, cancellationToken);
         if (run.Look == PhotoLook.Automatic)
         {
-            var design = Constants.Builder.Prompt.Automatic(plan, style, run.Palette!, true, reference is not null, instructions);
+            var measured = StarterLayout.PhotoItems(plan, run.Palette!, catalog);
+            var design = Constants.Builder.Prompt.Automatic(plan, style, run.Palette!, true, reference is not null, instructions, measured);
             return await ai.Images(run.Ai ?? plan.AiMode).GenerateAsync(guidePng, reference, design, null, null, size, cancellationToken);
         }
 

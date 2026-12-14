@@ -33,8 +33,38 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
     private readonly List<(PlanWall Wall, double From, double To, double Bottom, double Top)> _openings = [];
     private readonly List<(PlanWall Wall, double From, double To, double Bottom, double Top)> _hung = [];
 
-    // Only suggested rooms supply a palette. Photo imports preserve the source finishes.
+    // Editable suggested layouts supply product presets. Automatic guides supply colors only.
     internal IReadOnlyDictionary<string, StarterFinish>? Finishes { get; init; }
+
+    internal PhotoPalette? Guide { get; init; }
+    internal RoomType? GuideRoom { get; init; }
+
+    /// <summary>Assign the same broad surfaces as FurniturePalette. Keep appliances and fixtures neutral.</summary>
+    private HexColor FinishColor(CatalogObject item, StarterFinish? finish)
+    {
+        if (Guide is not { } colors)
+        {
+            return finish is null ? item.Color : HexColor.Parse(finish.Color);
+        }
+
+        return item.Key switch
+        {
+            "sofa" or "armchair" or "double-bed" or "single-bed" or "toy-box" or "filing-cabinet" or
+            "base-cabinets" or "upper-cabinets" or "sink-unit" or "island" or "vanity" or "tall-cabinet" or
+            "sideboard" or "dining-table" or "round-table" or "chair" or "shoe-cabinet" or "utility-sink" or
+            "laundry-shelves" or "closet-island" => colors.Fabric,
+            "desk" when GuideRoom == RoomType.HomeOffice => colors.Fabric,
+            "desk" => colors.Cabinet,
+            "wardrobe" when GuideRoom is RoomType.Bedroom or RoomType.KidsRoom => colors.Cabinet,
+            "wardrobe" => colors.Fabric,
+            "tv-stand" or "coffee-table" or "nightstand" or "dresser" or "bookshelf" or "stool" or "office-chair" or
+            "open-shelves" or "wall-shelves" or "console-table" or "entry-bench" or "side-table" or "bed-bench" or
+            "dressing-table" or "shoe-shelves" => colors.Cabinet,
+            "rug" or "runner" or "bath-mat" or "ottoman" or "beanbag" => colors.Accent,
+            "floor-lamp" or "coat-hooks" => colors.Detail,
+            _ => item.Color,
+        };
+    }
 
     /// <summary>The objects placed so far.</summary>
     public List<PlanItem> Items { get; } = [];
@@ -188,7 +218,7 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
         var w = Math.Round(width ?? o.Width);
         var bottom = Math.Round(Math.Min(elevation ?? o.Elevation, Height - o.Height - SL.CeilingGap));
         var item = new PlanItem(o.Label, o.Shape, Math.Round(Along(wall, at)), 0, w, o.Depth, o.Height, 0,
-            finish is null ? o.Color : HexColor.Parse(finish.Color), (int)wall, bottom, form: o.Form, decorations: Dress(o, finish),
+            FinishColor(o, finish), (int)wall, bottom, form: o.Form, decorations: Dress(o, finish),
             material: finish?.Material ?? o.Material, style: finish?.Style);
 
         return HangItem(item);
@@ -500,7 +530,7 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
         var h = Math.Min(o.Height, Height - 5);
         var finish = Finishes?.GetValueOrDefault(key);
         var item = new PlanItem(label ?? o.Label, o.Shape, Math.Round(x), Math.Round(y), w, d, h, rotation,
-            finish is null ? o.Color : HexColor.Parse(finish.Color), form: o.Form, decorations: Dress(o, finish),
+            FinishColor(o, finish), form: o.Form, decorations: Dress(o, finish),
             material: finish?.Material ?? o.Material, worktop: StartingWorktop(o), style: finish?.Style);
 
         return Add(item);
@@ -548,16 +578,16 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
     }
 
     /// <summary>
-    /// The worktop a kitchen unit starts with: white quartz, with a low upstand along a wall (an island has none); none
+    /// The worktop a kitchen unit starts with: quartz in the guide color or white, with a low upstand along a wall (an island has none); none
     /// for other objects.
     /// </summary>
     /// <param name="o">The catalog object.</param>
-    private static Worktop? StartingWorktop(CatalogObject o)
+    private Worktop? StartingWorktop(CatalogObject o)
     {
-        var white = HexColor.Parse(SL.WorktopColor);
+        var surface = Guide?.Cabinet ?? HexColor.Parse(SL.WorktopColor);
 
         return o.Worktop is { } spot && o.Shape is ItemShape.Box
-            ? new Worktop(SL.WorktopMaterial, white, spot is WorktopSpot.Island ? BacksplashKind.None : BacksplashKind.Upstand, white)
+            ? new Worktop(SL.WorktopMaterial, surface, spot is WorktopSpot.Island ? BacksplashKind.None : BacksplashKind.Upstand, surface)
             : null;
     }
 
