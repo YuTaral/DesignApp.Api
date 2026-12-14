@@ -21,6 +21,12 @@ public static class Constants
         /// <summary>The designs group, under <see cref="Api"/>.</summary>
         public const string Designs = "/designs";
 
+        /// <summary>The floors group.</summary>
+        public const string Floors = "/floors";
+
+        /// <summary>A floor's rooms.</summary>
+        public const string FloorRooms = "/{id:guid}/rooms";
+
         /// <summary>The rooms group, under <see cref="Api"/>.</summary>
         public const string Rooms = "/rooms";
 
@@ -92,6 +98,9 @@ public static class Constants
 
         /// <summary>The rooms users build, under <see cref="Api"/>.</summary>
         public const string Plans = "/plans";
+
+        /// <summary>The rooms holding a built room's photos.</summary>
+        public const string PlanRooms = "/{id:guid}/rooms";
 
         /// <summary>Turning a description into an object for a built room.</summary>
         public const string PlanDescribe = "/{id:guid}/describe";
@@ -185,6 +194,14 @@ public static class Constants
         public static string DesignUrl(Guid id)
         {
             return $"{Api}{Designs}/{id}";
+        }
+
+        /// <summary>The URL of a floor.</summary>
+        /// <param name="id">The floor's id.</param>
+        /// <returns>The path of the floor.</returns>
+        public static string FloorUrl(Guid id)
+        {
+            return $"{Api}{Floors}/{id}";
         }
 
         /// <summary>The URL of a room.</summary>
@@ -422,6 +439,9 @@ public static class Constants
         /// <summary>The account endpoints' tag.</summary>
         public const string AccountTag = "Account";
 
+        /// <summary>The floor endpoints' tag.</summary>
+        public const string FloorsTag = "Floors";
+
         /// <summary>The design endpoints' tag.</summary>
         public const string DesignsTag = "Designs";
 
@@ -447,6 +467,9 @@ public static class Constants
     {
         /// <summary>A request the domain or the framework rejected.</summary>
         public const string InvalidRequest = "Invalid request";
+
+        /// <summary>A floor couldn't be made or changed.</summary>
+        public const string FloorRefused = "Can't change the floor";
 
         /// <summary>A product couldn't be shared.</summary>
         public const string ProductFailed = "Can't share the product";

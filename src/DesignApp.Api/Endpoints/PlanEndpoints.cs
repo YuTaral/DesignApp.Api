@@ -47,6 +47,9 @@ internal static class PlanEndpoints
         plans.MapGet(Constants.Routes.ById, GetAsync)
             .WithName("GetPlan")
             .WithSummary("Returns a built room with its walls and objects.");
+        plans.MapGet(Constants.Routes.PlanRooms, ListRoomsAsync)
+            .WithName("ListPlanRooms")
+            .WithSummary("Lists the rooms holding a built room's photos, newest first.");
         plans.MapDelete(Constants.Routes.ById, DeleteAsync)
             .WithName("DeletePlan")
             .WithSummary("Deletes a built room. The rooms holding its photos stay, in their designs, without its 3D view.");
@@ -132,6 +135,18 @@ internal static class PlanEndpoints
         var summaries = await getPlans.HandleAsync(cancellationToken);
 
         return TypedResults.Ok(summaries.Select(PlanSummaryResponse.From).ToList());
+    }
+
+    /// <summary><c>GET /api/plans/{id}/rooms</c>: the rooms holding a built room's photos.</summary>
+    /// <param name="id">The plan's id.</param>
+    /// <param name="getPlanRooms">The use case.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
+    /// <returns>200 with the rooms, newest first, or 404.</returns>
+    private static async Task<Results<Ok<List<RoomResponse>>, NotFound>> ListRoomsAsync(Guid id, GetPlanRooms getPlanRooms, CancellationToken cancellationToken)
+    {
+        var rooms = await getPlanRooms.HandleAsync(id, cancellationToken);
+
+        return rooms is null ? TypedResults.NotFound() : TypedResults.Ok(rooms.Select(RoomResponse.From).ToList());
     }
 
     /// <summary><c>DELETE /api/plans/{id}</c>: deletes a built room; its photos' rooms stay.</summary>

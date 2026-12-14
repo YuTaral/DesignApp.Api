@@ -19,6 +19,25 @@ public static partial class Constants
         public const int MaxRooms = 20;
     }
 
+    /// <summary>Limits of a floor of rooms.</summary>
+    public static class Floors
+    {
+        /// <summary>The longest allowed floor name, after trimming.</summary>
+        public const int MaxNameLength = 80;
+
+        /// <summary>The most rooms one floor can hold.</summary>
+        public const int MaxRooms = 30;
+
+        /// <summary>The most floors one account or guest can have.</summary>
+        public const int MaxPerUser = 20;
+
+        /// <summary>The gap left between neighbouring rooms, their shared wall, in centimetres.</summary>
+        public const double WallGap = 14;
+
+        /// <summary>How far from the floor's origin a room may be, in centimetres.</summary>
+        public const double MaxPosition = 100_000;
+    }
+
     /// <summary>Limits of a room photo and its photos to choose from.</summary>
     public static class Rooms
     {
@@ -392,6 +411,27 @@ public static partial class Constants
 
         /// <summary>Removing the last room of a design.</summary>
         public const string LastRoom = "A design needs at least one room. Delete the design instead.";
+
+        /// <summary>A floor name that is empty or too long.</summary>
+        public static readonly string FloorName = $"Floor name must be 1 to {Floors.MaxNameLength} characters.";
+
+        /// <summary>A floor with too many rooms.</summary>
+        public static readonly string FloorFull = $"A floor can hold at most {Floors.MaxRooms} rooms.";
+
+        /// <summary>One room listed twice on a floor.</summary>
+        public const string RoomTwiceOnFloor = "This room is already on the floor.";
+
+        /// <summary>A room placed out of bounds or turned by other than a quarter.</summary>
+        public const string FloorPlace = "That place on the floor isn't allowed.";
+
+        /// <summary>A built room of another user, or one that doesn't exist.</summary>
+        public const string NotYourFloorRoom = "Floors can only hold your own rooms.";
+
+        /// <summary>A room that is on another floor.</summary>
+        public const string RoomOnAnotherFloor = "This room is on another floor. Take it off there first.";
+
+        /// <summary>One floor more than allowed.</summary>
+        public static readonly string TooManyFloors = $"You can have at most {Floors.MaxPerUser} floors.";
 
         /// <summary>A built room's walls outside the allowed sizes.</summary>
         public static readonly string PlanWalls =

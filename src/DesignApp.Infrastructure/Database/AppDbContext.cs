@@ -17,6 +17,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     /// <summary>The saved designs table.</summary>
     public DbSet<Design> Designs => Set<Design>();
 
+    /// <summary>Floors of rooms.</summary>
+    public DbSet<Floor> Floors => Set<Floor>();
+
     /// <summary>The rooms users build from scratch.</summary>
     public DbSet<RoomPlan> RoomPlans => Set<RoomPlan>();
 

@@ -248,6 +248,12 @@ public static partial class Constants
             /// <summary>A design's rooms.</summary>
             public const string DesignRooms = "design_rooms";
 
+            /// <summary>Floors of rooms.</summary>
+            public const string Floors = "floors";
+
+            /// <summary>Where each room is on its floor.</summary>
+            public const string FloorRooms = "floor_rooms";
+
             /// <summary>The products users shared.</summary>
             public const string UploadedProducts = "uploaded_products";
 

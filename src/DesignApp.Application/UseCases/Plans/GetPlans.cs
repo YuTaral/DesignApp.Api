@@ -15,8 +15,8 @@ public sealed class GetPlans(IPlanRepository plans, IRoomRepository rooms, ICurr
     {
         var built = await plans.ListByOwnerAsync(currentUser.Id, cancellationToken);
         var owned = await rooms.ListByOwnerAsync(currentUser.Id, cancellationToken);
-        var photos = owned.Where(r => r.PlanId is not null).GroupBy(r => r.PlanId!.Value).ToDictionary(g => g.Key, g => g.Count());
+        var photos = owned.Where(r => r.PlanId is not null).ToLookup(r => r.PlanId!.Value);
 
-        return [.. built.Select(p => new PlanSummary(p, photos.GetValueOrDefault(p.Id)))];
+        return [.. built.Select(p => new PlanSummary(p, photos[p.Id].Count(), photos[p.Id].MaxBy(r => r.CreatedAt)))];
     }
 }

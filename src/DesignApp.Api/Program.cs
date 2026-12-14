@@ -71,6 +71,7 @@ api.MapGet(DesignApp.Api.Constants.Routes.Status, (IHostEnvironment env) => new 
 
 api.MapAccountEndpoints();
 api.MapDesignEndpoints();
+api.MapFloorEndpoints();
 api.MapRoomEndpoints();
 api.MapLibraryEndpoints();
 api.MapPaletteEndpoints();

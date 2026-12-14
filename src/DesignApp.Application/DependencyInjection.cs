@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<GetPlan>();
         services.AddScoped<SavePlan>();
         services.AddScoped<GetPlans>();
+        services.AddScoped<GetPlanRooms>();
         services.AddScoped<DeletePlan>();
         services.AddScoped<UploadProduct>();
         services.AddScoped<GetProducts>();
@@ -41,6 +42,11 @@ public static class DependencyInjection
         services.AddScoped<TakeStore>();
         services.AddScoped<PlanDesigns>();
         services.AddScoped<SaveGuestRooms>();
+        services.AddScoped<GetFloors>();
+        services.AddScoped<CreateFloor>();
+        services.AddScoped<SaveFloor>();
+        services.AddScoped<AddRoomToFloor>();
+        services.AddScoped<DeleteFloor>();
         services.AddScoped<CreateDesign>();
         services.AddScoped<EditDesignDetails>();
         services.AddScoped<AddRoomToDesign>();

@@ -69,6 +69,47 @@ namespace DesignApp.Infrastructure.Database.Migrations
                     b.ToTable("designs", (string)null);
                 });
 
+            modelBuilder.Entity("DesignApp.Domain.Entities.Floor", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("OwnerId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("owner_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_floors");
+
+                    b.HasIndex("OwnerId", "CreatedAt")
+                        .HasDatabaseName("ix_floors_owner_id_created_at");
+
+                    b.ToTable("floors", (string)null);
+                });
+
             modelBuilder.Entity("DesignApp.Domain.Entities.PhotoTake", b =>
                 {
                     b.Property<Guid>("Id")
@@ -733,6 +774,54 @@ namespace DesignApp.Infrastructure.Database.Migrations
                                 .OnDelete(DeleteBehavior.Cascade)
                                 .IsRequired()
                                 .HasConstraintName("fk_design_rooms_rooms_room_id");
+                        });
+
+                    b.Navigation("Rooms");
+                });
+
+            modelBuilder.Entity("DesignApp.Domain.Entities.Floor", b =>
+                {
+                    b.OwnsMany("DesignApp.Domain.Entities.FloorRoom", "Rooms", b1 =>
+                        {
+                            b1.Property<Guid>("FloorId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("floor_id");
+
+                            b1.Property<Guid>("PlanId")
+                                .HasColumnType("uuid")
+                                .HasColumnName("plan_id");
+
+                            b1.Property<int>("Turn")
+                                .HasColumnType("integer")
+                                .HasColumnName("turn");
+
+                            b1.Property<double>("X")
+                                .HasColumnType("double precision")
+                                .HasColumnName("x");
+
+                            b1.Property<double>("Y")
+                                .HasColumnType("double precision")
+                                .HasColumnName("y");
+
+                            b1.HasKey("FloorId", "PlanId")
+                                .HasName("pk_floor_rooms");
+
+                            b1.HasIndex("PlanId")
+                                .IsUnique()
+                                .HasDatabaseName("ix_floor_rooms_plan_id");
+
+                            b1.ToTable("floor_rooms", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("FloorId")
+                                .HasConstraintName("fk_floor_rooms_floors_floor_id");
+
+                            b1.HasOne("DesignApp.Domain.Entities.RoomPlan", null)
+                                .WithMany()
+                                .HasForeignKey("PlanId")
+                                .OnDelete(DeleteBehavior.Cascade)
+                                .IsRequired()
+                                .HasConstraintName("fk_floor_rooms_room_plans_plan_id");
                         });
 
                     b.Navigation("Rooms");
