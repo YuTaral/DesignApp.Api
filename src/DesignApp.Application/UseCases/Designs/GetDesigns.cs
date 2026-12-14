@@ -19,7 +19,7 @@ public sealed class GetDesigns(IDesignRepository designs, IRoomRepository rooms,
         return designs.FindAsync(id, currentUser.Id, cancellationToken);
     }
 
-    /// <summary>All of the user's designs, most recently changed first.</summary>
+    /// <summary>All of the user's designs, newest first.</summary>
     /// <param name="cancellationToken">Cancels the query.</param>
     public Task<IReadOnlyList<Design>> AllAsync(CancellationToken cancellationToken)
     {

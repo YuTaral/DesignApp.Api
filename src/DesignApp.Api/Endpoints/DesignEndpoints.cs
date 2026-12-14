@@ -21,7 +21,7 @@ internal static class DesignEndpoints
 
         designs.MapGet(Constants.Routes.Root, ListAsync)
             .WithName("ListDesigns")
-            .WithSummary("Lists the account's designs with their rooms, most recently changed first.");
+            .WithSummary("Lists the account's designs with their rooms, newest first.");
 
         designs.MapPost(Constants.Routes.Root, CreateAsync)
             .WithName("CreateDesign")

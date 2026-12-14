@@ -31,7 +31,8 @@ internal sealed class DesignRepository(AppDbContext db) : IDesignRepository
     {
         return await db.Designs
             .Where(d => d.OwnerId == ownerId)
-            .OrderByDescending(d => d.UpdatedAt)
+            .OrderByDescending(d => d.CreatedAt)
+            .ThenByDescending(d => d.Id)
             .ToListAsync(cancellationToken);
     }
 

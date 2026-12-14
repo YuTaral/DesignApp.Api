@@ -21,7 +21,7 @@ public interface IDesignRepository
     /// <returns>The design, or <c>null</c> when it does not exist or belongs to someone else.</returns>
     Task<Design?> FindAsync(Guid id, string ownerId, CancellationToken cancellationToken);
 
-    /// <summary>Every design a user owns, with its rooms, most recently changed first.</summary>
+    /// <summary>Every design a user owns, with its rooms, newest first.</summary>
     /// <param name="ownerId">The owner.</param>
     /// <param name="cancellationToken">Cancels the query.</param>
     Task<IReadOnlyList<Design>> ListByOwnerAsync(string ownerId, CancellationToken cancellationToken);
