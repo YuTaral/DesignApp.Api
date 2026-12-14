@@ -25,6 +25,15 @@ public interface IPlanRepository
     /// <param name="cancellationToken">Cancels the query.</param>
     Task<IReadOnlyList<RoomPlan>> ListByOwnerAsync(string ownerId, CancellationToken cancellationToken);
 
+    /// <summary>
+    /// Deletes, at once, anyone's rooms that never got a photo and weren't changed since <paramref name="cutoff"/>.
+    /// They aren't loaded: an old one may no longer pass today's rules.
+    /// </summary>
+    /// <param name="cutoff">Rooms last saved before this count.</param>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    /// <returns>How many were deleted.</returns>
+    Task<int> DeleteUnfinishedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken);
+
     /// <summary>Saves the changes.</summary>
     /// <param name="cancellationToken">Cancels the save.</param>
     Task SaveChangesAsync(CancellationToken cancellationToken);

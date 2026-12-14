@@ -7,7 +7,8 @@ namespace DesignApp.Infrastructure.Background;
 
 /// <summary>
 /// Every hour, deletes the uploads nobody saved to a design within
-/// <see cref="Application.Constants.Rooms.UnsavedLifetime"/> (with their photos and outlines). It first runs a
+/// <see cref="Application.Constants.Rooms.UnsavedLifetime"/> (with their photos and outlines), and the built rooms
+/// that got no photo in that time. It first runs a
 /// minute after startup, so the API is up before it does any work.
 /// </summary>
 /// <param name="scopes">Creates a scope per pass, like a request.</param>
@@ -34,26 +35,14 @@ internal sealed partial class UnsavedRoomCleanupWorker(IServiceScopeFactory scop
         }
     }
 
-    /// <summary>Deletes expired unsaved rooms, a batch at a time until none are left.</summary>
+    /// <summary>Deletes expired unsaved uploads and unphotographed rooms, a batch at a time until none are left.</summary>
     /// <param name="cancellationToken">Cancels the work.</param>
     internal async Task RunOnceAsync(CancellationToken cancellationToken)
     {
         try
         {
-            int deleted;
-
-            do
-            {
-                await using var scope = scopes.CreateAsyncScope();
-
-                deleted = await scope.ServiceProvider.GetRequiredService<DeleteUnsavedRooms>().HandleAsync(cancellationToken);
-
-                if (deleted > 0)
-                {
-                    LogDeleted(deleted);
-                }
-            }
-            while (deleted == Application.Constants.Rooms.CleanupBatchSize);
+            await DeleteUploadsAsync(cancellationToken);
+            await DeleteUnfinishedPlansAsync(cancellationToken);
         }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested)
         {
@@ -61,8 +50,41 @@ internal sealed partial class UnsavedRoomCleanupWorker(IServiceScopeFactory scop
         }
     }
 
+    private async Task DeleteUploadsAsync(CancellationToken cancellationToken)
+    {
+        int deleted;
+
+        do
+        {
+            await using var scope = scopes.CreateAsyncScope();
+
+            deleted = await scope.ServiceProvider.GetRequiredService<DeleteUnsavedRooms>().HandleAsync(cancellationToken);
+
+            if (deleted > 0)
+            {
+                LogDeleted(deleted);
+            }
+        }
+        while (deleted == Application.Constants.Rooms.CleanupBatchSize);
+    }
+
+    private async Task DeleteUnfinishedPlansAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+
+        var deleted = await scope.ServiceProvider.GetRequiredService<DeleteUnfinishedPlans>().HandleAsync(cancellationToken);
+
+        if (deleted > 0)
+        {
+            LogDeletedPlans(deleted);
+        }
+    }
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Deleted {Count} uploads that were never saved to a design")]
     private partial void LogDeleted(int count);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Deleted {Count} built rooms that never got a photo")]
+    private partial void LogDeletedPlans(int count);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Deleting unsaved uploads failed; trying again in an hour")]
     private partial void LogFailed(Exception error);

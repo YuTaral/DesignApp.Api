@@ -2,7 +2,6 @@ using DesignApp.Application.Helpers;
 using DesignApp.Application.UseCases;
 using DesignApp.Domain.Entities;
 using DesignApp.Domain.Objects;
-using DesignApp.UnitTests.TestDoubles;
 using static DesignApp.Domain.Constants;
 
 
@@ -26,18 +25,13 @@ public class SaveGuestRoomsTests
             FloorType.Wood, AiMode.Fake, Now);
 
         plans.Add(plan);
-        var floors = new FakeFloors();
-        var floor = Floor.Create(guest, "Ground floor", Now);
-
-        floors.Add(floor);
-        var moved = await new SaveGuestRooms(rooms, plans, floors).HandleAsync(guest, "user-1", CancellationToken.None);
+        var moved = await new SaveGuestRooms(rooms, plans).HandleAsync(guest, "user-1", CancellationToken.None);
 
         Assert.Equal(2, moved);
         Assert.All(mine.Take(2), r => Assert.Equal("user-1", r.OwnerId));
         Assert.Equal(otherGuest, mine[2].OwnerId);
         // The guest's room plans go too, so their photos' rooms keep their plan.
         Assert.Equal("user-1", plan.OwnerId);
-        Assert.Equal("user-1", floor.OwnerId);
     }
 
     [Theory]
@@ -49,7 +43,7 @@ public class SaveGuestRoomsTests
         var saved = await SaveAsync(rooms, "user-2");
         var saves = rooms.SaveCount;
 
-        var moved = await new SaveGuestRooms(rooms, new FakePlans(), new FakeFloors()).HandleAsync(from, "user-1", CancellationToken.None);
+        var moved = await new SaveGuestRooms(rooms, new FakePlans()).HandleAsync(from, "user-1", CancellationToken.None);
 
         Assert.Equal(0, moved);
         Assert.Equal("user-2", saved[0].OwnerId);

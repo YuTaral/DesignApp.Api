@@ -275,6 +275,12 @@ public sealed class RoomPlan
         DesignId = designId;
     }
 
+    /// <summary>Takes the plan out of its design, so it is in none.</summary>
+    public void LeaveDesign()
+    {
+        DesignId = null;
+    }
+
     /// <summary>Notes the uploaded room whose photo the plan was read from, so the builder can show the photo beside it.</summary>
     /// <param name="roomId">The room.</param>
     public void ReadFrom(Guid roomId)

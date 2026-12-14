@@ -79,6 +79,10 @@ namespace DesignApp.Infrastructure.Database.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid>("DesignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("design_id");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -103,6 +107,9 @@ namespace DesignApp.Infrastructure.Database.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_floors");
+
+                    b.HasIndex("DesignId")
+                        .HasDatabaseName("ix_floors_design_id");
 
                     b.HasIndex("OwnerId", "CreatedAt")
                         .HasDatabaseName("ix_floors_owner_id_created_at");
@@ -781,6 +788,13 @@ namespace DesignApp.Infrastructure.Database.Migrations
 
             modelBuilder.Entity("DesignApp.Domain.Entities.Floor", b =>
                 {
+                    b.HasOne("DesignApp.Domain.Entities.Design", null)
+                        .WithMany()
+                        .HasForeignKey("DesignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_floors_designs_design_id");
+
                     b.OwnsMany("DesignApp.Domain.Entities.FloorRoom", "Rooms", b1 =>
                         {
                             b1.Property<Guid>("FloorId")

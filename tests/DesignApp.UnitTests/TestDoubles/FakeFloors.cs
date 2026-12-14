@@ -1,28 +1,33 @@
 using DesignApp.Application.Interfaces;
 using DesignApp.Domain.Entities;
 
-namespace DesignApp.UnitTests.TestDoubles;
+namespace DesignApp.UnitTests;
 
-/// <summary>Floors held in memory.</summary>
+/// <summary>In-memory floors.</summary>
 internal sealed class FakeFloors : IFloorRepository
 {
-    private readonly List<Floor> _floors = [];
+    /// <summary>The floors, saved or not.</summary>
+    public List<Floor> All { get; } = [];
 
+    /// <inheritdoc/>
     public void Add(Floor floor)
     {
-        _floors.Add(floor);
+        All.Add(floor);
     }
 
+    /// <inheritdoc/>
     public void Remove(Floor floor)
     {
-        _floors.Remove(floor);
+        All.Remove(floor);
     }
 
+    /// <inheritdoc/>
     public Task<IReadOnlyList<Floor>> ListByOwnerAsync(string ownerId, CancellationToken cancellationToken)
     {
-        return Task.FromResult<IReadOnlyList<Floor>>([.. _floors.Where(f => f.OwnerId == ownerId)]);
+        return Task.FromResult<IReadOnlyList<Floor>>([.. All.Where(f => f.OwnerId == ownerId)]);
     }
 
+    /// <inheritdoc/>
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         return Task.CompletedTask;

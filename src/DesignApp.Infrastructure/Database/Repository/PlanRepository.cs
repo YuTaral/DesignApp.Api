@@ -33,6 +33,12 @@ internal sealed class PlanRepository(AppDbContext db) : IPlanRepository
     }
 
     /// <inheritdoc/>
+    public Task<int> DeleteUnfinishedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken)
+    {
+        return db.RoomPlans.Where(p => p.UpdatedAt < cutoff && !db.Rooms.Any(r => r.PlanId == p.Id)).ExecuteDeleteAsync(cancellationToken);
+    }
+
+    /// <inheritdoc/>
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         return db.SaveChangesAsync(cancellationToken);

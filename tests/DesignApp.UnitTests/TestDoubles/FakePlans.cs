@@ -35,6 +35,15 @@ internal sealed class FakePlans : IPlanRepository
         return Task.FromResult<IReadOnlyList<RoomPlan>>([.. _plans.Where(p => p.OwnerId == ownerId)]);
     }
 
+    /// <summary>Whether a plan has a photo; none does unless a test says so.</summary>
+    public Func<Guid, bool> Photographed { get; set; } = _ => false;
+
+    /// <inheritdoc/>
+    public Task<int> DeleteUnfinishedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken)
+    {
+        return Task.FromResult(_plans.RemoveAll(p => p.UpdatedAt < cutoff && !Photographed(p.Id)));
+    }
+
     public Task SaveChangesAsync(CancellationToken cancellationToken)
     {
         Saves++;

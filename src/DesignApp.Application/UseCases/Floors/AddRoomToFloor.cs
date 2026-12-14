@@ -1,3 +1,4 @@
+using DesignApp.Application.Helpers;
 using DesignApp.Application.Interfaces;
 using DesignApp.Application.Objects;
 using DesignApp.Domain.Entities;
@@ -8,16 +9,18 @@ namespace DesignApp.Application.UseCases;
 /// <summary>Puts a built room on a floor, a wall's width right of the rooms already there.</summary>
 /// <param name="floors">Loads and saves the floors.</param>
 /// <param name="plans">Loads the rooms, for their sizes.</param>
+/// <param name="floorRooms">Checks the room is the floor's design's.</param>
 /// <param name="currentUser">Whose floor and room these are.</param>
 /// <param name="clock">Stamps the change.</param>
-public sealed class AddRoomToFloor(IFloorRepository floors, IPlanRepository plans, ICurrentUser currentUser, TimeProvider clock)
+public sealed class AddRoomToFloor(IFloorRepository floors, IPlanRepository plans, FloorRooms floorRooms, ICurrentUser currentUser, TimeProvider clock)
 {
     /// <summary>Adds the room; adding one already on this floor changes nothing.</summary>
     /// <param name="id">The floor.</param>
     /// <param name="planId">The room.</param>
     /// <param name="cancellationToken">Cancels the work.</param>
     /// <returns>
-    /// The floor; why the room can't go on it (it isn't the user's, is on another floor, or the floor is full); or
+    /// The floor; why the room can't go on it (it isn't the user's or its design's, is on another floor, or the floor is
+    /// full); or
     /// <c>null</c> when the user has no such floor.
     /// </returns>
     public async Task<Result<Floor>?> HandleAsync(Guid id, Guid planId, CancellationToken cancellationToken)
@@ -33,7 +36,7 @@ public sealed class AddRoomToFloor(IFloorRepository floors, IPlanRepository plan
         var built = await plans.ListByOwnerAsync(currentUser.Id, cancellationToken);
         var owned = built.ToDictionary(p => p.Id);
 
-        if (!owned.ContainsKey(planId))
+        if (!owned.TryGetValue(planId, out var plan))
         {
             return Result.Failure<Floor>(Domain.Constants.Messages.NotYourFloorRoom);
         }
@@ -51,6 +54,11 @@ public sealed class AddRoomToFloor(IFloorRepository floors, IPlanRepository plan
         if (floor.Rooms.Count >= Domain.Constants.Floors.MaxRooms)
         {
             return Result.Failure<Floor>(Domain.Constants.Messages.FloorFull);
+        }
+
+        if (!await floorRooms.ClaimAsync(plan, floor.DesignId, cancellationToken))
+        {
+            return Result.Failure<Floor>(Domain.Constants.Messages.RoomInAnotherDesign);
         }
 
         floor.Arrange([.. floor.Rooms, NextTo(floor, owned, planId)], clock.GetUtcNow());

@@ -25,7 +25,7 @@ internal static class DesignEndpoints
 
         designs.MapPost(Constants.Routes.Root, CreateAsync)
             .WithName("CreateDesign")
-            .WithSummary("Creates a design from one of the account's rooms.")
+            .WithSummary("Creates a design, empty or from one of the account's rooms.")
             .WithDescription($"The room must not be in another design. Uploads that are never added to a design are deleted after {Application.Constants.Rooms.UnsavedLifetime.TotalHours} hours.");
 
         designs.MapGet(Constants.Routes.ById, GetAsync)

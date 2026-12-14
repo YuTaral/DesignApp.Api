@@ -28,8 +28,8 @@ public static partial class Constants
         /// <summary>The most rooms one floor can hold.</summary>
         public const int MaxRooms = 30;
 
-        /// <summary>The most floors one account or guest can have.</summary>
-        public const int MaxPerUser = 20;
+        /// <summary>The most floors one design can have.</summary>
+        public const int MaxPerDesign = 20;
 
         /// <summary>The gap left between neighbouring rooms, their shared wall, in centimetres.</summary>
         public const double WallGap = 14;
@@ -431,7 +431,13 @@ public static partial class Constants
         public const string RoomOnAnotherFloor = "This room is on another floor. Take it off there first.";
 
         /// <summary>One floor more than allowed.</summary>
-        public static readonly string TooManyFloors = $"You can have at most {Floors.MaxPerUser} floors.";
+        public static readonly string TooManyFloors = $"A design can have at most {Floors.MaxPerDesign} floors.";
+
+        /// <summary>The design a floor is for isn't the user's.</summary>
+        public const string FloorDesignMissing = "Choose one of your designs for the floor.";
+
+        /// <summary>A room of another design can't go on a floor.</summary>
+        public const string RoomInAnotherDesign = "This room belongs to another design.";
 
         /// <summary>A built room's walls outside the allowed sizes.</summary>
         public static readonly string PlanWalls =

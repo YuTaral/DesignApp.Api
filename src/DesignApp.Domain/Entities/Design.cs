@@ -6,9 +6,9 @@ using static DesignApp.Domain.Constants;
 namespace DesignApp.Domain.Entities;
 
 /// <summary>
-/// A saved restyling: a name, a short description and one or more rooms, each with its own edits
-/// on top of its original photo. A room belongs to at most one design, and a design always has at
-/// least one room.
+/// A home or project: a name, a short description, its floors and its rooms, each with its own edits
+/// on top of its original photo. A room belongs to at most one design. A design may start with no room,
+/// but its last one can't be removed.
 /// </summary>
 public sealed class Design
 {
@@ -44,6 +44,21 @@ public sealed class Design
 
         design.Rename(name, description, now);
         design.AddRoom(room, now);
+
+        return design;
+    }
+
+    /// <summary>Creates a design with no room yet, to add floors and rooms to.</summary>
+    /// <param name="ownerId">The user creating the design.</param>
+    /// <param name="name">The design's name; it is trimmed.</param>
+    /// <param name="description">An optional short description; it is trimmed.</param>
+    /// <param name="now">The creation time.</param>
+    /// <exception cref="DomainException">The name or description is invalid.</exception>
+    public static Design CreateEmpty(string ownerId, string name, string? description, DateTimeOffset now)
+    {
+        var design = new Design { Id = Guid.CreateVersion7(now), OwnerId = ownerId, CreatedAt = now };
+
+        design.Rename(name, description, now);
 
         return design;
     }

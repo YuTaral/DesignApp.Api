@@ -41,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<SaveRoomToPlanDesign>();
         services.AddScoped<TakeStore>();
         services.AddScoped<PlanDesigns>();
+        services.AddScoped<FloorRooms>();
         services.AddScoped<SaveGuestRooms>();
         services.AddScoped<GetFloors>();
         services.AddScoped<CreateFloor>();
@@ -55,6 +56,7 @@ public static class DependencyInjection
         services.AddScoped<DeleteDesign>();
         services.AddScoped<RoomRemover>();
         services.AddScoped<DeleteUnsavedRooms>();
+        services.AddScoped<DeleteUnfinishedPlans>();
 
         return services;
     }

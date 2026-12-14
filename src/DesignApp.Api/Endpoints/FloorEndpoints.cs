@@ -9,8 +9,8 @@ using Microsoft.AspNetCore.Http.HttpResults;
 namespace DesignApp.Api.Endpoints;
 
 /// <summary>
-/// The <c>/api/floors</c> endpoints. A floor arranges built rooms side by side; like built rooms, floors work for
-/// guests too.
+/// The <c>/api/floors</c> endpoints. A floor of a design arranges its built rooms side by side; floors need an account,
+/// as designs do.
 /// </summary>
 internal static class FloorEndpoints
 {
@@ -19,15 +19,15 @@ internal static class FloorEndpoints
     /// <returns>The same group, for chaining.</returns>
     public static RouteGroupBuilder MapFloorEndpoints(this RouteGroupBuilder api)
     {
-        var floors = api.MapGroup(Constants.Routes.Floors).WithTags(Constants.OpenApi.FloorsTag);
+        var floors = api.MapGroup(Constants.Routes.Floors).WithTags(Constants.OpenApi.FloorsTag).RequireAuthorization();
 
         floors.MapGet(Constants.Routes.Root, ListAsync)
             .WithName("ListFloors")
-            .WithSummary("Lists the user's floors with where their rooms are, oldest first.");
+            .WithSummary("Lists the account's floors, each with its design and where its rooms are, oldest first.");
 
         floors.MapPost(Constants.Routes.Root, CreateAsync)
             .WithName("CreateFloor")
-            .WithSummary("Creates an empty floor.");
+            .WithSummary("Creates an empty floor of one of the account's designs.");
 
         floors.MapPut(Constants.Routes.ById, SaveAsync)
             .WithName("SaveFloor")
@@ -55,14 +55,14 @@ internal static class FloorEndpoints
     }
 
     /// <summary><c>POST /api/floors</c>.</summary>
-    /// <param name="request">The floor's name.</param>
+    /// <param name="request">The floor's design and name.</param>
     /// <param name="createFloor">Creates it.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
     /// <returns>201 with the floor, or 400 for invalid input.</returns>
     private static async Task<Results<Created<FloorResponse>, ProblemHttpResult>> CreateAsync(
         CreateFloorRequest request, CreateFloor createFloor, CancellationToken cancellationToken)
     {
-        var outcome = await createFloor.HandleAsync(request.Name ?? "", cancellationToken);
+        var outcome = await createFloor.HandleAsync(request.DesignId, request.Name ?? "", cancellationToken);
 
         return outcome.Succeeded
             ? TypedResults.Created(Constants.Routes.FloorUrl(outcome.Value.Id), FloorResponse.From(outcome.Value))

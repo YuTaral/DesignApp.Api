@@ -5,8 +5,8 @@ using static DesignApp.Domain.Constants;
 namespace DesignApp.Domain.Entities;
 
 /// <summary>
-/// Built rooms arranged side by side on one plan. A room is on at most one floor; taking it off, or deleting the
-/// floor, keeps the room.
+/// A floor of a design: built rooms of that design arranged side by side on one plan. A room is on at most one floor;
+/// taking it off, or deleting the floor, keeps the room. Deleting the design deletes its floors.
 /// </summary>
 public sealed class Floor
 {
@@ -14,8 +14,10 @@ public sealed class Floor
 
     /// <summary>The floor's id.</summary>
     public Guid Id { get; private set; }
-    /// <summary>The account or guest it belongs to.</summary>
+    /// <summary>The account it belongs to; guests have no floors.</summary>
     public string OwnerId { get; private set; } = "";
+    /// <summary>The design it is a floor of.</summary>
+    public Guid DesignId { get; private set; }
     /// <summary>The name the user gave the floor.</summary>
     public string Name { get; private set; } = "";
     /// <summary>When the floor was created.</summary>
@@ -28,15 +30,16 @@ public sealed class Floor
     private Floor() { } // for EF Core
 
     /// <summary>Creates an empty floor.</summary>
-    /// <param name="ownerId">The account or guest creating it.</param>
+    /// <param name="ownerId">The account creating it.</param>
+    /// <param name="designId">The design it is a floor of.</param>
     /// <param name="name">Its name; it is trimmed.</param>
     /// <param name="now">The creation time.</param>
     /// <exception cref="DomainException">The name is empty or too long.</exception>
-    public static Floor Create(string ownerId, string name, DateTimeOffset now)
+    public static Floor Create(string ownerId, Guid designId, string name, DateTimeOffset now)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(ownerId);
 
-        var floor = new Floor { Id = Guid.CreateVersion7(now), OwnerId = ownerId, CreatedAt = now };
+        var floor = new Floor { Id = Guid.CreateVersion7(now), OwnerId = ownerId, DesignId = designId, CreatedAt = now };
 
         floor.Rename(name, now);
 
@@ -113,13 +116,5 @@ public sealed class Floor
         }
 
         UpdatedAt = now;
-    }
-
-    /// <summary>Gives the floor to another owner (a guest who signed up).</summary>
-    /// <param name="newOwnerId">The account.</param>
-    public void TransferTo(string newOwnerId)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(newOwnerId);
-        OwnerId = newOwnerId;
     }
 }

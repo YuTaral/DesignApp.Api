@@ -17,6 +17,7 @@ internal sealed class FloorConfiguration : IEntityTypeConfiguration<Floor>
         builder.Property(f => f.Name).HasMaxLength(Domain.Constants.Floors.MaxNameLength);
         builder.Property<uint>(Constants.Persistence.Version).IsRowVersion();
         builder.HasIndex(f => new { f.OwnerId, f.CreatedAt });
+        builder.HasOne<Design>().WithMany().HasForeignKey(f => f.DesignId).OnDelete(DeleteBehavior.Cascade);
 
         // A floor's places are part of it: loaded, saved and deleted with it.
         builder.OwnsMany(f => f.Rooms, rooms =>
