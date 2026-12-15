@@ -1,4 +1,3 @@
-using System.Text.Json;
 using DesignApp.Api.Helpers;
 using DesignApp.Api.Requests;
 using DesignApp.Api.Responses;
@@ -21,9 +20,6 @@ namespace DesignApp.Api.Endpoints;
 /// </summary>
 internal static class PlanEndpoints
 {
-    /// <summary>How the <c>boxes</c> form field of a photo request is read (camelCase JSON).</summary>
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-
     /// <summary>Maps the room builder's endpoints.</summary>
     /// <param name="api">The <c>/api</c> group.</param>
     public static RouteGroupBuilder MapPlanEndpoints(this RouteGroupBuilder api)
@@ -223,95 +219,32 @@ internal static class PlanEndpoints
 
     /// <summary><c>POST /api/plans/{id}/generate</c>: a photo of the built room, as a new room.</summary>
     /// <param name="id">The plan's id.</param>
-    /// <param name="guide">The room's 3D view (PNG).</param>
-    /// <param name="masks">
-    /// The optional <c>masks</c> file: which object or surface each pixel of the 3D view shows (PNG, the id in its red
-    /// channel), to bring the photo's colors back to the room as planned.
-    /// </param>
-    /// <param name="palette">Optional four comma-separated furniture colors in #RRGGBB format.</param>
-    /// <param name="style">The optional <c>style</c> form field: the photo's interior style.</param>
-    /// <param name="instructions">The optional <c>instructions</c> form field: the user's own words for the AI.</param>
-    /// <param name="seed">The optional <c>seed</c> form field: makes the photo repeatable, to compare changes fairly.</param>
-    /// <param name="boxes">The optional <c>boxes</c> form field: a JSON list of each object's box in the 3D view (<see cref="ItemBoxRequest"/>).</param>
-    /// <param name="view">
-    /// The optional <c>view</c> form field: the number of the wall the photo looks at, when it isn't the room's own (the
-    /// guide must be drawn from it).
-    /// </param>
-    /// <param name="referenceView">Wall seen by the first automatic photo.</param>
-    /// <param name="referenceCorner">Camera position of that photo.</param>
-    /// <param name="corner">The optional <c>corner</c> form field, with <c>view</c>: where the camera stands (<c>None</c> when missing).</param>
-    /// <param name="roomId">
-    /// The optional <c>roomId</c> form field: the room of this run's earlier photos, to add this photo to (missing for the
-    /// run's first photo, which makes the room).
-    /// </param>
-    /// <param name="note">The optional <c>note</c> form field: what the photo is, such as its view's name.</param>
-    /// <param name="replaces">
-    /// The optional <c>replaces</c> form field, with the run's first photo: an older room of the plan which the new room
-    /// replaces in its designs (the old room is deleted).
-    /// </param>
-    /// <param name="referenceBoxes">
-    /// The optional <c>referenceBoxes</c> form field, with the run's later photos: a JSON list of each object's box in the
-    /// run's first photo (<see cref="ItemBoxRequest"/>), from which those objects are copied.
-    /// </param>
-    /// <param name="look">The optional <c>look</c> form field: <c>Exact</c> (when missing), <c>Realistic</c>, <c>Automatic</c>, or <c>Render</c> (see <see cref="PhotoLook"/>).</param>
-    /// <param name="productReferences">Whether to try cropped product references on a later Realistic view.</param>
-    /// <param name="ai">The optional <c>ai</c> form field: <c>Fake</c> or <c>Real</c> (where <c>GET /api/ai</c> allows it) for this photo, instead of the plan's own.</param>
+    /// <param name="form">The form: the 3D view and its optional masks, and the fields that steer the photo (see <see cref="GenerateForm"/>).</param>
     /// <param name="aiProviders">Says which AI may be chosen.</param>
     /// <param name="generate">The use case.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
     /// <returns>200 with the room, 400 when no photo could be made, or 404.</returns>
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> GenerateAsync(
-        Guid id, IFormFile guide, IFormFile? masks, [FromForm] string? style, [FromForm] string? instructions, [FromForm] int? seed, [FromForm] string? boxes,
-        [FromForm] int? view, [FromForm] string? corner, [FromForm] int? referenceView, [FromForm] string? referenceCorner,
-        [FromForm] Guid? roomId, [FromForm] string? note, [FromForm] Guid? replaces, [FromForm] string? referenceBoxes,
-        [FromForm] string? look, [FromForm] string? palette, [FromForm] bool? productReferences, [FromForm] string? ai, IAiProviders aiProviders, GeneratePlanRoom generate, CancellationToken cancellationToken)
+        Guid id, [AsParameters] GenerateForm form, IAiProviders aiProviders, GeneratePlanRoom generate, CancellationToken cancellationToken)
     {
-        if (!TryReadAi(ai, aiProviders, out var aiMode, out var aiProblem))
+        var problem = PhotoFormReader.Read(form, aiProviders, Application.Constants.Builder.MaxGuideBytes, Application.Constants.Messages.GuideImage, out var input);
+
+        if (problem is not null)
         {
-            return aiProblem!;
+            return problem;
         }
 
-        if (!TryReadChoice(style, PhotoStyle.AsBuilt, out var photoStyle))
+        if (!PhotoFormReader.TryReadChoice(form.Corner, ViewCorner.None, out var spot) || !PhotoFormReader.TryReadChoice(form.ReferenceCorner, ViewCorner.None, out var firstSpot))
         {
-            return Problems.BadRequest(Application.Constants.Messages.UnknownPhotoStyle, Constants.Titles.GenerateFailed);
+            return PhotoFormReader.Fail(Application.Constants.Messages.PhotoShot);
         }
 
-        if (!PhotoPalette.TryRead(palette, out var colors))
-        {
-            return Problems.BadRequest(Application.Constants.Messages.InvalidPhotoPalette, Constants.Titles.GenerateFailed);
-        }
-
-        if (!TryReadChoice(look, PhotoLook.Exact, out var photoLook))
-        {
-            return Problems.BadRequest(Application.Constants.Messages.UnknownPhotoLook, Constants.Titles.GenerateFailed);
-        }
-
-        if (guide.Length > Application.Constants.Builder.MaxGuideBytes)
-        {
-            return Problems.BadRequest(Application.Constants.Messages.GuideImage, Constants.Titles.GenerateFailed);
-        }
-
-        if (!TryReadBoxes(boxes, out var layout) || !TryReadBoxes(referenceBoxes, out var inReference))
-        {
-            return Problems.BadRequest(Application.Constants.Messages.PhotoBoxes, Constants.Titles.GenerateFailed);
-        }
-
-        if (masks?.Length > Application.Constants.Builder.MaxMasksBytes)
-        {
-            return Problems.BadRequest(Application.Constants.Messages.PhotoMasks, Constants.Titles.GenerateFailed);
-        }
-
-        if (!TryReadChoice(corner, ViewCorner.None, out var spot) || !TryReadChoice(referenceCorner, ViewCorner.None, out var firstSpot))
-        {
-            return Problems.BadRequest(Application.Constants.Messages.PhotoShot, Constants.Titles.GenerateFailed);
-        }
-
-        var shot = view is { } wall ? new PlanShot(wall, spot) : null;
-        var source = referenceView is { } firstWall ? new PlanShot(firstWall, firstSpot) : null;
-        var bytes = await ReadAllAsync(guide, cancellationToken);
-        var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
-        var run = new PhotoRun(roomId, note, replaces, inReference, photoLook, productReferences == true, aiMode, colors, source);
-        var request = new PlanPhotoRequest(bytes, photoStyle, masksBytes, instructions, seed, layout, shot);
+        var shot = form.View is { } wall ? new PlanShot(wall, spot) : null;
+        var source = form.ReferenceView is { } firstWall ? new PlanShot(firstWall, firstSpot) : null;
+        var bytes = await PhotoFormReader.ReadAllAsync(form.Guide, cancellationToken);
+        var masksBytes = form.Masks is null ? null : await PhotoFormReader.ReadAllAsync(form.Masks, cancellationToken);
+        var run = new PhotoRun(form.RoomId, form.Note, form.Replaces, input.InReference, input.Look, form.ProductReferences == true, input.Ai, input.Palette, source);
+        var request = new PlanPhotoRequest(bytes, input.Style, masksBytes, form.Instructions, form.Seed, input.Layout, shot);
         var outcome = await generate.HandleAsync(id, request, run, cancellationToken);
 
         return ToRoomResult(outcome);
@@ -319,131 +252,29 @@ internal static class PlanEndpoints
 
     /// <summary><c>POST /api/plans/{id}/panorama</c>: a 360-degree photo of the built room, as a new room.</summary>
     /// <param name="id">The plan's id.</param>
-    /// <param name="guide">The room's 360-degree 3D view (PNG).</param>
-    /// <param name="masks">
-    /// The optional <c>masks</c> file: which object or surface each pixel of the 360-degree view shows (PNG, the id in its
-    /// red channel), to bring the photo's colors back to the room as planned, as for a Generate run's photos.
-    /// </param>
-    /// <param name="spotX">The <c>spotX</c> form field: where the camera stands, across the plan in cm.</param>
-    /// <param name="spotY">The <c>spotY</c> form field: where the camera stands, down the plan in cm.</param>
-    /// <param name="startYaw">The optional <c>startYaw</c> form field: which way its views start, in degrees from its middle (0 when missing).</param>
-    /// <param name="palette">Optional four comma-separated furniture colors in #RRGGBB format.</param>
-    /// <param name="style">The optional <c>style</c> form field: the photo's interior style.</param>
-    /// <param name="instructions">The optional <c>instructions</c> form field: the user's own words for the AI.</param>
-    /// <param name="boxes">The optional <c>boxes</c> form field: a JSON list of each object's box in the 3D view (<see cref="ItemBoxRequest"/>).</param>
-    /// <param name="replaces">The optional <c>replaces</c> form field: an older room of the plan which the new room replaces.</param>
-    /// <param name="look">The optional <c>look</c> form field: <c>Exact</c> (when missing), <c>Realistic</c>, <c>Automatic</c>, or <c>Render</c> (see <see cref="PhotoLook"/>).</param>
-    /// <param name="roomId">
-    /// The optional <c>roomId</c> form field: the room of a run's views, which the 360-degree photo goes into, every object
-    /// copied from the room's first photo so it matches the views.
-    /// </param>
-    /// <param name="referenceBoxes">
-    /// The optional <c>referenceBoxes</c> form field, with <c>roomId</c>: a JSON list of each object's box in that room's
-    /// first photo (<see cref="ItemBoxRequest"/>).
-    /// </param>
-    /// <param name="ai">The optional <c>ai</c> form field: <c>Fake</c> or <c>Real</c> (where <c>GET /api/ai</c> allows it) for this photo, instead of the plan's own.</param>
+    /// <param name="form">The form: the 360-degree 3D view and its optional masks, where the camera stands, and the fields that steer the photo (see <see cref="PanoramaForm"/>).</param>
     /// <param name="aiProviders">Says which AI may be chosen.</param>
     /// <param name="generate">The use case.</param>
     /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
     /// <returns>200 with the room, 400 when no photo could be made, or 404.</returns>
     private static async Task<Results<Ok<RoomResponse>, ProblemHttpResult, NotFound>> GeneratePanoramaAsync(
-        Guid id, IFormFile guide, IFormFile? masks, [FromForm] double spotX, [FromForm] double spotY, [FromForm] double? startYaw, [FromForm] string? style, [FromForm] string? instructions,
-        [FromForm] string? boxes, [FromForm] Guid? replaces, [FromForm] string? look, [FromForm] string? palette, [FromForm] Guid? roomId, [FromForm] string? referenceBoxes, [FromForm] string? ai, IAiProviders aiProviders,
-        GeneratePlanPanorama generate, CancellationToken cancellationToken)
+        Guid id, [AsParameters] PanoramaForm form, IAiProviders aiProviders, GeneratePlanPanorama generate, CancellationToken cancellationToken)
     {
-        var spot = new OutlinePoint(spotX, spotY);
+        var problem = PhotoFormReader.Read(form, aiProviders, Application.Constants.Panoramas.MaxGuideBytes, Application.Constants.Messages.PanoramaGuide, out var input);
 
-        if (!TryReadAi(ai, aiProviders, out var aiMode, out var aiProblem))
+        if (problem is not null)
         {
-            return aiProblem!;
+            return problem;
         }
 
-        if (!TryReadChoice(style, PhotoStyle.AsBuilt, out var photoStyle))
-        {
-            return Problems.BadRequest(Application.Constants.Messages.UnknownPhotoStyle, Constants.Titles.GenerateFailed);
-        }
-
-        if (!PhotoPalette.TryRead(palette, out var colors))
-        {
-            return Problems.BadRequest(Application.Constants.Messages.InvalidPhotoPalette, Constants.Titles.GenerateFailed);
-        }
-
-        if (!TryReadChoice(look, PhotoLook.Exact, out var photoLook))
-        {
-            return Problems.BadRequest(Application.Constants.Messages.UnknownPhotoLook, Constants.Titles.GenerateFailed);
-        }
-
-        if (guide.Length > Application.Constants.Panoramas.MaxGuideBytes)
-        {
-            return Problems.BadRequest(Application.Constants.Messages.PanoramaGuide, Constants.Titles.GenerateFailed);
-        }
-
-        if (masks?.Length > Application.Constants.Builder.MaxMasksBytes)
-        {
-            return Problems.BadRequest(Application.Constants.Messages.PhotoMasks, Constants.Titles.GenerateFailed);
-        }
-
-        if (!TryReadBoxes(boxes, out var layout) || !TryReadBoxes(referenceBoxes, out var inReference))
-        {
-            return Problems.BadRequest(Application.Constants.Messages.PhotoBoxes, Constants.Titles.GenerateFailed);
-        }
-
-        var bytes = await ReadAllAsync(guide, cancellationToken);
-        var masksBytes = masks is null ? null : await ReadAllAsync(masks, cancellationToken);
-        var run = new PanoramaRun(replaces, photoLook, roomId, inReference, aiMode, colors);
-        var request = new PanoramaRequest(bytes, photoStyle, spot, masksBytes, instructions, layout, startYaw ?? 0);
+        var spot = new OutlinePoint(form.SpotX, form.SpotY);
+        var bytes = await PhotoFormReader.ReadAllAsync(form.Guide, cancellationToken);
+        var masksBytes = form.Masks is null ? null : await PhotoFormReader.ReadAllAsync(form.Masks, cancellationToken);
+        var run = new PanoramaRun(form.Replaces, input.Look, form.RoomId, input.InReference, input.Ai, input.Palette);
+        var request = new PanoramaRequest(bytes, input.Style, spot, masksBytes, form.Instructions, input.Layout, form.StartYaw ?? 0);
         var outcome = await generate.HandleAsync(id, request, run, cancellationToken);
 
         return ToRoomResult(outcome);
-    }
-
-    /// <summary>Reads an optional form field holding one of an enum's names, such as <c>style</c> or <c>look</c>.</summary>
-    /// <typeparam name="T">The enum.</typeparam>
-    /// <param name="field">The field; empty or missing for <paramref name="fallback"/>.</param>
-    /// <param name="fallback">The value when the field is empty or missing.</param>
-    /// <param name="choice">The value.</param>
-    /// <returns>Whether the field was empty or a known name.</returns>
-    private static bool TryReadChoice<T>(string? field, T fallback, out T choice)
-        where T : struct, Enum
-    {
-        choice = fallback;
-
-        return string.IsNullOrWhiteSpace(field) || (Enum.TryParse(field, ignoreCase: true, out choice) && Enum.IsDefined(choice));
-    }
-
-    /// <summary>Reads the optional <c>ai</c> form field of a photo request: the AI chosen for it, if any.</summary>
-    /// <param name="ai">The field: <c>Fake</c> or <c>Real</c>; empty or missing for the plan's own AI.</param>
-    /// <param name="aiProviders">Says which AI may be chosen.</param>
-    /// <param name="mode">The AI chosen, or <c>null</c> for the plan's own.</param>
-    /// <param name="problem">The 400 answer for an unknown or unavailable AI, when this returns <c>false</c>.</param>
-    /// <returns>Whether the field was empty or an AI that may be used.</returns>
-    private static bool TryReadAi(string? ai, IAiProviders aiProviders, out AiMode? mode, out ProblemHttpResult? problem)
-    {
-        mode = null;
-        problem = null;
-
-        if (string.IsNullOrWhiteSpace(ai))
-        {
-            return true;
-        }
-
-        problem = AiModeChoice.TryResolve(ai, aiProviders.Availability, out var chosen);
-        mode = chosen;
-
-        return problem is null;
-    }
-
-    /// <summary>An uploaded file's bytes.</summary>
-    /// <param name="file">The file.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    private static async Task<byte[]> ReadAllAsync(IFormFile file, CancellationToken cancellationToken)
-    {
-        using var buffer = new MemoryStream();
-
-        await using (var content = file.OpenReadStream())
-            await content.CopyToAsync(buffer, cancellationToken);
-
-        return buffer.ToArray();
     }
 
     /// <summary>A photo use case's outcome as the endpoint's result.</summary>
@@ -459,33 +290,6 @@ internal static class PlanEndpoints
         return outcome.Succeeded
             ? TypedResults.Ok(RoomResponse.From(outcome.Value))
             : Problems.BadRequest(outcome.Error, Constants.Titles.GenerateFailed);
-    }
-
-    /// <summary>Reads a form field's JSON list of object boxes.</summary>
-    /// <param name="json">The field; empty or missing for none.</param>
-    /// <param name="boxes">The boxes, or <c>null</c> for none.</param>
-    /// <returns>Whether the field was empty or a list of boxes.</returns>
-    private static bool TryReadBoxes(string? json, out List<ItemBox>? boxes)
-    {
-        boxes = null;
-
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return true;
-        }
-
-        try
-        {
-            var read = JsonSerializer.Deserialize<List<ItemBoxRequest>>(json, Json);
-
-            boxes = read?.Select(b => new ItemBox(b.Item, b.Left, b.Top, b.Right, b.Bottom, b.Occluded)).ToList();
-
-            return true;
-        }
-        catch (JsonException)
-        {
-            return false;
-        }
     }
 
     /// <summary>An object of a request as a domain object.</summary>
