@@ -73,6 +73,7 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Ai:UseFakes", "true"); // never call paid AI from tests
         builder.UseSetting("RateLimits:AccountAttemptsPer10Minutes", "1000"); // every test client shares one address
         builder.UseSetting("RateLimits:EmailsPerHour", "1000");
+        builder.UseSetting("RateLimits:UploadsPerHour", "1000"); // the gallery tests upload many rooms from the one address
         builder.UseSetting("Web:PublicUrl", WebAddress);
         // No emails leave the tests, and no call to Google.
         builder.ConfigureTestServices(services =>

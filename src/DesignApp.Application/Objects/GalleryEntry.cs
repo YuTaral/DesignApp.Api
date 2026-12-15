@@ -12,5 +12,6 @@ namespace DesignApp.Application.Objects;
 /// <param name="CoverRoomId">The room whose photo is the entry's cover; <c>null</c> for a design with no room.</param>
 /// <param name="CoverSet">That room's photo set, which changes when its photo does.</param>
 /// <param name="PublishedAt">When it was made public.</param>
+/// <param name="Votes">What people think of it.</param>
 public sealed record GalleryEntry(
-    GalleryKind Kind, Guid Id, string Title, string Description, RoomType? RoomType, int Count, Guid? CoverRoomId, Guid? CoverSet, DateTimeOffset PublishedAt);
+    GalleryKind Kind, Guid Id, string Title, string Description, RoomType? RoomType, int Count, Guid? CoverRoomId, Guid? CoverSet, DateTimeOffset PublishedAt, GalleryVotes Votes);

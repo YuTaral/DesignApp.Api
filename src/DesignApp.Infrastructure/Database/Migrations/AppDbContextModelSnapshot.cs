@@ -128,6 +128,51 @@ namespace DesignApp.Infrastructure.Database.Migrations
                     b.ToTable("floors", (string)null);
                 });
 
+            modelBuilder.Entity("DesignApp.Domain.Entities.GalleryVote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("value");
+
+                    b.HasKey("Id")
+                        .HasName("pk_gallery_votes");
+
+                    b.HasIndex("Kind", "TargetId")
+                        .HasDatabaseName("ix_gallery_votes_kind_target_id");
+
+                    b.HasIndex("UserId", "Kind", "TargetId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_gallery_votes_user_id_kind_target_id");
+
+                    b.ToTable("gallery_votes", (string)null);
+                });
+
             modelBuilder.Entity("DesignApp.Domain.Entities.PhotoTake", b =>
                 {
                     b.Property<Guid>("Id")
@@ -861,6 +906,16 @@ namespace DesignApp.Infrastructure.Database.Migrations
                         });
 
                     b.Navigation("Rooms");
+                });
+
+            modelBuilder.Entity("DesignApp.Domain.Entities.GalleryVote", b =>
+                {
+                    b.HasOne("DesignApp.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_gallery_votes_users_user_id");
                 });
 
             modelBuilder.Entity("DesignApp.Domain.Entities.PhotoTake", b =>

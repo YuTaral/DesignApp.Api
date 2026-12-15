@@ -138,6 +138,12 @@ public static class Constants
         /// <summary>One room with public photos in the gallery.</summary>
         public const string GalleryRoom = "/rooms/{id:guid}";
 
+        /// <summary>Liking or disliking a public design.</summary>
+        public const string GalleryDesignVote = "/designs/{id:guid}/vote";
+
+        /// <summary>Liking or disliking a public room.</summary>
+        public const string GalleryRoomVote = "/rooms/{id:guid}/vote";
+
         /// <summary>A visible room's own photo.</summary>
         public const string GalleryRoomPhoto = "/rooms/{id:guid}/photo";
 

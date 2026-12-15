@@ -148,10 +148,103 @@ public class GalleryApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(HttpStatusCode.BadRequest, (await guest.GetAsync("/api/gallery?kind=Castle")).StatusCode);
     }
 
+    [Fact]
+    public async Task A_signed_in_user_likes_dislikes_and_takes_back_a_vote_on_a_public_item()
+    {
+        using var owner = await SignedUpAsync();
+        using var fan = await SignedUpAsync();
+        using var critic = await SignedUpAsync();
+        using var guest = factory.CreateClient();
+        var token = Token();
+        var design = await CreateDesignAsync(owner, await UploadedRoomAsync(owner), $"Votes {token}");
+        var alone = await UploadedRoomAsync(owner);
+
+        Assert.Equal(HttpStatusCode.NotFound, (await fan.PutAsJsonAsync($"/api/gallery/designs/{design}/vote", new { vote = "Like" })).StatusCode);
+
+        (await owner.PutAsJsonAsync($"/api/designs/{design}/public", new { isPublic = true })).EnsureSuccessStatusCode();
+        (await owner.PutAsJsonAsync($"/api/rooms/{alone}/public", new { isPublic = true })).EnsureSuccessStatusCode();
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await guest.PutAsJsonAsync($"/api/gallery/designs/{design}/vote", new { vote = "Like" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await fan.PutAsJsonAsync($"/api/gallery/designs/{design}/vote", new { vote = "Love" })).StatusCode);
+
+        var liked = await VoteAsync(fan, "designs", design, "Like");
+        var disliked = await VoteAsync(critic, "designs", design, "Dislike");
+        var twice = await VoteAsync(fan, "designs", design, "Like");
+        var asFan = (await fan.GetFromJsonAsync<GalleryDesignDto>($"/api/gallery/designs/{design}"))!;
+        var asGuest = (await guest.GetFromJsonAsync<GalleryDesignDto>($"/api/gallery/designs/{design}"))!;
+        var listed = Assert.Single((await BrowseAsync(fan, $"q={token}")).Items);
+
+        Assert.Equal((1, 0, "Like"), (liked.Likes, liked.Dislikes, liked.Mine));
+        Assert.Equal((1, 1, "Dislike"), (disliked.Likes, disliked.Dislikes, disliked.Mine));
+        Assert.Equal((1, 1, "Like"), (twice.Likes, twice.Dislikes, twice.Mine));
+        Assert.Equal((1, 1, "Like"), (asFan.Votes.Likes, asFan.Votes.Dislikes, asFan.Votes.Mine));
+        Assert.Equal((1, 1, "None"), (asGuest.Votes.Likes, asGuest.Votes.Dislikes, asGuest.Votes.Mine));
+        Assert.Equal((1, 1, "Like"), (listed.Votes.Likes, listed.Votes.Dislikes, listed.Votes.Mine));
+
+        var changed = await VoteAsync(fan, "designs", design, "Dislike");
+        var taken = await VoteAsync(fan, "designs", design, "None");
+        var againTaken = await VoteAsync(fan, "designs", design, "None");
+        var room = await VoteAsync(fan, "rooms", alone, "Like");
+        var roomAsGuest = (await guest.GetFromJsonAsync<GalleryRoomDto>($"/api/gallery/rooms/{alone}"))!;
+
+        Assert.Equal((0, 2), (changed.Likes, changed.Dislikes));
+        Assert.Equal((0, 1, "None"), (taken.Likes, taken.Dislikes, taken.Mine));
+        Assert.Equal((0, 1, "None"), (againTaken.Likes, againTaken.Dislikes, againTaken.Mine));
+        Assert.Equal((1, 0, "Like"), (room.Likes, room.Dislikes, room.Mine));
+        Assert.Equal((1, 0), (roomAsGuest.Votes!.Likes, roomAsGuest.Votes.Dislikes));
+
+        (await owner.PutAsJsonAsync($"/api/designs/{design}/public", new { isPublic = false })).EnsureSuccessStatusCode();
+
+        Assert.Equal(HttpStatusCode.NotFound, (await fan.PutAsJsonAsync($"/api/gallery/designs/{design}/vote", new { vote = "Like" })).StatusCode);
+    }
+
+    [Fact]
+    public async Task The_gallery_can_be_sorted_by_the_most_liked()
+    {
+        using var owner = await SignedUpAsync();
+        using var one = await SignedUpAsync();
+        using var two = await SignedUpAsync();
+        using var guest = factory.CreateClient();
+        var token = Token();
+        var quiet = await CreateDesignAsync(owner, await UploadedRoomAsync(owner), $"{token} quiet");
+        var loved = await CreateDesignAsync(owner, await UploadedRoomAsync(owner), $"{token} loved");
+        var mixed = await CreateDesignAsync(owner, await UploadedRoomAsync(owner), $"{token} mixed");
+        var panned = await CreateDesignAsync(owner, await UploadedRoomAsync(owner), $"{token} panned");
+
+        foreach (var id in new[] { quiet, loved, mixed, panned })
+        {
+            (await owner.PutAsJsonAsync($"/api/designs/{id}/public", new { isPublic = true })).EnsureSuccessStatusCode();
+        }
+
+        await VoteAsync(one, "designs", loved, "Like");
+        await VoteAsync(two, "designs", loved, "Like");
+        await VoteAsync(one, "designs", mixed, "Like");
+        await VoteAsync(two, "designs", mixed, "Dislike");
+        await VoteAsync(one, "designs", panned, "Dislike");
+
+        var best = await BrowseAsync(guest, $"q={token}&sort=MostLiked");
+
+        Assert.Equal([loved, mixed, quiet, panned], best.Items.Select(e => e.Id).ToList());
+    }
+
     /// <summary>A word no other test's design has, to find only this test's designs.</summary>
     private static string Token()
     {
         return $"t{Guid.NewGuid():N}"[..12];
+    }
+
+    /// <summary>Votes on a public design or room as the browser.</summary>
+    /// <param name="browser">The signed-in client.</param>
+    /// <param name="plural">"designs" or "rooms".</param>
+    /// <param name="id">The design or room.</param>
+    /// <param name="vote">Like, Dislike or None.</param>
+    private static async Task<VotesDto> VoteAsync(HttpClient browser, string plural, Guid id, string vote)
+    {
+        using var response = await browser.PutAsJsonAsync($"/api/gallery/{plural}/{id}/vote", new { vote });
+
+        response.EnsureSuccessStatusCode();
+
+        return (await response.Content.ReadFromJsonAsync<VotesDto>())!;
     }
 
     /// <summary>A browser signed in to a new account.</summary>
@@ -202,11 +295,13 @@ public class GalleryApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
     private sealed record GalleryPageDto(List<GalleryEntryDto> Items, int Total, int Page, int PageSize, int TotalPages);
 
-    private sealed record GalleryEntryDto(string Kind, Guid Id, string Title, int Count, string CoverUrl);
+    private sealed record VotesDto(int Likes, int Dislikes, string Mine);
+
+    private sealed record GalleryEntryDto(string Kind, Guid Id, string Title, int Count, string CoverUrl, VotesDto Votes);
 
     private sealed record GalleryPhotoDto(string Url);
 
-    private sealed record GalleryRoomDto(Guid Id, string Title, List<GalleryPhotoDto> Photos);
+    private sealed record GalleryRoomDto(Guid Id, string Title, List<GalleryPhotoDto> Photos, VotesDto? Votes);
 
-    private sealed record GalleryDesignDto(Guid Id, string Name, List<GalleryRoomDto> Rooms);
+    private sealed record GalleryDesignDto(Guid Id, string Name, List<GalleryRoomDto> Rooms, VotesDto Votes);
 }

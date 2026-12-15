@@ -6,7 +6,8 @@ namespace DesignApp.Application.UseCases;
 
 /// <summary>Lists the public designs and rooms for anyone to browse.</summary>
 /// <param name="gallery">Reads the public entries.</param>
-public sealed class BrowseGallery(IGalleryRepository gallery)
+/// <param name="currentUser">Who is browsing, to tell a signed-in user their own votes.</param>
+public sealed class BrowseGallery(IGalleryRepository gallery, ICurrentUser currentUser)
 {
     /// <summary>Lists one page of the matches.</summary>
     /// <param name="search">Text the title or description must contain; trimmed, and cut at <see cref="Constants.Gallery.MaxSearchLength"/>.</param>
@@ -21,7 +22,7 @@ public sealed class BrowseGallery(IGalleryRepository gallery)
     {
         var text = (search ?? "").Trim();
         var cut = text.Length > Constants.Gallery.MaxSearchLength ? text[..Constants.Gallery.MaxSearchLength] : text;
-        var query = new GalleryQuery(cut, kind, roomType, sort, Math.Clamp(page, 1, Constants.Gallery.MaxPage));
+        var query = new GalleryQuery(cut, kind, roomType, sort, Math.Clamp(page, 1, Constants.Gallery.MaxPage), currentUser.IsSignedIn ? currentUser.Id : null);
         var result = await gallery.SearchAsync(query, cancellationToken);
 
         return result;

@@ -1,11 +1,13 @@
 using DesignApp.Application.Interfaces;
 using DesignApp.Application.Objects;
+using static DesignApp.Domain.Constants;
 
 namespace DesignApp.Application.UseCases;
 
 /// <summary>Opens one public design or room, and finds the file of one of its photos.</summary>
 /// <param name="gallery">Reads the public entries.</param>
-public sealed class GetGalleryItem(IGalleryRepository gallery)
+/// <param name="currentUser">Who is looking, to tell a signed-in user their own vote.</param>
+public sealed class GetGalleryItem(IGalleryRepository gallery, ICurrentUser currentUser)
 {
     /// <summary>Opens a public design.</summary>
     /// <param name="id">The design.</param>
@@ -15,7 +17,14 @@ public sealed class GetGalleryItem(IGalleryRepository gallery)
     {
         var design = await gallery.FindDesignAsync(id, cancellationToken);
 
-        return design;
+        if (design is null)
+        {
+            return null;
+        }
+
+        var votes = await gallery.VotesAsync(GalleryKind.Design, id, currentUser.IsSignedIn ? currentUser.Id : null, cancellationToken);
+
+        return design with { Votes = votes };
     }
 
     /// <summary>Opens a room anyone may see.</summary>
@@ -26,7 +35,14 @@ public sealed class GetGalleryItem(IGalleryRepository gallery)
     {
         var room = await gallery.FindRoomAsync(id, cancellationToken);
 
-        return room;
+        if (room is null)
+        {
+            return null;
+        }
+
+        var votes = await gallery.VotesAsync(GalleryKind.Room, id, currentUser.IsSignedIn ? currentUser.Id : null, cancellationToken);
+
+        return room with { Votes = votes };
     }
 
     /// <summary>Finds where a visible room's photo is stored.</summary>

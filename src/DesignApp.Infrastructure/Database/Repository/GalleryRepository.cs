@@ -21,6 +21,8 @@ internal sealed class GalleryRepository(AppDbContext db) : IGalleryRepository
         public int Count { get; init; }
         public Guid? CoverRoomId { get; init; }
         public DateTimeOffset PublishedAt { get; init; }
+        public int Likes { get; init; }
+        public int Dislikes { get; init; }
     }
 
     /// <inheritdoc />
@@ -41,6 +43,7 @@ internal sealed class GalleryRepository(AppDbContext db) : IGalleryRepository
         {
             GallerySort.Oldest => rows.OrderBy(r => r.PublishedAt).ThenBy(r => r.Id),
             GallerySort.Title => rows.OrderBy(r => r.Title).ThenBy(r => r.Id),
+            GallerySort.MostLiked => rows.OrderByDescending(r => r.Likes - r.Dislikes).ThenByDescending(r => r.Likes).ThenByDescending(r => r.PublishedAt).ThenByDescending(r => r.Id),
             _ => rows.OrderByDescending(r => r.PublishedAt).ThenByDescending(r => r.Id),
         };
         var page = await ordered
@@ -49,9 +52,14 @@ internal sealed class GalleryRepository(AppDbContext db) : IGalleryRepository
             .ToListAsync(cancellationToken);
         var coverIds = page.Where(r => r.CoverRoomId is not null).Select(r => r.CoverRoomId!.Value).ToList();
         var sets = await db.Rooms.Where(r => coverIds.Contains(r.Id)).ToDictionaryAsync(r => r.Id, r => r.PhotoSetId, cancellationToken);
+        var ids = page.Select(r => r.Id).ToList();
+        var mine = query.UserId is null
+            ? []
+            : await db.GalleryVotes.Where(v => v.UserId == query.UserId && ids.Contains(v.TargetId)).ToDictionaryAsync(v => (v.Kind, v.TargetId), v => v.Value, cancellationToken);
         var items = page
             .Select(r => new GalleryEntry(
-                r.Kind, r.Id, r.Title, r.Description, r.RoomType, r.Count, r.CoverRoomId, r.CoverRoomId is { } cover ? sets.GetValueOrDefault(cover) : null, r.PublishedAt))
+                r.Kind, r.Id, r.Title, r.Description, r.RoomType, r.Count, r.CoverRoomId, r.CoverRoomId is { } cover ? sets.GetValueOrDefault(cover) : null, r.PublishedAt,
+                new GalleryVotes(r.Likes, r.Dislikes, mine.GetValueOrDefault((r.Kind, r.Id)))))
             .ToList();
 
         return new GalleryPage(items, total, query.Page);
@@ -80,7 +88,7 @@ internal sealed class GalleryRepository(AppDbContext db) : IGalleryRepository
             }
         }
 
-        return new GalleryDesign(design, found);
+        return new GalleryDesign(design, found, GalleryVotes.None);
     }
 
     /// <inheritdoc />
@@ -90,6 +98,49 @@ internal sealed class GalleryRepository(AppDbContext db) : IGalleryRepository
             r => r.Id == id && (r.IsPublic || db.Designs.Any(d => d.IsPublic && d.Rooms.Any(x => x.RoomId == r.Id))), cancellationToken);
 
         return room is null ? null : await OpenAsync(room, Application.Constants.Gallery.RoomTitle, cancellationToken);
+    }
+
+    /// <inheritdoc />
+    public async Task<GalleryVotes> VotesAsync(GalleryKind kind, Guid id, string? userId, CancellationToken cancellationToken)
+    {
+        var votes = db.GalleryVotes.Where(v => v.Kind == kind && v.TargetId == id);
+        var likes = await votes.CountAsync(v => v.Value == Vote.Like, cancellationToken);
+        var dislikes = await votes.CountAsync(v => v.Value == Vote.Dislike, cancellationToken);
+        var mine = userId is null ? Vote.None : await votes.Where(v => v.UserId == userId).Select(v => v.Value).SingleOrDefaultAsync(cancellationToken);
+
+        return new GalleryVotes(likes, dislikes, mine);
+    }
+
+    /// <inheritdoc />
+    public async Task<GalleryVotes?> SetVoteAsync(GalleryKind kind, Guid id, string userId, Vote vote, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var isPublic = kind == GalleryKind.Design
+            ? await db.Designs.AnyAsync(d => d.Id == id && d.IsPublic, cancellationToken)
+            : await db.Rooms.AnyAsync(r => r.Id == id && r.IsPublic, cancellationToken);
+
+        if (!isPublic)
+        {
+            return null;
+        }
+
+        var existing = await db.GalleryVotes.SingleOrDefaultAsync(v => v.UserId == userId && v.Kind == kind && v.TargetId == id, cancellationToken);
+
+        if (existing is not null && vote == Vote.None)
+        {
+            db.GalleryVotes.Remove(existing);
+        }
+        else if (existing is not null)
+        {
+            existing.Change(vote, now);
+        }
+        else if (vote != Vote.None)
+        {
+            db.GalleryVotes.Add(GalleryVote.Create(Guid.CreateVersion7(now), userId, kind, id, vote, now));
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+
+        return await VotesAsync(kind, id, userId, cancellationToken);
     }
 
     /// <summary>The public designs, as list rows; the ones with a room of the type, and whose title or description has the text.</summary>
@@ -119,6 +170,8 @@ internal sealed class GalleryRepository(AppDbContext db) : IGalleryRepository
             Count = d.Rooms.Count,
             CoverRoomId = d.Rooms.OrderBy(r => r.Position).Select(r => (Guid?)r.RoomId).FirstOrDefault(),
             PublishedAt = d.PublishedAt ?? d.CreatedAt,
+            Likes = db.GalleryVotes.Count(v => v.Kind == GalleryKind.Design && v.TargetId == d.Id && v.Value == Vote.Like),
+            Dislikes = db.GalleryVotes.Count(v => v.Kind == GalleryKind.Design && v.TargetId == d.Id && v.Value == Vote.Dislike),
         });
     }
 
@@ -156,6 +209,8 @@ internal sealed class GalleryRepository(AppDbContext db) : IGalleryRepository
             Count = Math.Max(1, db.PhotoTakes.Count(x => x.RoomId == t.Room.Id)),
             CoverRoomId = t.Room.Id,
             PublishedAt = t.Room.PublishedAt ?? t.Room.CreatedAt,
+            Likes = db.GalleryVotes.Count(v => v.Kind == GalleryKind.Room && v.TargetId == t.Room.Id && v.Value == Vote.Like),
+            Dislikes = db.GalleryVotes.Count(v => v.Kind == GalleryKind.Room && v.TargetId == t.Room.Id && v.Value == Vote.Dislike),
         });
     }
 

@@ -1,4 +1,5 @@
 using DesignApp.Api.Helpers;
+using DesignApp.Api.Requests;
 using DesignApp.Api.Responses;
 using DesignApp.Application.Interfaces;
 using DesignApp.Application.UseCases;
@@ -23,7 +24,7 @@ internal static class GalleryEndpoints
         gallery.MapGet(Constants.Routes.Root, BrowseAsync)
             .WithName("BrowseGallery")
             .WithSummary($"Lists the public designs and rooms, {Application.Constants.Gallery.PageSize} to a page.")
-            .WithDescription("Optional queries: `q` (text in the title or description), `kind` (`Design` or `Room`), `roomType`, `sort` (`Newest`, `Oldest` or `Title`) and `page`.");
+            .WithDescription("Optional queries: `q` (text in the title or description), `kind` (`Design` or `Room`), `roomType`, `sort` (`Newest`, `Oldest`, `Title` or `MostLiked`) and `page`.");
 
         gallery.MapGet(Constants.Routes.GalleryDesign, GetDesignAsync)
             .WithName("GetGalleryDesign")
@@ -32,6 +33,16 @@ internal static class GalleryEndpoints
         gallery.MapGet(Constants.Routes.GalleryRoom, GetRoomAsync)
             .WithName("GetGalleryRoom")
             .WithSummary("Returns a room that is public, or in a public design, with its photos.");
+
+        gallery.MapPut(Constants.Routes.GalleryDesignVote, VoteDesignAsync)
+            .WithName("VoteGalleryDesign")
+            .WithSummary("Likes or dislikes a public design, or takes the user's vote back (`None`). Needs an account.")
+            .RequireAuthorization();
+
+        gallery.MapPut(Constants.Routes.GalleryRoomVote, VoteRoomAsync)
+            .WithName("VoteGalleryRoom")
+            .WithSummary("Likes or dislikes a public room, or takes the user's vote back (`None`). Needs an account.")
+            .RequireAuthorization();
 
         gallery.MapGet(Constants.Routes.GalleryRoomPhoto, GetRoomPhotoAsync)
             .WithName("GetGalleryRoomPhoto")
@@ -81,6 +92,30 @@ internal static class GalleryEndpoints
         var room = await items.RoomAsync(id, cancellationToken);
 
         return room is null ? TypedResults.NotFound() : TypedResults.Ok(GalleryRoomResponse.From(room));
+    }
+
+    /// <summary><c>PUT /api/gallery/designs/{id}/vote</c>.</summary>
+    /// <param name="id">The design.</param>
+    /// <param name="request">The vote.</param>
+    /// <param name="vote">The use case.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
+    private static async Task<Results<Ok<GalleryVotesResponse>, NotFound>> VoteDesignAsync(Guid id, SetVoteRequest request, VoteGalleryItem vote, CancellationToken cancellationToken)
+    {
+        var votes = await vote.HandleAsync(GalleryKind.Design, id, request.Vote, cancellationToken);
+
+        return votes is null ? TypedResults.NotFound() : TypedResults.Ok(GalleryVotesResponse.From(votes));
+    }
+
+    /// <summary><c>PUT /api/gallery/rooms/{id}/vote</c>.</summary>
+    /// <param name="id">The room.</param>
+    /// <param name="request">The vote.</param>
+    /// <param name="vote">The use case.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
+    private static async Task<Results<Ok<GalleryVotesResponse>, NotFound>> VoteRoomAsync(Guid id, SetVoteRequest request, VoteGalleryItem vote, CancellationToken cancellationToken)
+    {
+        var votes = await vote.HandleAsync(GalleryKind.Room, id, request.Vote, cancellationToken);
+
+        return votes is null ? TypedResults.NotFound() : TypedResults.Ok(GalleryVotesResponse.From(votes));
     }
 
     /// <summary><c>GET /api/gallery/rooms/{id}/photo</c>.</summary>

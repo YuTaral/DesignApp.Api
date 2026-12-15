@@ -30,6 +30,19 @@ public static partial class Constants
         Oldest,
         /// <summary>By title, A to Z.</summary>
         Title,
+        /// <summary>The best liked first (likes minus dislikes), then the most liked.</summary>
+        MostLiked,
+    }
+
+    /// <summary>What a user thinks of a gallery item.</summary>
+    public enum Vote
+    {
+        /// <summary>No vote: none cast, or taken back.</summary>
+        None,
+        /// <summary>A like.</summary>
+        Like,
+        /// <summary>A dislike.</summary>
+        Dislike,
     }
 
     /// <summary>The kinds of room the user can build, each with its own list of common objects.</summary>
