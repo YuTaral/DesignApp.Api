@@ -41,5 +41,9 @@ internal sealed class RoomPlanConfiguration : IEntityTypeConfiguration<RoomPlan>
             .HasConversion(PlanItemsJson.Converter, PlanItemsJson.Comparer);
         builder.Property<uint>(Constants.Persistence.Version).IsRowVersion();
         builder.HasIndex(p => new { p.OwnerId, p.UpdatedAt });
+
+        // The cleanup of old plans, and of rooms still used as a plan's photo.
+        builder.HasIndex(p => p.UpdatedAt);
+        builder.HasIndex(p => p.FromRoomId);
     }
 }

@@ -195,6 +195,15 @@ public static partial class Constants
     /// <summary>The database mapping.</summary>
     public static class Persistence
     {
+        /// <summary>The Postgres extension behind the text search indexes.</summary>
+        public const string TrigramExtension = "pg_trgm";
+
+        /// <summary>The index method of a trigram index.</summary>
+        public const string TrigramMethod = "gin";
+
+        /// <summary>The operator class of a trigram index, which serves <c>ILIKE '%text%'</c>.</summary>
+        public const string TrigramOperators = "gin_trgm_ops";
+
         /// <summary>The longest owner id (an Identity user id or a guest id).</summary>
         public const int OwnerIdLength = 128;
 

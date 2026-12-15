@@ -45,6 +45,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+        builder.HasPostgresExtension(Constants.Persistence.TrigramExtension);
         // Identity names its tables like "AspNetUsers"; keep them snake_case like the rest.
         builder.Entity<AppUser>().ToTable(Constants.Persistence.Tables.Users);
         builder.Entity<IdentityRole>().ToTable(Constants.Persistence.Tables.Roles);

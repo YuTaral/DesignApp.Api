@@ -17,8 +17,12 @@ internal sealed class DesignConfiguration : IEntityTypeConfiguration<Design>
         builder.Property(d => d.Name).HasMaxLength(Domain.Constants.Designs.MaxNameLength);
         builder.Property(d => d.Description).HasMaxLength(Domain.Constants.Designs.MaxDescriptionLength);
         builder.Property<uint>(Constants.Persistence.Version).IsRowVersion();
-        builder.HasIndex(d => new { d.OwnerId, d.UpdatedAt });
+        builder.HasIndex(d => new { d.OwnerId, d.CreatedAt });
         builder.HasIndex(d => new { d.IsPublic, d.PublishedAt });
+
+        // The gallery's text search (ILIKE '%text%') uses trigram indexes.
+        builder.HasIndex(d => d.Name).HasMethod(Constants.Persistence.TrigramMethod).HasOperators(Constants.Persistence.TrigramOperators);
+        builder.HasIndex(d => d.Description).HasMethod(Constants.Persistence.TrigramMethod).HasOperators(Constants.Persistence.TrigramOperators);
 
         // A design's rooms are part of it: loaded, saved and deleted with it.
         builder.OwnsMany(d => d.Rooms, rooms =>

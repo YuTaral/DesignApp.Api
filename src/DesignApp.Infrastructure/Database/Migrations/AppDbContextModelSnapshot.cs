@@ -20,6 +20,7 @@ namespace DesignApp.Infrastructure.Database.Migrations
                 .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+            NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "pg_trgm");
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
             modelBuilder.Entity("DesignApp.Domain.Entities.Design", b =>
@@ -71,11 +72,23 @@ namespace DesignApp.Infrastructure.Database.Migrations
                     b.HasKey("Id")
                         .HasName("pk_designs");
 
+                    b.HasIndex("Description")
+                        .HasDatabaseName("ix_designs_description");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Description"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Description"), new[] { "gin_trgm_ops" });
+
+                    b.HasIndex("Name")
+                        .HasDatabaseName("ix_designs_name");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Name"), "gin");
+                    NpgsqlIndexBuilderExtensions.HasOperators(b.HasIndex("Name"), new[] { "gin_trgm_ops" });
+
                     b.HasIndex("IsPublic", "PublishedAt")
                         .HasDatabaseName("ix_designs_is_public_published_at");
 
-                    b.HasIndex("OwnerId", "UpdatedAt")
-                        .HasDatabaseName("ix_designs_owner_id_updated_at");
+                    b.HasIndex("OwnerId", "CreatedAt")
+                        .HasDatabaseName("ix_designs_owner_id_created_at");
 
                     b.ToTable("designs", (string)null);
                 });
@@ -294,6 +307,12 @@ namespace DesignApp.Infrastructure.Database.Migrations
                     b.HasKey("Id")
                         .HasName("pk_rooms");
 
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("ix_rooms_created_at");
+
+                    b.HasIndex("PlanId")
+                        .HasDatabaseName("ix_rooms_plan_id");
+
                     b.HasIndex("IsPublic", "PublishedAt")
                         .HasDatabaseName("ix_rooms_is_public_published_at");
 
@@ -420,6 +439,12 @@ namespace DesignApp.Infrastructure.Database.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_room_plans");
+
+                    b.HasIndex("FromRoomId")
+                        .HasDatabaseName("ix_room_plans_from_room_id");
+
+                    b.HasIndex("UpdatedAt")
+                        .HasDatabaseName("ix_room_plans_updated_at");
 
                     b.HasIndex("OwnerId", "UpdatedAt")
                         .HasDatabaseName("ix_room_plans_owner_id_updated_at");

@@ -30,5 +30,9 @@ internal sealed class RoomConfiguration : IEntityTypeConfiguration<Room>
 
         builder.HasIndex(r => new { r.OwnerId, r.CreatedAt });
         builder.HasIndex(r => new { r.IsPublic, r.PublishedAt });
+
+        // The plan's rooms (the builder and photos pages), and the cleanup of unsaved rooms by age.
+        builder.HasIndex(r => r.PlanId);
+        builder.HasIndex(r => r.CreatedAt);
     }
 }
