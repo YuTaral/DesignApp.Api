@@ -129,6 +129,40 @@ public static class Constants
         /// <summary>The built-in library of ready-made designs.</summary>
         public const string Library = "/library";
 
+        /// <summary>The public gallery of what users shared.</summary>
+        public const string Gallery = "/gallery";
+
+        /// <summary>One public design in the gallery.</summary>
+        public const string GalleryDesign = "/designs/{id:guid}";
+
+        /// <summary>One room with public photos in the gallery.</summary>
+        public const string GalleryRoom = "/rooms/{id:guid}";
+
+        /// <summary>A visible room's own photo.</summary>
+        public const string GalleryRoomPhoto = "/rooms/{id:guid}/photo";
+
+        /// <summary>One of a visible room's photos.</summary>
+        public const string GalleryTakePhoto = "/rooms/{id:guid}/takes/{takeId:guid}/photo";
+
+        /// <summary>Making a design or a room public or private.</summary>
+        public const string Public = "/{id:guid}/public";
+
+        /// <summary>The URL of a gallery room's own photo.</summary>
+        /// <param name="id">The room's id.</param>
+        /// <param name="set">The room's photo set, which changes when its photo does.</param>
+        public static string GalleryRoomPhotoUrl(Guid id, Guid? set)
+        {
+            return WithSet($"{Api}{Gallery}/rooms/{id}/photo", set);
+        }
+
+        /// <summary>The URL of one of a gallery room's photos.</summary>
+        /// <param name="roomId">The room's id.</param>
+        /// <param name="takeId">The photo's id.</param>
+        public static string GalleryTakePhotoUrl(Guid roomId, Guid takeId)
+        {
+            return $"{Api}{Gallery}/rooms/{roomId}/takes/{takeId}/photo";
+        }
+
         /// <summary>The photo of a library room's layout.</summary>
         public const string LibraryLayoutPhoto = "/{designId}/{roomId}/{layoutId}/photo";
 
@@ -459,6 +493,9 @@ public static class Constants
 
         /// <summary>The library endpoints' tag.</summary>
         public const string LibraryTag = "Library";
+
+        /// <summary>The gallery endpoints' tag.</summary>
+        public const string GalleryTag = "Gallery";
 
     }
 

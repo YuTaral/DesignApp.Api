@@ -544,6 +544,25 @@ public static partial class Constants
         }
     }
 
+    /// <summary>The public gallery of designs and rooms their makers shared.</summary>
+    public static class Gallery
+    {
+        /// <summary>How many entries a page of the gallery holds.</summary>
+        public const int PageSize = 20;
+
+        /// <summary>The highest page asked for; a larger number is cut to it, so the skipped entries never overflow.</summary>
+        public const int MaxPage = 100000;
+
+        /// <summary>The longest search text used, in characters; more is cut off.</summary>
+        public const int MaxSearchLength = 100;
+
+        /// <summary>What a room's entry is called when it has no plan name to use.</summary>
+        public const string RoomTitle = "Room photos";
+
+        /// <summary>What a photo with no plan is called inside a public design, followed by its place (<c>Room 2</c>).</summary>
+        public const string DesignRoomTitle = "Room";
+    }
+
     /// <summary>Owner ids of visitors who haven't signed in.</summary>
     public static class Guests
     {

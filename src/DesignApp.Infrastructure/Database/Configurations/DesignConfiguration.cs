@@ -18,6 +18,7 @@ internal sealed class DesignConfiguration : IEntityTypeConfiguration<Design>
         builder.Property(d => d.Description).HasMaxLength(Domain.Constants.Designs.MaxDescriptionLength);
         builder.Property<uint>(Constants.Persistence.Version).IsRowVersion();
         builder.HasIndex(d => new { d.OwnerId, d.UpdatedAt });
+        builder.HasIndex(d => new { d.IsPublic, d.PublishedAt });
 
         // A design's rooms are part of it: loaded, saved and deleted with it.
         builder.OwnsMany(d => d.Rooms, rooms =>

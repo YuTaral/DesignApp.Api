@@ -29,5 +29,6 @@ internal sealed class RoomConfiguration : IEntityTypeConfiguration<Room>
             .HasConversion(OptionalJson<Panorama>.Converter);
 
         builder.HasIndex(r => new { r.OwnerId, r.CreatedAt });
+        builder.HasIndex(r => new { r.IsPublic, r.PublishedAt });
     }
 }

@@ -36,6 +36,10 @@ internal static class DesignEndpoints
             .WithName("EditDesign")
             .WithSummary("Changes a design's name and description.");
 
+        designs.MapPut(Constants.Routes.Public, SetPublicAsync)
+            .WithName("SetDesignPublic")
+            .WithSummary("Shows the design, with its rooms' photos, to everyone in the gallery, or takes it out again.");
+
         designs.MapDelete(Constants.Routes.ById, DeleteAsync)
             .WithName("DeleteDesign")
             .WithSummary("Deletes a design together with its rooms and their photos.");
@@ -105,6 +109,20 @@ internal static class DesignEndpoints
         Guid id, EditDesignRequest request, EditDesignDetails editDesign, GetDesigns getDesigns, CancellationToken cancellationToken)
     {
         var design = await editDesign.HandleAsync(id, request.Name ?? "", request.Description, cancellationToken);
+
+        return await FoundAsync(design, getDesigns, cancellationToken);
+    }
+
+    /// <summary><c>PUT /api/designs/{id}/public</c>.</summary>
+    /// <param name="id">The design.</param>
+    /// <param name="request">Whether it is public.</param>
+    /// <param name="setPublic">Saves it.</param>
+    /// <param name="getDesigns">Reads the rooms' photos.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
+    private static async Task<Results<Ok<DesignResponse>, NotFound>> SetPublicAsync(
+        Guid id, SetPublicRequest request, SetDesignPublic setPublic, GetDesigns getDesigns, CancellationToken cancellationToken)
+    {
+        var design = await setPublic.HandleAsync(id, request.IsPublic, cancellationToken);
 
         return await FoundAsync(design, getDesigns, cancellationToken);
     }

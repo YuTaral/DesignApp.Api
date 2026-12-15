@@ -40,6 +40,7 @@ public static class DependencyInjection
             configureDbContextOptions: options => options.UseSnakeCaseNamingConvention());
         builder.Services.AddScoped<IRoomRepository, RoomRepository>();
         builder.Services.AddScoped<IDesignRepository, DesignRepository>();
+        builder.Services.AddScoped<IGalleryRepository, GalleryRepository>();
         builder.Services.AddScoped<IPlanRepository, PlanRepository>();
         builder.Services.AddScoped<IFloorRepository, FloorRepository>();
         builder.Services.AddScoped<IProductRepository, ProductRepository>();

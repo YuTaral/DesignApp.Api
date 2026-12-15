@@ -38,6 +38,10 @@ namespace DesignApp.Infrastructure.Database.Migrations
                         .HasColumnType("character varying(300)")
                         .HasColumnName("description");
 
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_public");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(80)
@@ -49,6 +53,10 @@ namespace DesignApp.Infrastructure.Database.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)")
                         .HasColumnName("owner_id");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")
@@ -62,6 +70,9 @@ namespace DesignApp.Infrastructure.Database.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_designs");
+
+                    b.HasIndex("IsPublic", "PublishedAt")
+                        .HasDatabaseName("ix_designs_is_public_published_at");
 
                     b.HasIndex("OwnerId", "UpdatedAt")
                         .HasDatabaseName("ix_designs_owner_id_updated_at");
@@ -188,6 +199,10 @@ namespace DesignApp.Infrastructure.Database.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("height");
 
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_public");
+
                     b.Property<string>("LibraryRoom")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)")
@@ -217,6 +232,10 @@ namespace DesignApp.Infrastructure.Database.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("plan_id");
 
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
                     b.Property<uint>("Version")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -229,6 +248,9 @@ namespace DesignApp.Infrastructure.Database.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_rooms");
+
+                    b.HasIndex("IsPublic", "PublishedAt")
+                        .HasDatabaseName("ix_rooms_is_public_published_at");
 
                     b.HasIndex("OwnerId", "CreatedAt")
                         .HasDatabaseName("ix_rooms_owner_id_created_at");

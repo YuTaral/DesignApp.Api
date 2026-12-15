@@ -26,6 +26,10 @@ public sealed class Design
     public DateTimeOffset CreatedAt { get; private set; }
     /// <summary>When the design or one of its rooms was last changed.</summary>
     public DateTimeOffset UpdatedAt { get; private set; }
+    /// <summary>Whether the design is shown to everyone in the gallery.</summary>
+    public bool IsPublic { get; private set; }
+    /// <summary>When the design was last made public; <c>null</c> while it has never been.</summary>
+    public DateTimeOffset? PublishedAt { get; private set; }
     /// <summary>The rooms, in the order they were added.</summary>
     public IReadOnlyList<DesignRoom> Rooms => _rooms;
 
@@ -73,6 +77,19 @@ public sealed class Design
         var details = new DesignDetails(name, description);
 
         (Name, Description, UpdatedAt) = (details.Name, details.Description, now);
+    }
+
+    /// <summary>Shows the design to everyone in the gallery, or takes it out again. Its own time stays as it was.</summary>
+    /// <param name="isPublic">Whether the design is public.</param>
+    /// <param name="now">The time it was made public.</param>
+    public void SetPublic(bool isPublic, DateTimeOffset now)
+    {
+        if (isPublic && !IsPublic)
+        {
+            PublishedAt = now;
+        }
+
+        IsPublic = isPublic;
     }
 
     /// <summary>Adds a room, with no edits yet. It may still be analyzed.</summary>

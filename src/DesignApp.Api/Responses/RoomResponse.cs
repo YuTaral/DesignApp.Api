@@ -16,6 +16,7 @@ namespace DesignApp.Api.Responses;
 /// <param name="ChosenTakeId">Which of its photos to choose from is its photo; <c>null</c> when it has none.</param>
 /// <param name="PhotoSetId">Named in its photo address, new each time a photo is chosen; <c>null</c> when it has none.</param>
 /// <param name="Panorama">Its 360-degree photo, whose views can be saved as its photos; <c>null</c> when it has none.</param>
+/// <param name="IsPublic">Whether everyone can see its photos in the gallery.</param>
 public sealed record RoomResponse(
     Guid Id,
     int Width,
@@ -27,7 +28,8 @@ public sealed record RoomResponse(
     Guid? PlanId,
     Guid? ChosenTakeId,
     Guid? PhotoSetId,
-    PanoramaResponse? Panorama)
+    PanoramaResponse? Panorama,
+    bool IsPublic)
 {
     /// <summary>Maps a domain room to its API shape.</summary>
     /// <param name="room">The room to map.</param>
@@ -44,6 +46,7 @@ public sealed record RoomResponse(
             room.PlanId,
             room.ChosenTakeId,
             room.PhotoSetId,
-            room.Panorama is { } panorama ? new PanoramaResponse(Constants.Routes.RoomPanoramaUrl(room.Id), panorama.Width, panorama.Height, panorama.StartYaw) : null);
+            room.Panorama is { } panorama ? new PanoramaResponse(Constants.Routes.RoomPanoramaUrl(room.Id), panorama.Width, panorama.Height, panorama.StartYaw) : null,
+            room.IsPublic);
     }
 }

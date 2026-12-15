@@ -86,6 +86,11 @@ internal static class RoomEndpoints
             .WithSummary("Puts a room of a room plan's photos into the plan's own design (made, named after the plan, when it has none).")
             .RequireAuthorization();
 
+        rooms.MapPut(Constants.Routes.Public, SetPublicAsync)
+            .WithName("SetRoomPublic")
+            .WithSummary("Shows the room's photos to everyone in the gallery, or takes them out again. Needs an account.")
+            .RequireAuthorization();
+
         api.MapGet(Constants.Routes.Ai, (IAiProviders aiProviders) => TypedResults.Ok(AiAvailabilityResponse.From(aiProviders.Availability)))
             .WithTags(Constants.OpenApi.RoomsTag)
             .WithName("GetAiAvailability")
@@ -177,6 +182,19 @@ internal static class RoomEndpoints
         var room = await getRoom.HandleAsync(id, cancellationToken);
 
         return room is null ? TypedResults.NotFound() : await ImmutableFiles.StreamAsync(room.PhotoKey, storage, response, cancellationToken);
+    }
+
+    /// <summary><c>PUT /api/rooms/{id}/public</c>: makes the room's photos public or private.</summary>
+    /// <param name="id">The room's id.</param>
+    /// <param name="request">Whether it is public.</param>
+    /// <param name="setPublic">The use case.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
+    /// <returns>200 with the room, or 404.</returns>
+    private static async Task<Results<Ok<RoomResponse>, NotFound>> SetPublicAsync(Guid id, SetPublicRequest request, SetRoomPublic setPublic, CancellationToken cancellationToken)
+    {
+        var room = await setPublic.HandleAsync(id, request.IsPublic, cancellationToken);
+
+        return room is null ? TypedResults.NotFound() : TypedResults.Ok(RoomResponse.From(room));
     }
 
     /// <summary><c>GET /api/rooms/{id}/takes</c>: lists the room's photos to choose from.</summary>

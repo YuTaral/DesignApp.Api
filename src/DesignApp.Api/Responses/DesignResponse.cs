@@ -9,9 +9,10 @@ namespace DesignApp.Api.Responses;
 /// <param name="Description">Its short description; empty when there is none.</param>
 /// <param name="CreatedAt">When it was created.</param>
 /// <param name="UpdatedAt">When it or one of its rooms was last changed.</param>
+/// <param name="IsPublic">Whether everyone can see it in the gallery.</param>
 /// <param name="Rooms">Its rooms, in the order they were added.</param>
 internal sealed record DesignResponse(
-    Guid Id, string Name, string Description, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, List<DesignRoomResponse> Rooms)
+    Guid Id, string Name, string Description, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, bool IsPublic, List<DesignRoomResponse> Rooms)
 {
     /// <summary>The response for a design.</summary>
     /// <param name="design">The design.</param>
@@ -24,6 +25,7 @@ internal sealed record DesignResponse(
             design.Description,
             design.CreatedAt,
             design.UpdatedAt,
+            design.IsPublic,
             [.. design.Rooms.OrderBy(r => r.Position).Select(r => DesignRoomResponse.From(r, rooms.GetValueOrDefault(r.RoomId)))]);
     }
 }

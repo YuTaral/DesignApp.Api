@@ -45,6 +45,10 @@ public sealed class Room
     public Guid? PhotoSetId { get; private set; }
     /// <summary>The room's 360-degree photo, whose views can be saved as its photos; <c>null</c> for none.</summary>
     public Panorama? Panorama { get; private set; }
+    /// <summary>Whether the room's photos are shown to everyone in the gallery.</summary>
+    public bool IsPublic { get; private set; }
+    /// <summary>When the room was last made public; <c>null</c> while it has never been.</summary>
+    public DateTimeOffset? PublishedAt { get; private set; }
 
     private Room() { } // for EF Core
 
@@ -171,6 +175,19 @@ public sealed class Room
         }
 
         (ChosenTakeId, Width, Height, PhotoSetId) = (take.Id, take.Width, take.Height, Guid.NewGuid());
+    }
+
+    /// <summary>Shows the room's photos to everyone in the gallery, or takes them out again.</summary>
+    /// <param name="isPublic">Whether the room is public.</param>
+    /// <param name="now">The time it was made public.</param>
+    public void SetPublic(bool isPublic, DateTimeOffset now)
+    {
+        if (isPublic && !IsPublic)
+        {
+            PublishedAt = now;
+        }
+
+        IsPublic = isPublic;
     }
 
     /// <summary>

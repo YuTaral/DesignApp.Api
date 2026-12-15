@@ -12,6 +12,26 @@ public static partial class Constants
         Real,
     }
 
+    /// <summary>What a gallery entry is: a whole design or one room's photos.</summary>
+    public enum GalleryKind
+    {
+        /// <summary>A design, with the photos of its rooms.</summary>
+        Design,
+        /// <summary>A single room's photos.</summary>
+        Room,
+    }
+
+    /// <summary>The orders the gallery can be listed in.</summary>
+    public enum GallerySort
+    {
+        /// <summary>The most recently made public first.</summary>
+        Newest,
+        /// <summary>The longest public first.</summary>
+        Oldest,
+        /// <summary>By title, A to Z.</summary>
+        Title,
+    }
+
     /// <summary>The kinds of room the user can build, each with its own list of common objects.</summary>
     public enum RoomType
     {

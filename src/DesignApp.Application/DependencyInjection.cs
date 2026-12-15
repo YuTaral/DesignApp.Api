@@ -50,6 +50,10 @@ public static class DependencyInjection
         services.AddScoped<DeleteFloor>();
         services.AddScoped<CreateDesign>();
         services.AddScoped<EditDesignDetails>();
+        services.AddScoped<SetDesignPublic>();
+        services.AddScoped<SetRoomPublic>();
+        services.AddScoped<BrowseGallery>();
+        services.AddScoped<GetGalleryItem>();
         services.AddScoped<AddRoomToDesign>();
         services.AddScoped<RemoveRoomFromDesign>();
         services.AddScoped<GetDesigns>();
