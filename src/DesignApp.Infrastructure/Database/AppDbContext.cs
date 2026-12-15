@@ -31,6 +31,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
 
     /// <summary>The likes and dislikes of public designs and rooms.</summary>
     public DbSet<GalleryVote> GalleryVotes => Set<GalleryVote>();
+    /// <summary>The system log: exceptions the API caught for requests.</summary>
+    public DbSet<SystemLog> SystemLogs => Set<SystemLog>();
 
     /// <summary>The one-row table of AI settings (see <see cref="Ai.AiSettings"/>).</summary>
     public DbSet<AiSettings> AiSettings => Set<AiSettings>();

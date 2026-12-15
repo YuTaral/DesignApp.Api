@@ -24,6 +24,7 @@ builder.Services.AddDesignAppAccounts();
 
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<SystemLogExceptionHandler>();
 builder.Services.AddExceptionHandler<UserErrorExceptionHandler>();
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));

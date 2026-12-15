@@ -1,3 +1,4 @@
+using DesignApp.Application.Interfaces;
 using DesignApp.Application.UseCases;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -43,6 +44,7 @@ internal sealed partial class UnsavedRoomCleanupWorker(IServiceScopeFactory scop
         {
             await DeleteUploadsAsync(cancellationToken);
             await DeleteUnfinishedPlansAsync(cancellationToken);
+            await DeleteOldLogsAsync(cancellationToken);
         }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested)
         {
@@ -79,6 +81,22 @@ internal sealed partial class UnsavedRoomCleanupWorker(IServiceScopeFactory scop
             LogDeletedPlans(deleted);
         }
     }
+
+    private async Task DeleteOldLogsAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+
+        var clock = scope.ServiceProvider.GetRequiredService<TimeProvider>();
+        var deleted = await scope.ServiceProvider.GetRequiredService<ISystemLog>().DeleteOlderThanAsync(clock.GetUtcNow().AddDays(-Domain.Constants.SystemLogs.RetentionDays), cancellationToken);
+
+        if (deleted > 0)
+        {
+            LogDeletedLogs(deleted);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Deleted {Count} system log entries past their retention")]
+    private partial void LogDeletedLogs(int count);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Deleted {Count} uploads that were never saved to a design")]
     private partial void LogDeleted(int count);

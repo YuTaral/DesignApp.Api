@@ -661,4 +661,13 @@ public static partial class Constants
         /// <summary>Vinyl planks.</summary>
         Vinyl,
     }
+
+    /// <summary>How serious a system log entry is.</summary>
+    public enum SystemLogLevel
+    {
+        /// <summary>The request was refused because of what it asked (a broken rule, a bad body, a conflict).</summary>
+        Warning,
+        /// <summary>The server failed: an unexpected exception.</summary>
+        Error,
+    }
 }

@@ -38,6 +38,31 @@ public static partial class Constants
         public const double MaxPosition = 100_000;
     }
 
+    /// <summary>Limits of the system log, whose entries are cut to fit rather than refused.</summary>
+    public static class SystemLogs
+    {
+        /// <summary>The longest source (the exception's type name).</summary>
+        public const int MaxSourceLength = 200;
+
+        /// <summary>The longest message.</summary>
+        public const int MaxMessageLength = 1000;
+
+        /// <summary>The longest details text (the exception with its stack trace).</summary>
+        public const int MaxDetailsLength = 8000;
+
+        /// <summary>The longest request path.</summary>
+        public const int MaxPathLength = 300;
+
+        /// <summary>The longest account id.</summary>
+        public const int MaxUserIdLength = 128;
+
+        /// <summary>The longest HTTP method name, trace id and similar short text.</summary>
+        public const int MaxShortLength = 64;
+
+        /// <summary>How many days an entry is kept before the cleanup deletes it.</summary>
+        public const int RetentionDays = 30;
+    }
+
     /// <summary>Limits of a room photo and its photos to choose from.</summary>
     public static class Rooms
     {
