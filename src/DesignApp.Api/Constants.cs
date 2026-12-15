@@ -132,6 +132,21 @@ public static partial class Constants
         /// <summary>The built-in library of ready-made designs.</summary>
         public const string Library = "/library";
 
+        /// <summary>The blog: which posts a user has read.</summary>
+        public const string Blog = "/blog";
+
+        /// <summary>The list of the posts a user has read.</summary>
+        public const string BlogReads = "/reads";
+
+        /// <summary>One post's read mark, by its slug.</summary>
+        public const string BlogRead = "/reads/{slug}";
+
+        /// <summary>The likes and dislikes of the posts.</summary>
+        public const string BlogVotes = "/votes";
+
+        /// <summary>One post's vote, by its slug.</summary>
+        public const string BlogVote = "/votes/{slug}";
+
         /// <summary>The public gallery of what users shared.</summary>
         public const string Gallery = "/gallery";
 
@@ -502,6 +517,9 @@ public static partial class Constants
 
         /// <summary>The library endpoints' tag.</summary>
         public const string LibraryTag = "Library";
+
+        /// <summary>The blog endpoints' tag.</summary>
+        public const string BlogTag = "Blog";
 
         /// <summary>The gallery endpoints' tag.</summary>
         public const string GalleryTag = "Gallery";

@@ -41,6 +41,7 @@ public static class DependencyInjection
         builder.Services.AddScoped<IRoomRepository, RoomRepository>();
         builder.Services.AddScoped<IDesignRepository, DesignRepository>();
         builder.Services.AddScoped<IGalleryRepository, GalleryRepository>();
+        builder.Services.AddScoped<IBlogRepository, BlogRepository>();
         builder.Services.AddSingleton<ISystemLog, SystemLogRepository>();
         builder.Services.AddScoped<IPlanRepository, PlanRepository>();
         builder.Services.AddScoped<IFloorRepository, FloorRepository>();

@@ -544,6 +544,22 @@ public static partial class Constants
         }
     }
 
+    /// <summary>The blog's read marks.</summary>
+    public static class Blog
+    {
+        /// <summary>The longest post slug stored.</summary>
+        public const int SlugMaxLength = 100;
+
+        /// <summary>The shape of a slug: lower-case words and numbers joined by single dashes.</summary>
+        public const string SlugPattern = "^[a-z0-9]+(-[a-z0-9]+)*$";
+
+        /// <summary>How many posts one user can mark; more is not stored, so the table cannot be filled from one account.</summary>
+        public const int MaxReadsPerUser = 1000;
+
+        /// <summary>How many posts one user can vote on; more new votes are not stored.</summary>
+        public const int MaxVotesPerUser = 1000;
+    }
+
     /// <summary>The public gallery of designs and rooms their makers shared.</summary>
     public static class Gallery
     {

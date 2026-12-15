@@ -77,6 +77,7 @@ api.MapFloorEndpoints();
 api.MapRoomEndpoints();
 api.MapLibraryEndpoints();
 api.MapGalleryEndpoints();
+api.MapBlogEndpoints();
 api.MapPaletteEndpoints();
 api.MapPlanEndpoints();
 api.MapProductEndpoints();

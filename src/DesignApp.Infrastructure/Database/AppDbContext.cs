@@ -31,6 +31,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
 
     /// <summary>The likes and dislikes of public designs and rooms.</summary>
     public DbSet<GalleryVote> GalleryVotes => Set<GalleryVote>();
+
+    /// <summary>The blog posts users marked as read.</summary>
+    public DbSet<BlogRead> BlogReads => Set<BlogRead>();
+
+    /// <summary>The likes and dislikes of blog posts.</summary>
+    public DbSet<BlogVote> BlogVotes => Set<BlogVote>();
+
     /// <summary>The system log: exceptions the API caught for requests.</summary>
     public DbSet<SystemLog> SystemLogs => Set<SystemLog>();
 
