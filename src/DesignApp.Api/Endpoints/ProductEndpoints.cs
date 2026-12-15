@@ -70,7 +70,7 @@ internal static class ProductEndpoints
     {
         if (Math.Max(image.Length, source.Length) > Application.Constants.Photos.MaxUploadBytes)
         {
-            return TypedResults.Problem(Constants.Messages.PhotoTooLarge, statusCode: StatusCodes.Status413PayloadTooLarge, title: Constants.Titles.PhotoTooLarge);
+            return Problems.Problem(Constants.Messages.PhotoTooLarge, StatusCodes.Status413PayloadTooLarge, Constants.Titles.PhotoTooLarge);
         }
 
         await using var content = image.OpenReadStream();
@@ -98,7 +98,7 @@ internal static class ProductEndpoints
     {
         if (image.Length > Application.Constants.Photos.MaxUploadBytes)
         {
-            return TypedResults.Problem(Constants.Messages.PhotoTooLarge, statusCode: StatusCodes.Status413PayloadTooLarge, title: Constants.Titles.PhotoTooLarge);
+            return Problems.Problem(Constants.Messages.PhotoTooLarge, StatusCodes.Status413PayloadTooLarge, Constants.Titles.PhotoTooLarge);
         }
 
         await using var content = image.OpenReadStream();
@@ -129,7 +129,7 @@ internal static class ProductEndpoints
 
         if (Math.Max(image?.Length ?? 0, source?.Length ?? 0) > Application.Constants.Photos.MaxUploadBytes)
         {
-            return TypedResults.Problem(Constants.Messages.PhotoTooLarge, statusCode: StatusCodes.Status413PayloadTooLarge, title: Constants.Titles.PhotoTooLarge);
+            return Problems.Problem(Constants.Messages.PhotoTooLarge, StatusCodes.Status413PayloadTooLarge, Constants.Titles.PhotoTooLarge);
         }
 
         await using var content = image?.OpenReadStream();

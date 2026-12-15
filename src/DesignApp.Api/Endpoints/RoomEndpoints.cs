@@ -141,10 +141,10 @@ internal static class RoomEndpoints
 
         if (photo.Length > Application.Constants.Photos.MaxUploadBytes)
         {
-            return TypedResults.Problem(
+            return Problems.Problem(
                 Constants.Messages.PhotoTooLarge,
-                statusCode: StatusCodes.Status413PayloadTooLarge,
-                title: Constants.Titles.PhotoTooLarge);
+                StatusCodes.Status413PayloadTooLarge,
+                Constants.Titles.PhotoTooLarge);
         }
 
         await using var content = photo.OpenReadStream();

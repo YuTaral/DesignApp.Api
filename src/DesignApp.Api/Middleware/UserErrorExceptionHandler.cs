@@ -1,3 +1,4 @@
+using DesignApp.Api.Helpers;
 using DesignApp.Domain.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.EntityFrameworkCore;
@@ -39,7 +40,7 @@ internal sealed class UserErrorExceptionHandler(IProblemDetailsService problemDe
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails = { Status = status, Title = title, Detail = detail },
+            ProblemDetails = { Status = status, Title = ErrorText.Translate(title), Detail = ErrorText.Translate(detail) },
         });
     }
 }

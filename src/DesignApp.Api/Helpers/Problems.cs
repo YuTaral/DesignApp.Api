@@ -10,6 +10,15 @@ internal static class Problems
     /// <param name="title">The problem's title.</param>
     public static ProblemHttpResult BadRequest(string detail, string title)
     {
-        return TypedResults.Problem(detail, statusCode: StatusCodes.Status400BadRequest, title: title);
+        return Problem(detail, StatusCodes.Status400BadRequest, title);
+    }
+
+    /// <summary>A problem answer with its texts in the language of the request.</summary>
+    /// <param name="detail">What is wrong, shown to the user.</param>
+    /// <param name="status">The HTTP status.</param>
+    /// <param name="title">The problem's title.</param>
+    public static ProblemHttpResult Problem(string detail, int status, string title)
+    {
+        return TypedResults.Problem(ErrorText.Translate(detail), statusCode: status, title: ErrorText.Translate(title));
     }
 }

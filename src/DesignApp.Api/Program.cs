@@ -46,6 +46,7 @@ var app = builder.Build();
 
 await app.Services.InitializeInfrastructureAsync();
 
+app.UseRequestLanguage();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 

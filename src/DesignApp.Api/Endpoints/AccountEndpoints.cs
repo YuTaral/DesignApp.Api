@@ -282,8 +282,7 @@ internal static class AccountEndpoints
     /// <summary>The answer while an account is locked.</summary>
     private static ProblemHttpResult LockedOut()
     {
-        return TypedResults.Problem(Constants.Messages.LockedOut,
-            statusCode: StatusCodes.Status429TooManyRequests, title: Constants.Titles.SignInFailed);
+        return Problems.Problem(Constants.Messages.LockedOut, StatusCodes.Status429TooManyRequests, Constants.Titles.SignInFailed);
     }
 
     /// <summary>Identity's errors in the app's words.</summary>
@@ -299,6 +298,7 @@ internal static class AccountEndpoints
                 Constants.Accounts.ErrorCodes.InvalidToken => Constants.Messages.ResetLinkInvalid,
                 _ => e.Description,
             })
+            .Select(ErrorText.Translate)
             .Distinct());
     }
 }

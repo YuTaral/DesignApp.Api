@@ -4,7 +4,7 @@ namespace DesignApp.Api;
 /// The API layer's fixed values: routes, cookies, headers, limits and the texts it sends. Values of
 /// the inner layers live in their own <c>Constants</c> classes.
 /// </summary>
-public static class Constants
+public static partial class Constants
 {
     /// <summary>Endpoint paths and the URLs the responses link to.</summary>
     public static class Routes
