@@ -39,6 +39,7 @@ public static class DependencyInjection
         services.AddScoped<GetRoomTakes>();
         services.AddScoped<ChangeRoomTake>();
         services.AddScoped<ChooseRoomTake>();
+        services.AddScoped<DescribeRoomTake>();
         services.AddScoped<SaveRoomToPlanDesign>();
         services.AddScoped<TakeStore>();
         services.AddScoped<PlanDesigns>();

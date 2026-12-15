@@ -468,6 +468,15 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var chosenRoom = await chosen.Content.ReadFromJsonAsync<JsonElement>();
 
         Assert.Equal(takes[1].GetProperty("id").GetGuid(), chosenRoom.GetProperty("chosenTakeId").GetGuid());
+        var takeId = takes[1].GetProperty("id").GetGuid();
+        using var described = await Client.PutAsJsonAsync($"/api/rooms/{roomId}/takes/{takeId}/note", new { note = "  Morning light from the window  " });
+        using var tooLong = await Client.PutAsJsonAsync($"/api/rooms/{roomId}/takes/{takeId}/note", new { note = new string('x', 501) });
+        var listedNote = (await Client.GetFromJsonAsync<JsonElement[]>($"/api/rooms/{roomId}/takes"))!.Single(x => x.GetProperty("id").GetGuid() == takeId).GetProperty("note").GetString();
+
+        Assert.Equal(HttpStatusCode.OK, described.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+        Assert.Equal("Morning light from the window", listedNote);
+        Assert.Equal(HttpStatusCode.NotFound, (await Client.PutAsJsonAsync($"/api/rooms/{roomId}/takes/{Guid.NewGuid()}/note", new { note = "x" })).StatusCode);
         // Choosing gives the room's files new addresses, so a browser never shows the photo it had before.
         Assert.NotEqual(room.GetProperty("photoSetId").GetGuid(), chosenRoom.GetProperty("photoSetId").GetGuid());
         Assert.Equal(HttpStatusCode.NotFound, (await Client.PostAsync($"/api/rooms/{roomId}/takes/{Guid.NewGuid()}/choose", null)).StatusCode);

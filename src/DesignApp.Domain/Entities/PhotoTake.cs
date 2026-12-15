@@ -27,6 +27,21 @@ public sealed class PhotoTake
 
     private PhotoTake() { } // for EF Core
 
+    /// <summary>Changes the photo's description (its note); empty clears it.</summary>
+    /// <param name="note">The new description.</param>
+    /// <exception cref="DomainException">The description is longer than allowed.</exception>
+    public void Describe(string note)
+    {
+        var trimmed = (note ?? "").Trim();
+
+        if (trimmed.Length > Constants.Rooms.MaxTakeNoteLength)
+        {
+            throw new DomainException(Constants.Messages.TakeFields);
+        }
+
+        Note = trimmed;
+    }
+
     /// <summary>A new photo of a room.</summary>
     /// <param name="id">Chosen by the caller, so the file can be stored under it first.</param>
     /// <param name="roomId">The room.</param>

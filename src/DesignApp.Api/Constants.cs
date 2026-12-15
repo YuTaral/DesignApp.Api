@@ -78,6 +78,9 @@ public static class Constants
         /// <summary>A change the AI makes to one of a room's photos.</summary>
         public const string RoomTakeChange = "/{id:guid}/takes/{takeId:guid}/change";
 
+        /// <summary>Writes or changes a photo's description.</summary>
+        public const string RoomTakeNote = "/{id:guid}/takes/{takeId:guid}/note";
+
         /// <summary>Making one of a room's photos the room's photo.</summary>
         public const string RoomTakeChoice = "/{id:guid}/takes/{takeId:guid}/choose";
 

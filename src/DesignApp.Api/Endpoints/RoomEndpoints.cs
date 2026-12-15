@@ -63,6 +63,10 @@ internal static class RoomEndpoints
             .WithDescription("The new photo is added to the room's photos; the room's own photo stays as it is. With the real AI this is a paid call, so it is rate-limited.")
             .RequireRateLimiting(Constants.RateLimits.PaidAiPolicy);
 
+        rooms.MapPut(Constants.Routes.RoomTakeNote, DescribeTakeAsync)
+            .WithName("DescribeRoomTake")
+            .WithSummary("Writes or changes the description of one of the room's photos (`note`); empty clears it.");
+
         rooms.MapPost(Constants.Routes.RoomTakeChoice, ChooseTakeAsync)
             .WithName("ChooseRoomTake")
             .WithSummary("Makes one of the room's photos the room's photo, the one its designs and lists show.");
@@ -285,6 +289,21 @@ internal static class RoomEndpoints
         return outcome.Succeeded
             ? TypedResults.Created(Constants.Routes.TakePhotoUrl(roomId, outcome.Value.Id), PhotoTakeResponse.From(outcome.Value))
             : Problems.BadRequest(outcome.Error, title);
+    }
+
+    /// <summary><c>PUT /api/rooms/{id}/takes/{takeId}/note</c>: writes a photo's description.</summary>
+    /// <param name="id">The room's id.</param>
+    /// <param name="takeId">The photo.</param>
+    /// <param name="request">The description.</param>
+    /// <param name="describeTake">The use case.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
+    /// <returns>200 with the photo, 400 when the description is too long, or 404.</returns>
+    private static async Task<Results<Ok<PhotoTakeResponse>, NotFound>> DescribeTakeAsync(
+        Guid id, Guid takeId, DescribeTakeRequest request, DescribeRoomTake describeTake, CancellationToken cancellationToken)
+    {
+        var take = await describeTake.HandleAsync(id, takeId, request.Note, cancellationToken);
+
+        return take is null ? TypedResults.NotFound() : TypedResults.Ok(PhotoTakeResponse.From(take));
     }
 
     /// <summary><c>POST /api/rooms/{id}/takes/{takeId}/choose</c>: makes a photo the room's photo.</summary>
