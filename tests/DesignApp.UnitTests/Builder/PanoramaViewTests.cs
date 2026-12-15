@@ -55,6 +55,7 @@ public class PanoramaViewTests
     }
 
     [Theory]
+    [InlineData(23)]
     [InlineData(35)]
     [InlineData(60)]
     [InlineData(75)]
@@ -90,5 +91,8 @@ public class PanoramaViewTests
         Assert.Equal(68.5, PanoramaView.MaxTilt(35), 3);
         Assert.False(new PanoramaView(0, 60, 75).IsAllowed);
         Assert.False(new PanoramaView(0, -80, 35).IsAllowed);
+        // The narrowest lens is the most zoomed in the viewer goes.
+        Assert.True(new PanoramaView(0, 0, 23).IsAllowed);
+        Assert.False(new PanoramaView(0, 0, 22).IsAllowed);
     }
 }

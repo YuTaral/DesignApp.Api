@@ -277,7 +277,7 @@ public static partial class Constants
         public const double FrontFov = 60;
 
         /// <summary>The narrowest lens a saved view may have, across its height.</summary>
-        public const double MinFov = 35;
+        public const double MinFov = 23;
 
         /// <summary>The widest lens a saved view may have.</summary>
         public const double MaxFov = 90;
