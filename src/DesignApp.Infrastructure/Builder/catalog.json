@@ -250,6 +250,111 @@
         {"key": "standard", "name": "Blanket basket", "label": "basket with blankets", "width": 45, "depth": 45, "height": 50},
         {"key": "large", "name": "Large", "label": "large storage basket", "width": 60, "depth": 60, "height": 55},
         {"key": "log", "name": "Log basket", "label": "log basket", "width": 50, "depth": 40, "height": 40, "shape": "Box"}
+      ] },
+      { "key": "modular-sofa", "shape": "Sofa", "color": "#EDE6DA", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Low modular", "label": "low modular sofa", "width": 260, "depth": 100, "height": 72},
+        {"key": "channel", "name": "Channel", "label": "channel-back modular sofa", "width": 280, "depth": 105, "height": 78},
+        {"key": "armless", "name": "Armless", "label": "armless modular sofa", "width": 240, "depth": 95, "height": 74}
+      ] },
+      { "key": "curved-sofa", "shape": "Sofa", "color": "#C9A27E", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched-back sofa", "width": 230, "depth": 95, "height": 86},
+        {"key": "barrel", "name": "Barrel", "label": "curved barrel sofa", "width": 220, "depth": 110, "height": 76},
+        {"key": "on-legs", "name": "On legs", "label": "curved sofa on wood legs", "width": 210, "depth": 90, "height": 82}
+      ] },
+      { "key": "skirted-sofa", "shape": "Sofa", "color": "#D8CBB5", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Skirted", "label": "skirted sofa", "width": 220, "depth": 95, "height": 86},
+        {"key": "loveseat", "name": "Loveseat", "label": "skirted loveseat", "width": 160, "depth": 90, "height": 86},
+        {"key": "arched-skirt", "name": "Arched skirt", "label": "arched skirted sofa", "width": 210, "depth": 95, "height": 90}
+      ] },
+      { "key": "slipper-chair", "shape": "Chair", "color": "#B9A58E", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Classic", "label": "slipper chair", "width": 62, "depth": 72, "height": 82},
+        {"key": "skirted", "name": "Skirted", "label": "skirted slipper chair", "width": 65, "depth": 75, "height": 84},
+        {"key": "channel", "name": "Channel", "label": "channel-back slipper chair", "width": 64, "depth": 74, "height": 86}
+      ] },
+      { "key": "swivel-chair", "shape": "Chair", "color": "#EDE6DA", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Barrel", "label": "swivel barrel chair", "width": 78, "depth": 78, "height": 76},
+        {"key": "arched", "name": "Arched", "label": "arched club chair", "width": 82, "depth": 84, "height": 84},
+        {"key": "cane", "name": "Cane", "label": "cane-back lounge chair", "width": 70, "depth": 78, "height": 86}
+      ] },
+      { "key": "footstool", "shape": "Box", "color": "#A9785B", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Skirted", "label": "skirted footstool", "width": 60, "depth": 60, "height": 42},
+        {"key": "fluted", "name": "Fluted", "label": "fluted footstool", "width": 55, "depth": 55, "height": 42},
+        {"key": "bench", "name": "Bench", "label": "long footstool on legs", "width": 110, "depth": 50, "height": 44}
+      ] },
+      { "key": "sculptural-coffee-table", "shape": "Table", "color": "#D8C9B0", "materials": "table", "variants": [
+        {"key": "standard", "name": "Fluted drum", "label": "fluted drum coffee table", "width": 90, "depth": 90, "height": 38},
+        {"key": "twin-slabs", "name": "Twin slabs", "label": "slab-leg coffee table", "width": 130, "depth": 70, "height": 38},
+        {"key": "oval-pedestal", "name": "Oval pedestal", "label": "oval pedestal coffee table", "width": 120, "depth": 70, "height": 40}
+      ] },
+      { "key": "nesting-tables", "shape": "Table", "color": "#7A5C43", "materials": "table", "variants": [
+        {"key": "standard", "name": "Round", "label": "round nesting coffee table", "width": 80, "depth": 80, "height": 42},
+        {"key": "cross", "name": "Cross", "label": "cross-base coffee table", "width": 100, "depth": 60, "height": 40},
+        {"key": "arched", "name": "Arched", "label": "arch-base coffee table", "width": 110, "depth": 65, "height": 40}
+      ] },
+      { "key": "drink-table", "shape": "Cylinder", "color": "#5B4636", "materials": "table", "variants": [
+        {"key": "standard", "name": "Pedestal", "label": "martini side table", "width": 32, "depth": 32, "height": 55},
+        {"key": "fluted", "name": "Fluted", "label": "fluted drink table", "width": 38, "depth": 38, "height": 52},
+        {"key": "drum", "name": "Drum", "label": "travertine drum table", "width": 45, "depth": 45, "height": 45}
+      ] },
+      { "key": "fluted-sideboard", "shape": "Box", "color": "#7A5C43", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Fluted", "label": "fluted living sideboard", "width": 180, "depth": 45, "height": 78},
+        {"key": "cane", "name": "Cane", "label": "cane living sideboard", "width": 160, "depth": 45, "height": 80},
+        {"key": "curved", "name": "Curved", "label": "curved living sideboard", "width": 190, "depth": 48, "height": 76}
+      ] },
+      { "key": "media-console", "shape": "Box", "color": "#5C4033", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Slatted", "label": "slatted media console", "width": 200, "depth": 42, "height": 55},
+        {"key": "stone-top", "name": "Stone top", "label": "stone-top media console", "width": 220, "depth": 45, "height": 58},
+        {"key": "fluted", "name": "Fluted", "label": "fluted media console", "width": 180, "depth": 40, "height": 52}
+      ] },
+      { "key": "arched-bookcase", "shape": "Box", "color": "#C9A27E", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched display bookcase", "width": 100, "depth": 36, "height": 210},
+        {"key": "grid", "name": "Grid", "label": "grid display shelving", "width": 160, "depth": 38, "height": 190},
+        {"key": "ladder", "name": "Ladder", "label": "leaning display ladder", "width": 75, "depth": 45, "height": 200}
+      ] },
+      { "key": "vitrine", "shape": "Box", "color": "#4A3B30", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Glass", "label": "collector's glass cabinet", "width": 100, "depth": 42, "height": 190},
+        {"key": "arched", "name": "Arched", "label": "arched vitrine cabinet", "width": 95, "depth": 42, "height": 200},
+        {"key": "low", "name": "Low", "label": "low glass cabinet", "width": 140, "depth": 42, "height": 95}
+      ] },
+      { "key": "bar-console", "shape": "Box", "color": "#6B2E2E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Coffee", "label": "living coffee bar", "width": 120, "depth": 48, "height": 170},
+        {"key": "fluted", "name": "Fluted", "label": "fluted cocktail cabinet", "width": 100, "depth": 45, "height": 130},
+        {"key": "arched", "name": "Arched", "label": "arched cocktail cabinet", "width": 95, "depth": 45, "height": 160}
+      ] },
+      { "key": "mushroom-lamp", "shape": "Lamp", "color": "#C9785D", "materials": "lamp", "variants": [
+        {"key": "standard", "name": "Mushroom", "label": "mushroom floor lamp", "width": 50, "depth": 50, "height": 140},
+        {"key": "pleated", "name": "Pleated", "label": "pleated shade floor lamp", "width": 48, "depth": 48, "height": 160},
+        {"key": "globe", "name": "Globe", "label": "globe floor lamp", "width": 36, "depth": 36, "height": 155}
+      ] },
+      { "key": "sculptural-lamp", "shape": "Lamp", "color": "#E8DCC4", "materials": "lamp", "variants": [
+        {"key": "standard", "name": "Stacked", "label": "stacked globe floor lamp", "width": 40, "depth": 40, "height": 150},
+        {"key": "dome", "name": "Dome", "label": "wide dome floor lamp", "width": 60, "depth": 60, "height": 165},
+        {"key": "drum", "name": "Drum", "label": "drum shade floor lamp", "width": 45, "depth": 45, "height": 158}
+      ] },
+      { "key": "window-bench", "shape": "Box", "color": "#B9A58E", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Cushioned", "label": "cushioned storage window seat", "width": 150, "depth": 48, "height": 50},
+        {"key": "fluted", "name": "Fluted", "label": "fluted storage window seat", "width": 130, "depth": 45, "height": 48},
+        {"key": "cane", "name": "Cane", "label": "cane storage window seat", "width": 140, "depth": 45, "height": 50}
+      ] },
+      { "key": "reading-rocker", "shape": "Chair", "color": "#A8B89A", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Padded", "label": "padded rocking lounge chair", "width": 72, "depth": 92, "height": 98},
+        {"key": "spindle", "name": "Spindle", "label": "spindle-back rocker", "width": 64, "depth": 88, "height": 100},
+        {"key": "cane", "name": "Cane", "label": "cane rocking chair", "width": 66, "depth": 90, "height": 98}
+      ] },
+      { "key": "statement-mirror", "shape": "Box", "color": "#B8924F", "materials": "frame", "variants": [
+        {"key": "standard", "name": "Arched", "label": "oversized arched floor mirror", "width": 110, "depth": 40, "height": 210},
+        {"key": "leaner", "name": "Leaner", "label": "wide leaning floor mirror", "width": 130, "depth": 40, "height": 200},
+        {"key": "round", "name": "Round", "label": "round pedestal mirror", "width": 80, "depth": 40, "height": 175}
+      ] },
+      { "key": "console-bar-cart", "shape": "Box", "color": "#B8924F", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Round", "label": "round living bar cart", "width": 55, "depth": 55, "height": 80},
+        {"key": "three-tier", "name": "Three tier", "label": "three-tier living bar cart", "width": 80, "depth": 42, "height": 88},
+        {"key": "slim", "name": "Slim", "label": "slim living bar cart", "width": 60, "depth": 32, "height": 82}
+      ] },
+      { "key": "accent-pouf", "shape": "Box", "color": "#C9785D", "materials": "textile", "variants": [
+        {"key": "standard", "name": "Mushroom", "label": "mushroom accent pouf", "width": 55, "depth": 55, "height": 42},
+        {"key": "stacked", "name": "Stacked", "label": "stacked accent pouf", "width": 60, "depth": 60, "height": 46},
+        {"key": "pebble", "name": "Pebble", "label": "pebble accent pouf", "width": 80, "depth": 60, "height": 38}
       ] }
     ],
     "Bedroom": [
@@ -332,6 +437,106 @@
         {"key": "standard", "name": "Hamper", "label": "laundry hamper", "width": 40, "depth": 40, "height": 60},
         {"key": "double", "name": "Double", "label": "double laundry hamper", "width": 60, "depth": 40, "height": 65, "shape": "Box"},
         {"key": "tall", "name": "Tall", "label": "tall laundry hamper", "width": 40, "depth": 40, "height": 75}
+      ] },
+      { "key": "arched-bed", "shape": "Bed", "color": "#EDE6DA", "materials": "bed", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched upholstered bed", "width": 175, "depth": 220, "height": 125},
+        {"key": "channel", "name": "Channel tufted", "label": "channel-tufted arched bed", "width": 180, "depth": 220, "height": 130},
+        {"key": "wrap", "name": "Curved wrap", "label": "curved wraparound bed", "width": 195, "depth": 225, "height": 110}
+      ] },
+      { "key": "canopy-bed", "shape": "Bed", "color": "#5C4033", "materials": "bed", "variants": [
+        {"key": "standard", "name": "Four-poster", "label": "four-poster bed", "width": 170, "depth": 215, "height": 215},
+        {"key": "curtains", "name": "With curtains", "label": "canopy bed with curtains", "width": 180, "depth": 220, "height": 225},
+        {"key": "low", "name": "Low", "label": "low canopy bed", "width": 160, "depth": 210, "height": 180}
+      ] },
+      { "key": "platform-bed", "shape": "Bed", "color": "#B8864B", "materials": "bed", "variants": [
+        {"key": "standard", "name": "Low platform", "label": "low platform bed", "width": 180, "depth": 220, "height": 80},
+        {"key": "ledges", "name": "With side ledges", "label": "platform bed with side ledges", "width": 260, "depth": 225, "height": 95},
+        {"key": "floating", "name": "Floating", "label": "floating platform bed", "width": 185, "depth": 220, "height": 90}
+      ] },
+      { "key": "storage-bed", "shape": "Bed", "color": "#C9B79C", "materials": "bed", "variants": [
+        {"key": "standard", "name": "With drawers", "label": "storage bed with drawers", "width": 170, "depth": 215, "height": 110},
+        {"key": "shelf", "name": "Shelf headboard", "label": "storage bed with shelf headboard", "width": 170, "depth": 235, "height": 115},
+        {"key": "lift", "name": "Lift-up", "label": "lift-up ottoman bed", "width": 170, "depth": 215, "height": 115}
+      ] },
+      { "key": "vintage-bed", "shape": "Bed", "color": "#2F2C2A", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Iron", "label": "vintage iron bed", "width": 165, "depth": 210, "height": 130},
+        {"key": "brass", "name": "Brass", "label": "brass bed", "width": 165, "depth": 210, "height": 135},
+        {"key": "arch", "name": "Arched iron", "label": "arched iron bed", "width": 165, "depth": 210, "height": 145}
+      ] },
+      { "key": "daybed", "shape": "Bed", "color": "#A8B89A", "materials": "bed", "variants": [
+        {"key": "standard", "name": "Classic", "label": "daybed", "width": 205, "depth": 95, "height": 95},
+        {"key": "trundle", "name": "With trundle", "label": "daybed with trundle", "width": 205, "depth": 100, "height": 100},
+        {"key": "bolsters", "name": "With bolsters", "label": "daybed with bolsters", "width": 200, "depth": 90, "height": 75}
+      ] },
+      { "key": "murphy-bed", "shape": "Box", "color": "#F4F1EA", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Closed", "label": "murphy bed", "width": 175, "depth": 45, "height": 225},
+        {"key": "shelves", "name": "With shelves", "label": "murphy bed with shelves", "width": 280, "depth": 45, "height": 225},
+        {"key": "open", "name": "Folded down", "label": "open murphy bed", "width": 175, "depth": 215, "height": 225}
+      ] },
+      { "key": "fluted-nightstand", "shape": "Box", "color": "#B8864B", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Fluted", "label": "fluted two-drawer nightstand", "width": 50, "depth": 40, "height": 58},
+        {"key": "round", "name": "Round fluted", "label": "round fluted nightstand", "width": 48, "depth": 48, "height": 56},
+        {"key": "cane", "name": "Cane", "label": "cane nightstand", "width": 50, "depth": 40, "height": 60}
+      ] },
+      { "key": "statement-dresser", "shape": "Box", "color": "#7A5C43", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Curved", "label": "curved dresser", "width": 150, "depth": 48, "height": 82},
+        {"key": "fluted", "name": "Fluted", "label": "fluted dresser", "width": 160, "depth": 48, "height": 80},
+        {"key": "cane", "name": "Cane", "label": "cane dresser", "width": 140, "depth": 45, "height": 85}
+      ] },
+      { "key": "armoire", "shape": "Box", "color": "#C9A27E", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched armoire", "width": 110, "depth": 55, "height": 205},
+        {"key": "glass", "name": "Reeded glass", "label": "reeded glass armoire", "width": 105, "depth": 50, "height": 200},
+        {"key": "cane", "name": "Cane", "label": "cane armoire", "width": 100, "depth": 52, "height": 190}
+      ] },
+      { "key": "clothes-rack", "shape": "Box", "color": "#2F2C2A", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched clothes rack", "width": 110, "depth": 45, "height": 175},
+        {"key": "double", "name": "Two rails", "label": "double clothes rack", "width": 130, "depth": 50, "height": 190},
+        {"key": "shoes", "name": "With shoe shelf", "label": "clothes rack with shoe shelf", "width": 120, "depth": 45, "height": 175}
+      ] },
+      { "key": "vanity", "shape": "Box", "color": "#F2F0EB", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Round mirror", "label": "vanity with round mirror", "width": 100, "depth": 45, "height": 145},
+        {"key": "hollywood", "name": "Hollywood", "label": "hollywood vanity", "width": 120, "depth": 45, "height": 155},
+        {"key": "folding", "name": "Folding mirror", "label": "vanity with folding mirror", "width": 110, "depth": 45, "height": 140}
+      ] },
+      { "key": "vanity-stool", "shape": "Chair", "color": "#D9B8B0", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Bouclé stool", "label": "vanity stool", "width": 45, "depth": 38, "height": 46},
+        {"key": "round", "name": "Skirted", "label": "skirted vanity stool", "width": 42, "depth": 42, "height": 48},
+        {"key": "bench", "name": "Tufted bench", "label": "tufted vanity bench", "width": 85, "depth": 38, "height": 48}
+      ] },
+      { "key": "standing-mirror", "shape": "Box", "color": "#C9A86A", "materials": "frame", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched standing mirror", "width": 70, "depth": 35, "height": 180},
+        {"key": "wavy", "name": "Wavy", "label": "wavy standing mirror", "width": 70, "depth": 35, "height": 170},
+        {"key": "oval", "name": "Oval cheval", "label": "oval cheval mirror", "width": 58, "depth": 45, "height": 165}
+      ] },
+      { "key": "curved-bench", "shape": "Box", "color": "#EDE6DA", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Curved", "label": "curved end-of-bed bench", "width": 140, "depth": 50, "height": 48},
+        {"key": "scroll", "name": "Scroll arm", "label": "scroll-arm bench", "width": 130, "depth": 45, "height": 68},
+        {"key": "channel", "name": "Channel tufted", "label": "channel-tufted bench", "width": 135, "depth": 42, "height": 46}
+      ] },
+      { "key": "curved-chair", "shape": "Sofa", "color": "#EDE6DA", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Barrel", "label": "barrel accent chair", "width": 75, "depth": 75, "height": 78},
+        {"key": "cloud", "name": "Cloud", "label": "cloud accent chair", "width": 90, "depth": 85, "height": 75},
+        {"key": "shell", "name": "Shell", "label": "shell accent chair", "width": 78, "depth": 76, "height": 88}
+      ] },
+      { "key": "travertine-table", "shape": "Cylinder", "color": "#D8C9B0", "materials": "table", "material": "travertine", "variants": [
+        {"key": "standard", "name": "Pedestal", "label": "pedestal side table", "width": 45, "depth": 45, "height": 55},
+        {"key": "block", "name": "Block", "label": "block side table", "width": 42, "depth": 42, "height": 48},
+        {"key": "mushroom", "name": "Mushroom", "label": "mushroom side table", "width": 50, "depth": 50, "height": 50}
+      ] },
+      { "key": "skirted-table", "shape": "Box", "color": "#C9B79C", "materials": "textile", "variants": [
+        {"key": "standard", "name": "Round", "label": "round skirted table", "width": 70, "depth": 70, "height": 72},
+        {"key": "desk", "name": "Desk", "label": "skirted writing table", "width": 110, "depth": 55, "height": 76},
+        {"key": "scallop", "name": "Scalloped", "label": "scalloped skirted table", "width": 90, "depth": 50, "height": 74}
+      ] },
+      { "key": "room-divider", "shape": "Box", "color": "#C49A6C", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched folding screen", "width": 180, "depth": 35, "height": 180},
+        {"key": "slatted", "name": "Slatted", "label": "slatted room divider", "width": 140, "depth": 30, "height": 190},
+        {"key": "rattan", "name": "Rattan", "label": "rattan folding screen", "width": 160, "depth": 35, "height": 180}
+      ] },
+      { "key": "pet-bed", "shape": "Box", "color": "#A8B89A", "materials": "textile", "variants": [
+        {"key": "standard", "name": "Bolster", "label": "pet bed", "width": 75, "depth": 60, "height": 25},
+        {"key": "raised", "name": "Mini sofa", "label": "pet sofa bed", "width": 80, "depth": 55, "height": 40},
+        {"key": "hood", "name": "With hood", "label": "pet bed with hood", "width": 60, "depth": 55, "height": 55}
       ] },
       { "key": "headboard-panel", "shape": "WallBox", "color": "#B89B7A", "materials": "wood", "variants": [
         {"key": "standard", "name": "Panel", "label": "headboard wall panel", "width": 200, "depth": 5, "height": 120, "elevation": 5},
@@ -464,7 +669,107 @@
         {"key": "standard", "name": "Trolley", "label": "kitchen trolley", "width": 60, "depth": 40, "height": 85},
         {"key": "butcher", "name": "Butcher block", "label": "butcher block kitchen trolley", "width": 80, "depth": 50, "height": 90},
         {"key": "slim", "name": "Slim", "label": "slim kitchen trolley", "width": 30, "depth": 40, "height": 85}
-      ], "decorations": ["fruit", "spices", "cookbooks", "fruit basket", "kettle"] }
+      ], "decorations": ["fruit", "spices", "cookbooks", "fruit basket", "kettle"] },
+      { "key": "furniture-island", "shape": "Box", "color": "#4F5D4E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Fluted", "label": "fluted stone-top island", "width": 220, "depth": 100, "height": 92},
+        {"key": "curved", "name": "Curved", "label": "curved kitchen island", "width": 200, "depth": 95, "height": 92},
+        {"key": "drawers", "name": "Drawers", "label": "furniture-style island", "width": 180, "depth": 90, "height": 92}
+      ] },
+      { "key": "vintage-prep-table", "shape": "Table", "color": "#9B744E", "materials": "table", "variants": [
+        {"key": "standard", "name": "Trestle", "label": "reclaimed prep table", "width": 180, "depth": 80, "height": 90},
+        {"key": "oak-legs", "name": "Oak legs", "label": "oak prep table", "width": 150, "depth": 75, "height": 90},
+        {"key": "stone", "name": "Stone", "label": "stone prep table", "width": 160, "depth": 85, "height": 90}
+      ] },
+      { "key": "color-fridge", "shape": "Box", "color": "#3F4F3F", "materials": "appliance", "variants": [
+        {"key": "standard", "name": "French door", "label": "color French-door fridge", "width": 91, "depth": 72, "height": 180},
+        {"key": "retro", "name": "Retro", "label": "retro color fridge", "width": 60, "depth": 66, "height": 155},
+        {"key": "panel", "name": "Panel", "label": "panel-ready fridge", "width": 75, "depth": 65, "height": 205}
+      ] },
+      { "key": "color-range", "shape": "Box", "color": "#6B2E2E", "materials": "appliance", "variants": [
+        {"key": "standard", "name": "Classic", "label": "color range cooker", "width": 100, "depth": 62, "height": 91},
+        {"key": "compact", "name": "Compact", "label": "compact color range", "width": 60, "depth": 62, "height": 90},
+        {"key": "wide", "name": "Wide", "label": "wide color range", "width": 120, "depth": 65, "height": 92}
+      ] },
+      { "key": "kitchen-wine-fridge", "shape": "Box", "color": "#2F2C2A", "materials": "appliance", "variants": [
+        {"key": "standard", "name": "Under counter", "label": "kitchen wine cooler", "width": 60, "depth": 58, "height": 85},
+        {"key": "tall", "name": "Tall", "label": "kitchen wine column", "width": 60, "depth": 60, "height": 195},
+        {"key": "slim", "name": "Slim", "label": "slim bottle cooler", "width": 30, "depth": 58, "height": 85}
+      ] },
+      { "key": "steam-oven-tower", "shape": "Box", "color": "#3B3632", "materials": "appliance", "variants": [
+        {"key": "standard", "name": "Range", "label": "steam oven range", "width": 75, "depth": 62, "height": 92},
+        {"key": "glass", "name": "Glass", "label": "glass-front steam cabinet", "width": 60, "depth": 58, "height": 140},
+        {"key": "double", "name": "Double", "label": "double-door steam tower", "width": 70, "depth": 60, "height": 200}
+      ] },
+      { "key": "coffee-station", "shape": "Box", "color": "#7A5C43", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Open", "label": "kitchen coffee station", "width": 120, "depth": 55, "height": 200},
+        {"key": "fluted", "name": "Fluted", "label": "fluted kitchen coffee bar", "width": 100, "depth": 50, "height": 190},
+        {"key": "cane", "name": "Cane", "label": "cane kitchen coffee bar", "width": 110, "depth": 50, "height": 195}
+      ] },
+      { "key": "larder-cabinet", "shape": "Box", "color": "#C9A27E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched larder cabinet", "width": 120, "depth": 60, "height": 220},
+        {"key": "glass", "name": "Glass", "label": "reeded larder cabinet", "width": 110, "depth": 58, "height": 215},
+        {"key": "slatted", "name": "Slatted", "label": "slatted larder cabinet", "width": 100, "depth": 58, "height": 210}
+      ] },
+      { "key": "kitchen-dresser", "shape": "Box", "color": "#4F5D4E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Open", "label": "kitchen dresser with plate rack", "width": 150, "depth": 48, "height": 210},
+        {"key": "cane", "name": "Cane", "label": "cane kitchen dresser", "width": 130, "depth": 45, "height": 200},
+        {"key": "slatted", "name": "Slatted", "label": "slatted kitchen dresser", "width": 140, "depth": 48, "height": 205}
+      ] },
+      { "key": "pantry-shelving", "shape": "Box", "color": "#B8864B", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Open", "label": "open pantry shelving", "width": 120, "depth": 40, "height": 210},
+        {"key": "arched", "name": "Arched", "label": "arched pantry shelving", "width": 100, "depth": 40, "height": 215},
+        {"key": "ladder", "name": "Ladder", "label": "kitchen ladder shelf", "width": 70, "depth": 42, "height": 190}
+      ] },
+      { "key": "butcher-cart", "shape": "Box", "color": "#B8864B", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Three tier", "label": "oak kitchen cart", "width": 80, "depth": 48, "height": 90},
+        {"key": "round", "name": "Round", "label": "round kitchen cart", "width": 55, "depth": 55, "height": 85},
+        {"key": "slim", "name": "Slim", "label": "slim gap cart", "width": 25, "depth": 55, "height": 90}
+      ] },
+      { "key": "kitchen-banquette", "shape": "Chair", "color": "#A8B89A", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Channel", "label": "channel-back kitchen banquette", "width": 180, "depth": 65, "height": 95},
+        {"key": "square", "name": "Square", "label": "cushioned kitchen settle", "width": 160, "depth": 62, "height": 98},
+        {"key": "spindle", "name": "Spindle", "label": "spindle kitchen settle", "width": 150, "depth": 58, "height": 100}
+      ] },
+      { "key": "kitchen-bistro-table", "shape": "Table", "color": "#D8C9B0", "materials": "table", "variants": [
+        {"key": "standard", "name": "Marble", "label": "marble bistro table", "width": 80, "depth": 80, "height": 74},
+        {"key": "fluted", "name": "Fluted", "label": "fluted bistro table", "width": 90, "depth": 90, "height": 75},
+        {"key": "oval", "name": "Oval", "label": "oval bistro table", "width": 120, "depth": 70, "height": 75}
+      ] },
+      { "key": "bistro-chair", "shape": "Chair", "color": "#C49A6C", "materials": "seat", "variants": [
+        {"key": "standard", "name": "Cane", "label": "cane bistro chair", "width": 45, "depth": 50, "height": 88},
+        {"key": "curved", "name": "Curved", "label": "curved bistro chair", "width": 52, "depth": 52, "height": 78},
+        {"key": "spindle", "name": "Spindle", "label": "spindle bistro chair", "width": 44, "depth": 48, "height": 90}
+      ] },
+      { "key": "saddle-stool", "shape": "Chair", "color": "#7A5C43", "materials": "seat", "variants": [
+        {"key": "standard", "name": "Oak", "label": "oak saddle stool", "width": 42, "depth": 34, "height": 66},
+        {"key": "fluted", "name": "Fluted", "label": "fluted counter stool", "width": 38, "depth": 38, "height": 65},
+        {"key": "swivel", "name": "Swivel", "label": "low-back swivel counter stool", "width": 48, "depth": 48, "height": 92}
+      ] },
+      { "key": "upholstered-bar-stool", "shape": "Chair", "color": "#EDE6DA", "materials": "seat", "variants": [
+        {"key": "standard", "name": "Channel", "label": "channel-back bar stool", "width": 48, "depth": 52, "height": 105},
+        {"key": "cane", "name": "Cane", "label": "cane-back bar stool", "width": 46, "depth": 50, "height": 108},
+        {"key": "curved", "name": "Curved", "label": "curved bouclé bar stool", "width": 52, "depth": 52, "height": 96}
+      ] },
+      { "key": "sorting-station", "shape": "Box", "color": "#3B3632", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Tilt-out", "label": "tilt-out recycling station", "width": 120, "depth": 42, "height": 90},
+        {"key": "double", "name": "Double", "label": "double recycling cabinet", "width": 80, "depth": 42, "height": 88},
+        {"key": "cane", "name": "Cane", "label": "cane produce bins", "width": 110, "depth": 40, "height": 65}
+      ] },
+      { "key": "pot-rack", "shape": "Box", "color": "#2F2C2A", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Open", "label": "standing baker's rack", "width": 100, "depth": 42, "height": 185},
+        {"key": "arched", "name": "Arched", "label": "arched baker's rack", "width": 90, "depth": 40, "height": 195},
+        {"key": "leaning", "name": "Leaning", "label": "leaning pan ladder", "width": 65, "depth": 40, "height": 180}
+      ] },
+      { "key": "kitchen-step-stool", "shape": "Box", "color": "#B8864B", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Fluted", "label": "fluted kitchen stool", "width": 35, "depth": 35, "height": 45},
+        {"key": "oak", "name": "Oak", "label": "oak milking stool", "width": 36, "depth": 36, "height": 45},
+        {"key": "stacked", "name": "Stacked", "label": "stacked kitchen step", "width": 42, "depth": 42, "height": 46}
+      ] },
+      { "key": "kitchen-statement-lamp", "shape": "Lamp", "color": "#C9785D", "materials": "lamp", "variants": [
+        {"key": "standard", "name": "Mushroom", "label": "kitchen mushroom floor lamp", "width": 45, "depth": 45, "height": 145},
+        {"key": "globe", "name": "Globe", "label": "kitchen globe floor lamp", "width": 35, "depth": 35, "height": 155},
+        {"key": "pleated", "name": "Pleated", "label": "kitchen pleated floor lamp", "width": 45, "depth": 45, "height": 160}
+      ] }
     ],
     "Bathroom": [
       { "key": "bathtub", "shape": "Rounded", "color": "#F4F1EA", "materials": "sanitary", "dressing": ["rolled towels", "candles"], "variants": [
@@ -541,7 +846,117 @@
         {"key": "standard", "name": "Shelf", "label": "bathroom shelf", "width": 60, "depth": 15, "height": 4, "elevation": 130},
         {"key": "ladder", "name": "Ladder", "label": "towel ladder", "width": 45, "depth": 10, "height": 160, "elevation": 2},
         {"key": "corner", "name": "Corner", "label": "corner bathroom shelf", "width": 30, "depth": 30, "height": 4, "elevation": 140}
-      ], "decorations": ["rolled towels", "toiletries", "small plants", "candles", "soap dish"] }
+      ], "decorations": ["rolled towels", "toiletries", "small plants", "candles", "soap dish"] },
+      { "key": "sculptural-tub", "shape": "Box", "color": "#F4F1EA", "materials": "sanitary", "variants": [
+        {"key": "standard", "name": "Oval", "label": "oval sculptural bathtub", "width": 175, "depth": 82, "height": 58},
+        {"key": "fluted", "name": "Fluted", "label": "fluted freestanding bathtub", "width": 170, "depth": 80, "height": 60},
+        {"key": "slipper", "name": "Slipper", "label": "slipper bathtub", "width": 168, "depth": 76, "height": 58}
+      ] },
+      { "key": "material-tub", "shape": "Box", "color": "#D8C9B0", "materials": "sanitary", "variants": [
+        {"key": "standard", "name": "Stone", "label": "travertine stone bathtub", "width": 180, "depth": 85, "height": 58},
+        {"key": "clawfoot", "name": "Clawfoot", "label": "clawfoot bathtub", "width": 170, "depth": 78, "height": 68},
+        {"key": "japanese", "name": "Japanese", "label": "Japanese soaking tub", "width": 120, "depth": 80, "height": 70}
+      ] },
+      { "key": "statement-basin", "shape": "Box", "color": "#D8C9B0", "materials": "sanitary", "variants": [
+        {"key": "standard", "name": "Pedestal", "label": "travertine pedestal basin", "width": 50, "depth": 45, "height": 88},
+        {"key": "fluted", "name": "Fluted", "label": "fluted pedestal basin", "width": 45, "depth": 45, "height": 88},
+        {"key": "monolith", "name": "Monolith", "label": "monolith stone basin", "width": 60, "depth": 48, "height": 88}
+      ] },
+      { "key": "washstand", "shape": "Box", "color": "#F4F1EA", "materials": "sanitary", "variants": [
+        {"key": "standard", "name": "Brass legs", "label": "brass washstand", "width": 80, "depth": 48, "height": 86},
+        {"key": "wide", "name": "Wide", "label": "wide console washstand", "width": 110, "depth": 50, "height": 86},
+        {"key": "compact", "name": "Compact", "label": "compact washstand", "width": 55, "depth": 40, "height": 86}
+      ] },
+      { "key": "furniture-vanity", "shape": "Box", "color": "#7A5C43", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Fluted", "label": "fluted wood vanity", "width": 110, "depth": 52, "height": 98},
+        {"key": "cane", "name": "Cane", "label": "cane vanity with basin", "width": 100, "depth": 50, "height": 98},
+        {"key": "curved", "name": "Curved", "label": "curved vanity with basin", "width": 120, "depth": 52, "height": 98}
+      ] },
+      { "key": "vintage-vanity", "shape": "Box", "color": "#4F5D4E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Dresser", "label": "dresser-style vanity", "width": 130, "depth": 52, "height": 98},
+        {"key": "slatted", "name": "Slatted", "label": "slatted oak vanity", "width": 90, "depth": 48, "height": 98},
+        {"key": "arched", "name": "Arched", "label": "arched-door vanity", "width": 105, "depth": 50, "height": 98}
+      ] },
+      { "key": "marble-vanity", "shape": "Box", "color": "#3B3632", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Marble top", "label": "marble-top bathroom console", "width": 140, "depth": 50, "height": 88},
+        {"key": "fluted-stone", "name": "Fluted stone", "label": "fluted marble-top cabinet", "width": 100, "depth": 48, "height": 88},
+        {"key": "cane-stone", "name": "Cane stone", "label": "cane marble-top cabinet", "width": 110, "depth": 48, "height": 88}
+      ] },
+      { "key": "smart-toilet", "shape": "Box", "color": "#F4F1EA", "materials": "sanitary", "variants": [
+        {"key": "standard", "name": "Smart", "label": "smart toilet", "width": 40, "depth": 68, "height": 50},
+        {"key": "tankless", "name": "Tankless", "label": "tankless toilet", "width": 38, "depth": 60, "height": 46},
+        {"key": "retro", "name": "Retro", "label": "retro toilet with tank", "width": 40, "depth": 70, "height": 80}
+      ] },
+      { "key": "home-sauna", "shape": "Box", "color": "#B8864B", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Two person", "label": "two-person home sauna", "width": 150, "depth": 120, "height": 205},
+        {"key": "solo", "name": "Solo", "label": "single infrared sauna", "width": 100, "depth": 100, "height": 195},
+        {"key": "family", "name": "Family", "label": "family sauna cabin", "width": 200, "depth": 160, "height": 210}
+      ] },
+      { "key": "linen-tower", "shape": "Box", "color": "#C9A27E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched linen tower", "width": 60, "depth": 40, "height": 200},
+        {"key": "fluted", "name": "Fluted", "label": "fluted linen tower", "width": 55, "depth": 38, "height": 190},
+        {"key": "glass", "name": "Glass", "label": "reeded glass linen cabinet", "width": 70, "depth": 38, "height": 180}
+      ] },
+      { "key": "bath-shelving", "shape": "Box", "color": "#2F2C2A", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Open", "label": "open towel shelving", "width": 70, "depth": 35, "height": 180},
+        {"key": "arched", "name": "Arched", "label": "arched bathroom shelving", "width": 65, "depth": 32, "height": 190},
+        {"key": "ladder", "name": "Ladder", "label": "leaning bathroom shelf", "width": 55, "depth": 38, "height": 175}
+      ] },
+      { "key": "towel-stand", "shape": "Box", "color": "#B8924F", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Ladder", "label": "brass towel ladder", "width": 55, "depth": 40, "height": 175},
+        {"key": "valet", "name": "Valet", "label": "standing towel valet", "width": 65, "depth": 30, "height": 100},
+        {"key": "tree", "name": "Tree", "label": "towel tree", "width": 45, "depth": 45, "height": 170}
+      ] },
+      { "key": "bath-bench", "shape": "Box", "color": "#B8864B", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Teak", "label": "teak bath bench", "width": 100, "depth": 38, "height": 45},
+        {"key": "fluted", "name": "Fluted", "label": "fluted bath stool", "width": 38, "depth": 38, "height": 45},
+        {"key": "storage", "name": "Storage", "label": "bath bench with storage", "width": 110, "depth": 40, "height": 48}
+      ] },
+      { "key": "bath-chair", "shape": "Chair", "color": "#EDE6DA", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Curved", "label": "terry cloth bathroom chair", "width": 60, "depth": 60, "height": 74},
+        {"key": "skirted", "name": "Skirted", "label": "skirted vanity chair", "width": 48, "depth": 50, "height": 78},
+        {"key": "cane", "name": "Cane", "label": "cane bathroom chair", "width": 46, "depth": 50, "height": 84}
+      ] },
+      { "key": "bath-side-table", "shape": "Cylinder", "color": "#D8C9B0", "materials": "table", "variants": [
+        {"key": "standard", "name": "Pedestal", "label": "bathside pedestal table", "width": 35, "depth": 35, "height": 55},
+        {"key": "fluted", "name": "Fluted", "label": "fluted bathside table", "width": 38, "depth": 38, "height": 52},
+        {"key": "teak", "name": "Teak", "label": "teak bathside table", "width": 42, "depth": 42, "height": 50}
+      ] },
+      { "key": "bath-hampers", "shape": "Box", "color": "#A9785B", "materials": "basket", "variants": [
+        {"key": "standard", "name": "Cane", "label": "cane double hamper", "width": 80, "depth": 38, "height": 62},
+        {"key": "linen", "name": "Linen", "label": "linen triple sorter", "width": 120, "depth": 40, "height": 68},
+        {"key": "tilt", "name": "Tilt", "label": "tilt-out hamper cabinet", "width": 60, "depth": 35, "height": 80}
+      ] },
+      { "key": "bath-cart", "shape": "Box", "color": "#B8924F", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Round", "label": "round bath cart", "width": 42, "depth": 42, "height": 75},
+        {"key": "slim", "name": "Slim", "label": "slim bathroom trolley", "width": 40, "depth": 25, "height": 85},
+        {"key": "low", "name": "Low", "label": "low towel trolley", "width": 60, "depth": 35, "height": 65}
+      ] },
+      { "key": "bath-mirror", "shape": "Box", "color": "#B8924F", "materials": "frame", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched bathroom floor mirror", "width": 70, "depth": 35, "height": 185},
+        {"key": "round", "name": "Round", "label": "round bathroom stand mirror", "width": 60, "depth": 35, "height": 165},
+        {"key": "leaner", "name": "Leaner", "label": "leaning bathroom mirror", "width": 80, "depth": 35, "height": 180}
+      ] },
+      { "key": "bath-pouf", "shape": "Box", "color": "#D8CBB5", "materials": "textile", "variants": [
+        {"key": "standard", "name": "Skirted", "label": "terry skirted pouf", "width": 48, "depth": 48, "height": 44},
+        {"key": "mushroom", "name": "Mushroom", "label": "mushroom bath pouf", "width": 45, "depth": 45, "height": 42},
+        {"key": "pebble", "name": "Pebble", "label": "pebble bath pouf", "width": 60, "depth": 45, "height": 38}
+      ] },
+      { "key": "bath-lamp", "shape": "Lamp", "color": "#E8DCC4", "materials": "lamp", "variants": [
+        {"key": "standard", "name": "Globe", "label": "bathroom globe lamp", "width": 32, "depth": 32, "height": 150},
+        {"key": "mushroom", "name": "Mushroom", "label": "bathroom mushroom lamp", "width": 40, "depth": 40, "height": 130},
+        {"key": "pleated", "name": "Pleated", "label": "bathroom pleated lamp", "width": 42, "depth": 42, "height": 150}
+      ] },
+      { "key": "drying-cabinet", "shape": "Box", "color": "#F4F1EA", "materials": "appliance", "variants": [
+        {"key": "standard", "name": "Glass", "label": "towel warming cabinet", "width": 60, "depth": 50, "height": 160},
+        {"key": "stack", "name": "Stack", "label": "compact stacked bathroom laundry", "width": 60, "depth": 60, "height": 175},
+        {"key": "steamer", "name": "Steamer", "label": "bathroom garment steamer cabinet", "width": 45, "depth": 58, "height": 185}
+      ] },
+      { "key": "bath-storage-bench", "shape": "Box", "color": "#4F5D4E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Low", "label": "low bathroom sideboard", "width": 140, "depth": 40, "height": 75},
+        {"key": "open", "name": "Open", "label": "open-front bathroom console", "width": 120, "depth": 40, "height": 80},
+        {"key": "hutch", "name": "Hutch", "label": "bathroom hutch", "width": 110, "depth": 42, "height": 200}
+      ] }
     ],
     "DiningRoom": [
       { "key": "dining-table", "shape": "Table", "color": "#B8864B", "materials": "table", "dressing": ["vase with flowers", "candlesticks", "table runner"], "variants": [
@@ -618,6 +1033,106 @@
         {"key": "standard", "name": "Plant stand", "label": "plant on a stand", "width": 40, "depth": 40, "height": 110},
         {"key": "tiered", "name": "Tiered", "label": "tiered plant stand", "width": 60, "depth": 35, "height": 90},
         {"key": "pedestal", "name": "Pedestal", "label": "plant on a pedestal", "width": 35, "depth": 35, "height": 100}
+      ] },
+      { "key": "pedestal-dining-table", "shape": "Table", "color": "#D8C9B0", "materials": "table", "variants": [
+        {"key": "standard", "name": "Stone pedestal", "label": "stone pedestal dining table", "width": 130, "depth": 130, "height": 76},
+        {"key": "oval-fluted", "name": "Oval fluted", "label": "oval fluted dining table", "width": 220, "depth": 110, "height": 76},
+        {"key": "drum", "name": "Drum", "label": "drum-base dining table", "width": 140, "depth": 140, "height": 75}
+      ] },
+      { "key": "slab-dining-table", "shape": "Table", "color": "#7A5C43", "materials": "table", "variants": [
+        {"key": "standard", "name": "Oak slabs", "label": "oak slab dining table", "width": 220, "depth": 100, "height": 76},
+        {"key": "arches", "name": "Arches", "label": "arch-base dining table", "width": 200, "depth": 100, "height": 76},
+        {"key": "cross", "name": "Cross", "label": "cross-base dining table", "width": 180, "depth": 100, "height": 76}
+      ] },
+      { "key": "farmer-dining-table", "shape": "Table", "color": "#9B744E", "materials": "table", "variants": [
+        {"key": "standard", "name": "Trestle", "label": "reclaimed trestle dining table", "width": 240, "depth": 100, "height": 76},
+        {"key": "oval-legs", "name": "Oval legs", "label": "oval four-leg dining table", "width": 190, "depth": 100, "height": 75},
+        {"key": "round-trestle", "name": "Round trestle", "label": "round trestle dining table", "width": 120, "depth": 120, "height": 75}
+      ] },
+      { "key": "curved-dining-chair", "shape": "Chair", "color": "#EDE6DA", "materials": "seat", "variants": [
+        {"key": "standard", "name": "Curved", "label": "curved-back dining chair", "width": 58, "depth": 58, "height": 80},
+        {"key": "arched", "name": "Arched", "label": "arched-back dining chair", "width": 52, "depth": 56, "height": 92},
+        {"key": "channel", "name": "Channel", "label": "channel-back dining chair", "width": 54, "depth": 58, "height": 88}
+      ] },
+      { "key": "cane-dining-chair", "shape": "Chair", "color": "#C49A6C", "materials": "seat", "variants": [
+        {"key": "standard", "name": "Cane", "label": "cane dining chair", "width": 48, "depth": 54, "height": 88},
+        {"key": "spindle", "name": "Spindle", "label": "spindle dining chair", "width": 46, "depth": 52, "height": 92},
+        {"key": "cane-arms", "name": "Cane arms", "label": "cane carver chair", "width": 58, "depth": 58, "height": 88}
+      ] },
+      { "key": "skirted-dining-chair", "shape": "Chair", "color": "#D8CBB5", "materials": "seat", "variants": [
+        {"key": "standard", "name": "Skirted", "label": "skirted dining chair", "width": 54, "depth": 58, "height": 94},
+        {"key": "arched", "name": "Arched", "label": "arched skirted dining chair", "width": 54, "depth": 58, "height": 98},
+        {"key": "host", "name": "Host", "label": "skirted host chair", "width": 64, "depth": 64, "height": 96}
+      ] },
+      { "key": "swivel-dining-chair", "shape": "Chair", "color": "#A9785B", "materials": "seat", "variants": [
+        {"key": "standard", "name": "Swivel", "label": "swivel dining chair", "width": 58, "depth": 58, "height": 84},
+        {"key": "drum", "name": "Drum", "label": "drum-base dining chair", "width": 60, "depth": 60, "height": 80},
+        {"key": "padded", "name": "Padded", "label": "padded swivel dining chair", "width": 60, "depth": 60, "height": 88}
+      ] },
+      { "key": "upholstered-dining-bench", "shape": "Chair", "color": "#B9A58E", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Channel", "label": "channel-back dining bench", "width": 160, "depth": 60, "height": 88},
+        {"key": "backless", "name": "Backless", "label": "backless upholstered dining bench", "width": 150, "depth": 42, "height": 46},
+        {"key": "settee", "name": "Settee", "label": "curved dining settee", "width": 170, "depth": 68, "height": 90}
+      ] },
+      { "key": "storage-banquette", "shape": "Box", "color": "#A8B89A", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Slab", "label": "storage banquette", "width": 180, "depth": 55, "height": 50},
+        {"key": "fluted", "name": "Fluted", "label": "fluted banquette", "width": 200, "depth": 55, "height": 50},
+        {"key": "drawers", "name": "Drawers", "label": "banquette with drawers", "width": 160, "depth": 55, "height": 50}
+      ] },
+      { "key": "display-hutch", "shape": "Box", "color": "#4F5D4E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Open hutch", "label": "open dining hutch", "width": 140, "depth": 48, "height": 210},
+        {"key": "cane-hutch", "name": "Cane hutch", "label": "cane dining hutch", "width": 130, "depth": 48, "height": 205},
+        {"key": "fluted-hutch", "name": "Fluted hutch", "label": "fluted dining hutch", "width": 150, "depth": 48, "height": 215}
+      ] },
+      { "key": "arched-china-cabinet", "shape": "Box", "color": "#F2F0EB", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Glass arch", "label": "arched china cabinet", "width": 110, "depth": 45, "height": 215},
+        {"key": "arched-doors", "name": "Arched doors", "label": "arched-door pantry cabinet", "width": 120, "depth": 48, "height": 200},
+        {"key": "slim-glass", "name": "Slim glass", "label": "slim china cabinet", "width": 80, "depth": 40, "height": 200}
+      ] },
+      { "key": "statement-buffet", "shape": "Box", "color": "#5B4636", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Slatted", "label": "slatted dining buffet", "width": 200, "depth": 48, "height": 82},
+        {"key": "stone-top", "name": "Stone top", "label": "stone-top dining buffet", "width": 180, "depth": 48, "height": 88},
+        {"key": "curved", "name": "Curved", "label": "curved dining buffet", "width": 190, "depth": 50, "height": 80}
+      ] },
+      { "key": "wine-storage", "shape": "Box", "color": "#2F2C2A", "materials": "appliance", "variants": [
+        {"key": "standard", "name": "Wine fridge", "label": "freestanding wine fridge", "width": 60, "depth": 58, "height": 130},
+        {"key": "low", "name": "Low", "label": "under-counter wine fridge", "width": 60, "depth": 58, "height": 85},
+        {"key": "tall", "name": "Tall", "label": "tall wine tower", "width": 60, "depth": 60, "height": 190}
+      ] },
+      { "key": "dining-bar-cart", "shape": "Box", "color": "#B8924F", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Round", "label": "round dining bar cart", "width": 60, "depth": 60, "height": 82},
+        {"key": "two-tier", "name": "Two tier", "label": "brass dining bar cart", "width": 85, "depth": 45, "height": 86},
+        {"key": "tall", "name": "Tall", "label": "tall dining serving cart", "width": 70, "depth": 40, "height": 100}
+      ] },
+      { "key": "dining-coffee-station", "shape": "Box", "color": "#C9A27E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Open", "label": "dining coffee station", "width": 110, "depth": 48, "height": 180},
+        {"key": "cane", "name": "Cane", "label": "cane coffee station", "width": 100, "depth": 45, "height": 175},
+        {"key": "slatted", "name": "Slatted", "label": "slatted coffee station", "width": 120, "depth": 48, "height": 185}
+      ] },
+      { "key": "round-breakfast-table", "shape": "Table", "color": "#F2F0EB", "materials": "table", "variants": [
+        {"key": "standard", "name": "Tulip", "label": "tulip breakfast table", "width": 100, "depth": 100, "height": 74},
+        {"key": "fluted", "name": "Fluted", "label": "fluted breakfast table", "width": 90, "depth": 90, "height": 74},
+        {"key": "oak", "name": "Oak", "label": "oak breakfast table", "width": 95, "depth": 95, "height": 75}
+      ] },
+      { "key": "dining-stool", "shape": "Chair", "color": "#B8864B", "materials": "seat", "variants": [
+        {"key": "standard", "name": "Fluted", "label": "fluted dining stool", "width": 38, "depth": 38, "height": 46},
+        {"key": "oak", "name": "Oak", "label": "oak dining stool", "width": 38, "depth": 38, "height": 46},
+        {"key": "skirted", "name": "Skirted", "label": "skirted dining stool", "width": 42, "depth": 42, "height": 48}
+      ] },
+      { "key": "dining-lamp", "shape": "Lamp", "color": "#E8DCC4", "materials": "lamp", "variants": [
+        {"key": "standard", "name": "Pleated", "label": "pleated dining floor lamp", "width": 55, "depth": 55, "height": 170},
+        {"key": "dome", "name": "Dome", "label": "dome dining floor lamp", "width": 65, "depth": 65, "height": 180},
+        {"key": "globe", "name": "Globe", "label": "opal dining floor lamp", "width": 40, "depth": 40, "height": 165}
+      ] },
+      { "key": "dining-mirror", "shape": "Box", "color": "#B8924F", "materials": "frame", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched dining mirror", "width": 100, "depth": 40, "height": 190},
+        {"key": "wide", "name": "Wide", "label": "wide dining mirror", "width": 160, "depth": 40, "height": 170},
+        {"key": "round", "name": "Round", "label": "round dining mirror", "width": 90, "depth": 40, "height": 170}
+      ] },
+      { "key": "dining-shelving", "shape": "Box", "color": "#9B744E", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Grid", "label": "dining display shelving", "width": 180, "depth": 38, "height": 200},
+        {"key": "arched", "name": "Arched", "label": "arched dining shelving", "width": 110, "depth": 38, "height": 215},
+        {"key": "low", "name": "Low", "label": "low dining shelving", "width": 160, "depth": 38, "height": 95}
       ] }
     ],
     "HomeOffice": [
@@ -705,6 +1220,106 @@
         {"key": "standard", "name": "Screen", "label": "folding room divider screen", "width": 150, "depth": 4, "height": 170},
         {"key": "shelving", "name": "Open shelving", "label": "open shelving room divider", "width": 120, "depth": 35, "height": 180},
         {"key": "plants", "name": "Planter", "label": "planter room divider", "width": 120, "depth": 40, "height": 120}
+      ] },
+      { "key": "curved-desk", "shape": "Table", "color": "#7A5C43", "materials": "table", "variants": [
+        {"key": "standard", "name": "Oval", "label": "oval pedestal desk", "width": 160, "depth": 80, "height": 75},
+        {"key": "slab", "name": "Slab", "label": "slab-leg executive desk", "width": 180, "depth": 85, "height": 76},
+        {"key": "arched", "name": "Arched", "label": "arch-base desk", "width": 150, "depth": 75, "height": 75}
+      ] },
+      { "key": "artisan-desk", "shape": "Table", "color": "#9B744E", "materials": "table", "variants": [
+        {"key": "standard", "name": "Trestle", "label": "trestle writing desk", "width": 140, "depth": 70, "height": 75},
+        {"key": "oak", "name": "Oak", "label": "solid oak desk", "width": 130, "depth": 65, "height": 75},
+        {"key": "fluted", "name": "Fluted", "label": "fluted round work table", "width": 120, "depth": 120, "height": 75}
+      ] },
+      { "key": "storage-desk-credenza", "shape": "Box", "color": "#5B4636", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Slatted", "label": "slatted office credenza", "width": 180, "depth": 45, "height": 74},
+        {"key": "fluted", "name": "Fluted", "label": "fluted office credenza", "width": 160, "depth": 45, "height": 75},
+        {"key": "curved", "name": "Curved", "label": "curved office credenza", "width": 190, "depth": 48, "height": 74}
+      ] },
+      { "key": "hidden-office", "shape": "Box", "color": "#F4F1EA", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Cabinet", "label": "hidden office cabinet", "width": 120, "depth": 60, "height": 200},
+        {"key": "arched", "name": "Arched", "label": "arched office armoire", "width": 110, "depth": 58, "height": 210},
+        {"key": "cane", "name": "Cane", "label": "cane office armoire", "width": 115, "depth": 58, "height": 195}
+      ] },
+      { "key": "focus-booth", "shape": "Box", "color": "#A8B89A", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Solo", "label": "solo focus booth", "width": 110, "depth": 100, "height": 220},
+        {"key": "duo", "name": "Duo", "label": "two-person work pod", "width": 200, "depth": 120, "height": 225},
+        {"key": "phone", "name": "Phone", "label": "phone call booth", "width": 95, "depth": 90, "height": 215}
+      ] },
+      { "key": "ergonomic-chair", "shape": "Chair", "color": "#3B3632", "materials": "office", "variants": [
+        {"key": "standard", "name": "Task", "label": "upholstered ergonomic task chair", "width": 64, "depth": 64, "height": 105},
+        {"key": "channel", "name": "Channel", "label": "channel-back office chair", "width": 62, "depth": 64, "height": 100},
+        {"key": "curved", "name": "Curved", "label": "curved bouclé desk chair", "width": 60, "depth": 60, "height": 82}
+      ] },
+      { "key": "artisan-office-chair", "shape": "Chair", "color": "#C49A6C", "materials": "seat", "variants": [
+        {"key": "standard", "name": "Cane", "label": "cane desk chair", "width": 54, "depth": 56, "height": 86},
+        {"key": "spindle", "name": "Spindle", "label": "spindle desk chair", "width": 48, "depth": 52, "height": 92},
+        {"key": "saddle", "name": "Saddle", "label": "saddle office stool", "width": 42, "depth": 36, "height": 58}
+      ] },
+      { "key": "office-lounge", "shape": "Chair", "color": "#A9785B", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched reading lounge chair", "width": 80, "depth": 85, "height": 92},
+        {"key": "barrel", "name": "Barrel", "label": "office barrel chair", "width": 75, "depth": 75, "height": 78},
+        {"key": "channel", "name": "Channel", "label": "office channel lounge chair", "width": 78, "depth": 82, "height": 84}
+      ] },
+      { "key": "office-loveseat", "shape": "Sofa", "color": "#B9A58E", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Low", "label": "low office loveseat", "width": 160, "depth": 85, "height": 72},
+        {"key": "arched", "name": "Arched", "label": "arched office loveseat", "width": 155, "depth": 82, "height": 86},
+        {"key": "skirted", "name": "Skirted", "label": "skirted office loveseat", "width": 165, "depth": 88, "height": 84}
+      ] },
+      { "key": "office-shelving-wall", "shape": "Box", "color": "#4F5D4E", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Grid", "label": "office library shelving", "width": 220, "depth": 38, "height": 230},
+        {"key": "arched", "name": "Arched", "label": "arched office bookcase", "width": 110, "depth": 38, "height": 220},
+        {"key": "ladder", "name": "Ladder", "label": "office ladder bookshelf", "width": 80, "depth": 45, "height": 200}
+      ] },
+      { "key": "office-glass-cabinet", "shape": "Box", "color": "#2F2C2A", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Glass", "label": "reeded glass office cabinet", "width": 110, "depth": 42, "height": 180},
+        {"key": "low", "name": "Low", "label": "low glass office cabinet", "width": 160, "depth": 42, "height": 90},
+        {"key": "hutch", "name": "Hutch", "label": "office hutch cabinet", "width": 140, "depth": 48, "height": 210}
+      ] },
+      { "key": "office-drawers", "shape": "Box", "color": "#B8864B", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Fluted", "label": "fluted drawer pedestal", "width": 45, "depth": 55, "height": 62},
+        {"key": "flat-file", "name": "Flat file", "label": "wide flat-file cabinet", "width": 120, "depth": 75, "height": 90},
+        {"key": "open", "name": "Open", "label": "open office organizer", "width": 90, "depth": 40, "height": 90}
+      ] },
+      { "key": "office-coffee", "shape": "Box", "color": "#7A5C43", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Coffee", "label": "office coffee bar", "width": 110, "depth": 48, "height": 175},
+        {"key": "fluted", "name": "Fluted", "label": "fluted office coffee bar", "width": 100, "depth": 48, "height": 180},
+        {"key": "slatted", "name": "Slatted", "label": "slatted office coffee bar", "width": 120, "depth": 48, "height": 185}
+      ] },
+      { "key": "office-window-seat", "shape": "Box", "color": "#D8CBB5", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Storage", "label": "office storage bench", "width": 140, "depth": 45, "height": 48},
+        {"key": "slatted", "name": "Slatted", "label": "slatted office bench", "width": 160, "depth": 45, "height": 46},
+        {"key": "open", "name": "Open", "label": "open office bench", "width": 120, "depth": 40, "height": 46}
+      ] },
+      { "key": "office-trolley", "shape": "Box", "color": "#2F2C2A", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Printer", "label": "printer trolley", "width": 60, "depth": 45, "height": 70},
+        {"key": "file", "name": "File", "label": "rolling file trolley", "width": 40, "depth": 35, "height": 75},
+        {"key": "round", "name": "Round", "label": "round supply trolley", "width": 45, "depth": 45, "height": 78}
+      ] },
+      { "key": "office-coat-stand", "shape": "Box", "color": "#5B4636", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Tree", "label": "office coat tree", "width": 50, "depth": 50, "height": 180},
+        {"key": "valet", "name": "Valet", "label": "office valet stand", "width": 55, "depth": 35, "height": 120},
+        {"key": "rail", "name": "Rail", "label": "office clothes rail", "width": 100, "depth": 45, "height": 170}
+      ] },
+      { "key": "office-side-table", "shape": "Table", "color": "#D8C9B0", "materials": "table", "variants": [
+        {"key": "standard", "name": "Drum", "label": "office drum side table", "width": 50, "depth": 50, "height": 50},
+        {"key": "pedestal", "name": "Pedestal", "label": "office pedestal table", "width": 70, "depth": 70, "height": 68},
+        {"key": "cross", "name": "Cross", "label": "office cross-base table", "width": 100, "depth": 60, "height": 45}
+      ] },
+      { "key": "office-lamp", "shape": "Lamp", "color": "#4F5D4E", "materials": "lamp", "variants": [
+        {"key": "standard", "name": "Dome", "label": "office dome floor lamp", "width": 50, "depth": 50, "height": 155},
+        {"key": "drum", "name": "Drum", "label": "office drum floor lamp", "width": 42, "depth": 42, "height": 160},
+        {"key": "stacked", "name": "Stacked", "label": "office stacked floor lamp", "width": 38, "depth": 38, "height": 145}
+      ] },
+      { "key": "office-pouf", "shape": "Box", "color": "#C9785D", "materials": "textile", "variants": [
+        {"key": "standard", "name": "Fluted", "label": "office fluted ottoman", "width": 60, "depth": 60, "height": 42},
+        {"key": "stacked", "name": "Stacked", "label": "office stacked pouf", "width": 55, "depth": 55, "height": 45},
+        {"key": "pebble", "name": "Pebble", "label": "office pebble pouf", "width": 75, "depth": 55, "height": 38}
+      ] },
+      { "key": "office-mirror", "shape": "Box", "color": "#B8924F", "materials": "frame", "variants": [
+        {"key": "standard", "name": "Arched", "label": "office arched mirror", "width": 75, "depth": 35, "height": 185},
+        {"key": "leaner", "name": "Leaner", "label": "office leaning mirror", "width": 90, "depth": 35, "height": 190},
+        {"key": "round", "name": "Round", "label": "office round mirror", "width": 65, "depth": 35, "height": 165}
       ] }
     ],
     "KidsRoom": [
@@ -792,6 +1407,116 @@
         {"key": "standard", "name": "Wall stickers", "label": "playful wall stickers", "width": 150, "depth": 1, "height": 100, "elevation": 80},
         {"key": "growth-chart", "name": "Growth chart", "label": "wooden growth chart", "width": 30, "depth": 2, "height": 150, "elevation": 20},
         {"key": "mural", "name": "Mural", "label": "wall mural", "width": 200, "depth": 1, "height": 150, "elevation": 40}
+      ] },
+      { "key": "house-bed", "shape": "Bed", "color": "#EDE6DA", "materials": "bed", "variants": [
+        {"key": "standard", "name": "House", "label": "house frame bed", "width": 100, "depth": 200, "height": 165},
+        {"key": "floor", "name": "Floor", "label": "Montessori floor bed", "width": 95, "depth": 195, "height": 50},
+        {"key": "wide-house", "name": "Wide house", "label": "double house bed", "width": 140, "depth": 205, "height": 180}
+      ] },
+      { "key": "statement-kid-bed", "shape": "Bed", "color": "#D9B8B0", "materials": "bed", "variants": [
+        {"key": "standard", "name": "Scalloped", "label": "scalloped kids' bed", "width": 100, "depth": 200, "height": 110},
+        {"key": "arched", "name": "Arched", "label": "arched kids' bed", "width": 100, "depth": 200, "height": 115},
+        {"key": "teen", "name": "Teen", "label": "scalloped teen bed", "width": 140, "depth": 210, "height": 120}
+      ] },
+      { "key": "grow-bunk", "shape": "Bed", "color": "#A8B89A", "materials": "bed", "variants": [
+        {"key": "standard", "name": "Classic", "label": "solid wood bunk bed", "width": 105, "depth": 200, "height": 170},
+        {"key": "low", "name": "Low", "label": "low bunk bed", "width": 100, "depth": 195, "height": 145},
+        {"key": "wide", "name": "Wide", "label": "wide bunk bed", "width": 140, "depth": 205, "height": 180}
+      ] },
+      { "key": "play-teepee", "shape": "Box", "color": "#D8CBB5", "materials": "textile", "variants": [
+        {"key": "standard", "name": "Teepee", "label": "linen play teepee", "width": 120, "depth": 120, "height": 160},
+        {"key": "canopy", "name": "Canopy", "label": "reading canopy tent", "width": 110, "depth": 110, "height": 175},
+        {"key": "mini", "name": "Mini", "label": "mini play teepee", "width": 90, "depth": 90, "height": 120}
+      ] },
+      { "key": "climber", "shape": "Box", "color": "#B8864B", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Arch", "label": "wooden climbing arch", "width": 130, "depth": 55, "height": 70},
+        {"key": "tall", "name": "Tall", "label": "tall climbing arch", "width": 140, "depth": 60, "height": 100},
+        {"key": "mini", "name": "Mini", "label": "toddler climbing arch", "width": 100, "depth": 45, "height": 50}
+      ] },
+      { "key": "play-kitchen", "shape": "Box", "color": "#A8B89A", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Classic", "label": "wooden play kitchen", "width": 80, "depth": 35, "height": 100},
+        {"key": "wide", "name": "Wide", "label": "wide play kitchen", "width": 110, "depth": 38, "height": 105},
+        {"key": "compact", "name": "Compact", "label": "compact play kitchen", "width": 60, "depth": 30, "height": 90}
+      ] },
+      { "key": "ball-pit", "shape": "Box", "color": "#D9B8B0", "materials": "textile", "variants": [
+        {"key": "standard", "name": "Round", "label": "soft ball pit", "width": 110, "depth": 110, "height": 38},
+        {"key": "oval", "name": "Oval", "label": "oval ball pit", "width": 140, "depth": 95, "height": 35},
+        {"key": "small", "name": "Small", "label": "small ball pit", "width": 90, "depth": 90, "height": 32}
+      ] },
+      { "key": "mini-armchair", "shape": "Chair", "color": "#EDE6DA", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Bouclé", "label": "mini bouclé armchair", "width": 52, "depth": 52, "height": 58},
+        {"key": "skirted", "name": "Skirted", "label": "mini skirted armchair", "width": 55, "depth": 52, "height": 60},
+        {"key": "arched", "name": "Arched", "label": "mini arched armchair", "width": 54, "depth": 50, "height": 62}
+      ] },
+      { "key": "mini-sofa", "shape": "Sofa", "color": "#C9785D", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Modular", "label": "kids' modular play sofa", "width": 140, "depth": 65, "height": 50},
+        {"key": "channel", "name": "Channel", "label": "kids' channel sofa", "width": 120, "depth": 58, "height": 55},
+        {"key": "on-legs", "name": "On legs", "label": "kids' loveseat on legs", "width": 110, "depth": 55, "height": 58}
+      ] },
+      { "key": "kids-stool", "shape": "Box", "color": "#C9785D", "materials": "textile", "variants": [
+        {"key": "standard", "name": "Mushroom", "label": "mushroom kids' stool", "width": 38, "depth": 38, "height": 34},
+        {"key": "fluted", "name": "Fluted", "label": "fluted kids' stool", "width": 32, "depth": 32, "height": 32},
+        {"key": "stacked", "name": "Stacked", "label": "stacking kids' pouf", "width": 40, "depth": 40, "height": 36}
+      ] },
+      { "key": "kids-rocker", "shape": "Chair", "color": "#B8864B", "materials": "seat", "variants": [
+        {"key": "standard", "name": "Spindle", "label": "kids' spindle rocker", "width": 42, "depth": 58, "height": 66},
+        {"key": "cane", "name": "Cane", "label": "kids' cane rocker", "width": 42, "depth": 58, "height": 64},
+        {"key": "padded", "name": "Padded", "label": "kids' padded rocker", "width": 46, "depth": 60, "height": 64}
+      ] },
+      { "key": "kids-craft-table", "shape": "Table", "color": "#B8864B", "materials": "table", "variants": [
+        {"key": "standard", "name": "Round", "label": "round craft table", "width": 80, "depth": 80, "height": 52},
+        {"key": "oval", "name": "Oval", "label": "oval craft table", "width": 110, "depth": 65, "height": 52},
+        {"key": "trestle", "name": "Trestle", "label": "trestle craft table", "width": 120, "depth": 60, "height": 54}
+      ] },
+      { "key": "kids-craft-chair", "shape": "Chair", "color": "#A8B89A", "materials": "seat", "variants": [
+        {"key": "standard", "name": "Curved", "label": "kids' curved chair", "width": 36, "depth": 36, "height": 55},
+        {"key": "spindle", "name": "Spindle", "label": "kids' spindle chair", "width": 32, "depth": 34, "height": 58},
+        {"key": "stool", "name": "Stool", "label": "kids' craft stool", "width": 32, "depth": 32, "height": 32}
+      ] },
+      { "key": "grow-desk", "shape": "Table", "color": "#C9A27E", "materials": "table", "variants": [
+        {"key": "standard", "name": "Slab", "label": "kids' homework desk", "width": 110, "depth": 55, "height": 68},
+        {"key": "arched", "name": "Arched", "label": "kids' arch desk", "width": 100, "depth": 55, "height": 66},
+        {"key": "oak", "name": "Oak", "label": "extendable study table", "width": 140, "depth": 60, "height": 72}
+      ] },
+      { "key": "house-bookcase", "shape": "Box", "color": "#D9B8B0", "materials": "wood", "variants": [
+        {"key": "standard", "name": "House", "label": "house-shaped bookcase", "width": 90, "depth": 30, "height": 140},
+        {"key": "arched", "name": "Arched", "label": "kids' arched bookcase", "width": 80, "depth": 30, "height": 130},
+        {"key": "ladder", "name": "Ladder", "label": "kids' ladder shelf", "width": 60, "depth": 35, "height": 120}
+      ] },
+      { "key": "kids-cubby", "shape": "Box", "color": "#F4F1EA", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Open", "label": "open toy cubby", "width": 140, "depth": 38, "height": 80},
+        {"key": "bench", "name": "Bench", "label": "toy storage bench", "width": 120, "depth": 42, "height": 46},
+        {"key": "cane", "name": "Cane", "label": "cane kids' dresser", "width": 100, "depth": 42, "height": 85}
+      ] },
+      { "key": "kids-wardrobe-modular", "shape": "Box", "color": "#C9A27E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched kids' wardrobe", "width": 100, "depth": 50, "height": 170},
+        {"key": "fluted", "name": "Fluted", "label": "fluted kids' wardrobe", "width": 110, "depth": 50, "height": 180},
+        {"key": "slatted", "name": "Slatted", "label": "slatted kids' wardrobe", "width": 120, "depth": 50, "height": 175}
+      ] },
+      { "key": "kids-rail", "shape": "Box", "color": "#B8864B", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Rail", "label": "kids' dress-up rail", "width": 80, "depth": 35, "height": 110},
+        {"key": "tree", "name": "Tree", "label": "kids' coat tree", "width": 42, "depth": 42, "height": 120},
+        {"key": "valet", "name": "Valet", "label": "kids' outfit stand", "width": 60, "depth": 30, "height": 100}
+      ] },
+      { "key": "kids-mirror", "shape": "Box", "color": "#D9B8B0", "materials": "frame", "variants": [
+        {"key": "standard", "name": "Arched", "label": "kids' arched mirror", "width": 55, "depth": 30, "height": 130},
+        {"key": "round", "name": "Round", "label": "kids' round mirror", "width": 50, "depth": 30, "height": 120},
+        {"key": "long", "name": "Long", "label": "kids' activity mirror", "width": 110, "depth": 30, "height": 80}
+      ] },
+      { "key": "kids-bins", "shape": "Box", "color": "#A9785B", "materials": "basket", "variants": [
+        {"key": "standard", "name": "Cane", "label": "cane toy baskets", "width": 120, "depth": 38, "height": 42},
+        {"key": "linen", "name": "Linen", "label": "linen toy bins", "width": 90, "depth": 38, "height": 40},
+        {"key": "tilt", "name": "Tilt", "label": "tilt-out toy cabinet", "width": 120, "depth": 35, "height": 70}
+      ] },
+      { "key": "kids-cart", "shape": "Box", "color": "#A8B89A", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Art", "label": "art supply cart", "width": 45, "depth": 35, "height": 72},
+        {"key": "round", "name": "Round", "label": "round book trolley", "width": 45, "depth": 45, "height": 60},
+        {"key": "tall", "name": "Tall", "label": "tall craft trolley", "width": 50, "depth": 35, "height": 90}
+      ] },
+      { "key": "kids-lamp", "shape": "Lamp", "color": "#C9785D", "materials": "lamp", "variants": [
+        {"key": "standard", "name": "Mushroom", "label": "kids' mushroom lamp", "width": 42, "depth": 42, "height": 110},
+        {"key": "globe", "name": "Globe", "label": "kids' moon lamp", "width": 34, "depth": 34, "height": 120},
+        {"key": "stacked", "name": "Stacked", "label": "kids' bubble lamp", "width": 36, "depth": 36, "height": 115}
       ] }
     ],
     "Hallway": [
@@ -824,6 +1549,106 @@
         {"key": "standard", "name": "Runner", "label": "runner rug", "width": 80, "depth": 250, "height": 1},
         {"key": "long", "name": "Long runner", "label": "long runner rug", "width": 80, "depth": 350, "height": 1},
         {"key": "mat", "name": "Door mat", "label": "door mat", "width": 90, "depth": 60, "height": 1}
+      ] },
+      { "key": "slim-console", "shape": "Table", "color": "#7A5C43", "materials": "table", "variants": [
+        {"key": "standard", "name": "Slab", "label": "slab-leg entry console", "width": 140, "depth": 38, "height": 82},
+        {"key": "arched", "name": "Arched", "label": "arch-base entry console", "width": 130, "depth": 36, "height": 82},
+        {"key": "trestle", "name": "Trestle", "label": "trestle entry console", "width": 150, "depth": 40, "height": 80}
+      ] },
+      { "key": "round-entry-table", "shape": "Table", "color": "#D8C9B0", "materials": "table", "variants": [
+        {"key": "standard", "name": "Pedestal", "label": "pedestal entry table", "width": 100, "depth": 100, "height": 78},
+        {"key": "fluted", "name": "Fluted", "label": "fluted entry table", "width": 90, "depth": 90, "height": 78},
+        {"key": "drum", "name": "Drum", "label": "drum entry table", "width": 95, "depth": 95, "height": 76}
+      ] },
+      { "key": "entry-cabinet", "shape": "Box", "color": "#4F5D4E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Fluted", "label": "fluted entry cabinet", "width": 120, "depth": 38, "height": 88},
+        {"key": "cane", "name": "Cane", "label": "cane entry cabinet", "width": 110, "depth": 38, "height": 90},
+        {"key": "curved", "name": "Curved", "label": "curved entry cabinet", "width": 140, "depth": 40, "height": 85}
+      ] },
+      { "key": "entry-hutch", "shape": "Box", "color": "#C9A27E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched entry armoire", "width": 110, "depth": 45, "height": 215},
+        {"key": "slatted", "name": "Slatted", "label": "slatted entry wardrobe", "width": 140, "depth": 45, "height": 220},
+        {"key": "hutch", "name": "Hutch", "label": "entry hutch with shelves", "width": 120, "depth": 42, "height": 210}
+      ] },
+      { "key": "mudroom-bench", "shape": "Box", "color": "#A8B89A", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Cushioned", "label": "mudroom bench with cabinets", "width": 140, "depth": 42, "height": 48},
+        {"key": "cubbies", "name": "Cubbies", "label": "mudroom bench with cubbies", "width": 130, "depth": 40, "height": 46},
+        {"key": "fluted", "name": "Fluted", "label": "fluted mudroom bench", "width": 120, "depth": 40, "height": 48}
+      ] },
+      { "key": "entry-settee", "shape": "Chair", "color": "#EDE6DA", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Channel", "label": "channel-back entry settee", "width": 140, "depth": 60, "height": 88},
+        {"key": "spindle", "name": "Spindle", "label": "spindle entry bench", "width": 130, "depth": 48, "height": 92},
+        {"key": "skirted", "name": "Skirted", "label": "skirted entry settee", "width": 135, "depth": 60, "height": 86}
+      ] },
+      { "key": "entry-chair", "shape": "Chair", "color": "#B9A58E", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Slipper", "label": "entry slipper chair", "width": 58, "depth": 66, "height": 82},
+        {"key": "cane", "name": "Cane", "label": "cane hall chair", "width": 48, "depth": 52, "height": 90},
+        {"key": "barrel", "name": "Barrel", "label": "entry barrel chair", "width": 70, "depth": 70, "height": 76}
+      ] },
+      { "key": "entry-pouf", "shape": "Box", "color": "#C9785D", "materials": "textile", "variants": [
+        {"key": "standard", "name": "Skirted", "label": "skirted entry footstool", "width": 55, "depth": 55, "height": 44},
+        {"key": "fluted", "name": "Fluted", "label": "fluted entry stool", "width": 40, "depth": 40, "height": 45},
+        {"key": "pebble", "name": "Pebble", "label": "pebble entry pouf", "width": 80, "depth": 50, "height": 40}
+      ] },
+      { "key": "entry-mirror", "shape": "Box", "color": "#B8924F", "materials": "frame", "variants": [
+        {"key": "standard", "name": "Arched", "label": "oversized entry mirror", "width": 95, "depth": 38, "height": 200},
+        {"key": "round", "name": "Round", "label": "round entry stand mirror", "width": 75, "depth": 38, "height": 170},
+        {"key": "leaner", "name": "Leaner", "label": "wide entry leaner mirror", "width": 120, "depth": 38, "height": 190}
+      ] },
+      { "key": "entry-coat-tree", "shape": "Box", "color": "#2F2C2A", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Tree", "label": "sculptural coat tree", "width": 55, "depth": 55, "height": 185},
+        {"key": "rail", "name": "Rail", "label": "entry wardrobe rail", "width": 120, "depth": 45, "height": 175},
+        {"key": "valet", "name": "Valet", "label": "entry valet stand", "width": 75, "depth": 35, "height": 150}
+      ] },
+      { "key": "entry-shoe-storage", "shape": "Box", "color": "#B8864B", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Tilt double", "label": "double tilt-out shoe cabinet", "width": 100, "depth": 25, "height": 110},
+        {"key": "tilt-triple", "name": "Tilt triple", "label": "triple tilt-out shoe cabinet", "width": 150, "depth": 25, "height": 105},
+        {"key": "slatted", "name": "Slatted", "label": "slatted shoe cabinet", "width": 120, "depth": 35, "height": 95}
+      ] },
+      { "key": "entry-shoe-shelf", "shape": "Box", "color": "#9B744E", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Open", "label": "open shoe display", "width": 100, "depth": 35, "height": 110},
+        {"key": "arched", "name": "Arched", "label": "arched shoe display", "width": 90, "depth": 35, "height": 160},
+        {"key": "ladder", "name": "Ladder", "label": "shoe ladder", "width": 65, "depth": 38, "height": 150}
+      ] },
+      { "key": "entry-baskets", "shape": "Box", "color": "#A9785B", "materials": "basket", "variants": [
+        {"key": "standard", "name": "Cane", "label": "cane entry baskets", "width": 100, "depth": 38, "height": 48},
+        {"key": "linen", "name": "Linen", "label": "linen entry baskets", "width": 120, "depth": 38, "height": 45},
+        {"key": "tall", "name": "Tall", "label": "tall cane umbrella bin", "width": 32, "depth": 32, "height": 58}
+      ] },
+      { "key": "entry-lamp", "shape": "Lamp", "color": "#E8DCC4", "materials": "lamp", "variants": [
+        {"key": "standard", "name": "Pleated", "label": "entry pleated floor lamp", "width": 45, "depth": 45, "height": 155},
+        {"key": "mushroom", "name": "Mushroom", "label": "entry mushroom floor lamp", "width": 45, "depth": 45, "height": 135},
+        {"key": "drum", "name": "Drum", "label": "entry drum floor lamp", "width": 40, "depth": 40, "height": 150}
+      ] },
+      { "key": "entry-pet-station", "shape": "Box", "color": "#A8B89A", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Bench", "label": "pet station bench", "width": 110, "depth": 45, "height": 50},
+        {"key": "cabinet", "name": "Cabinet", "label": "pet supply cabinet", "width": 80, "depth": 42, "height": 95},
+        {"key": "wash", "name": "Wash", "label": "dog wash station", "width": 120, "depth": 70, "height": 100}
+      ] },
+      { "key": "entry-cart", "shape": "Box", "color": "#B8924F", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Round", "label": "round entry drop cart", "width": 45, "depth": 45, "height": 75},
+        {"key": "parcel", "name": "Parcel", "label": "parcel trolley", "width": 70, "depth": 42, "height": 80},
+        {"key": "slim", "name": "Slim", "label": "slim entry trolley", "width": 55, "depth": 25, "height": 85}
+      ] },
+      { "key": "entry-screen-shelf", "shape": "Box", "color": "#5B4636", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Open", "label": "open entry divider shelving", "width": 140, "depth": 35, "height": 200},
+        {"key": "arched", "name": "Arched", "label": "arched entry divider", "width": 110, "depth": 32, "height": 210},
+        {"key": "low", "name": "Low", "label": "low entry divider", "width": 150, "depth": 35, "height": 95}
+      ] },
+      { "key": "entry-side-table", "shape": "Cylinder", "color": "#5B4636", "materials": "table", "variants": [
+        {"key": "standard", "name": "Pedestal", "label": "entry drink pedestal", "width": 35, "depth": 35, "height": 60},
+        {"key": "fluted", "name": "Fluted", "label": "entry fluted side table", "width": 42, "depth": 42, "height": 55},
+        {"key": "drum", "name": "Drum", "label": "entry drum side table", "width": 48, "depth": 48, "height": 50}
+      ] },
+      { "key": "entry-desk", "shape": "Table", "color": "#9B744E", "materials": "table", "variants": [
+        {"key": "standard", "name": "Writing", "label": "entry writing table", "width": 110, "depth": 50, "height": 75},
+        {"key": "demilune", "name": "Demilune", "label": "oval entry table", "width": 120, "depth": 45, "height": 78},
+        {"key": "cross", "name": "Cross", "label": "cross-base entry table", "width": 110, "depth": 48, "height": 76}
+      ] },
+      { "key": "entry-open-bench", "shape": "Box", "color": "#9B744E", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Cane", "label": "cane hallway window seat", "width": 150, "depth": 42, "height": 48},
+        {"key": "slatted", "name": "Slatted", "label": "slatted hallway bench cabinet", "width": 140, "depth": 40, "height": 46},
+        {"key": "drawers", "name": "Drawers", "label": "hallway bench with drawers", "width": 130, "depth": 42, "height": 48}
       ] }
     ],
     "Laundry": [
@@ -846,7 +1671,112 @@
         {"key": "standard", "name": "Open shelving", "label": "open laundry shelving", "width": 80, "depth": 35, "height": 180},
         {"key": "wide", "name": "Wide shelving", "label": "wide open laundry shelving", "width": 120, "depth": 35, "height": 180},
         {"key": "low", "name": "Low shelving", "label": "low open shelving", "width": 80, "depth": 35, "height": 90}
-      ], "decorations": ["baskets", "detergent bottles", "folded towels", "storage boxes", "plant"] }
+      ], "decorations": ["baskets", "detergent bottles", "folded towels", "storage boxes", "plant"] },
+      { "key": "folding-station", "shape": "Box", "color": "#A8B89A", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Stone top", "label": "stone-top folding station", "width": 200, "depth": 65, "height": 92},
+        {"key": "open", "name": "Open", "label": "open folding station", "width": 160, "depth": 60, "height": 92},
+        {"key": "fluted", "name": "Fluted", "label": "fluted folding station", "width": 180, "depth": 62, "height": 92}
+      ] },
+      { "key": "color-washer", "shape": "Box", "color": "#3F4F3F", "materials": "appliance", "variants": [
+        {"key": "standard", "name": "Standard", "label": "color washing machine", "width": 60, "depth": 62, "height": 85},
+        {"key": "chocolate", "name": "Compact", "label": "compact color washing machine", "width": 60, "depth": 62, "height": 85},
+        {"key": "large", "name": "Large", "label": "large-drum washing machine", "width": 69, "depth": 70, "height": 100}
+      ] },
+      { "key": "color-stack", "shape": "Box", "color": "#D8CBB5", "materials": "appliance", "variants": [
+        {"key": "standard", "name": "Standard", "label": "color stacked laundry pair", "width": 60, "depth": 65, "height": 175},
+        {"key": "graphite", "name": "Tall", "label": "tall stacked laundry pair", "width": 60, "depth": 65, "height": 178},
+        {"key": "wide", "name": "Wide", "label": "wide stacked laundry pair", "width": 69, "depth": 72, "height": 195}
+      ] },
+      { "key": "garment-care", "shape": "Box", "color": "#2F2C2A", "materials": "appliance", "variants": [
+        {"key": "standard", "name": "Mirror", "label": "mirror garment care cabinet", "width": 45, "depth": 58, "height": 185},
+        {"key": "wide", "name": "Wide", "label": "wide garment care cabinet", "width": 60, "depth": 60, "height": 196},
+        {"key": "drying", "name": "Drying", "label": "heated drying cabinet", "width": 60, "depth": 60, "height": 185}
+      ] },
+      { "key": "cane-drying-cabinet", "shape": "Box", "color": "#C9A27E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Cane", "label": "cane-front drying cabinet", "width": 90, "depth": 60, "height": 200},
+        {"key": "slatted", "name": "Slatted", "label": "louvered laundry cabinet", "width": 100, "depth": 60, "height": 210},
+        {"key": "arched", "name": "Arched", "label": "arched laundry cabinet", "width": 110, "depth": 60, "height": 215}
+      ] },
+      { "key": "laundry-hutch", "shape": "Box", "color": "#4F5D4E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Open", "label": "laundry hutch", "width": 150, "depth": 55, "height": 215},
+        {"key": "cane", "name": "Cane", "label": "cane laundry hutch", "width": 130, "depth": 55, "height": 210},
+        {"key": "fluted", "name": "Fluted", "label": "fluted laundry hutch", "width": 140, "depth": 55, "height": 212}
+      ] },
+      { "key": "laundry-basin-cabinet", "shape": "Box", "color": "#F4F1EA", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Square", "label": "square-sink laundry cabinet", "width": 80, "depth": 55, "height": 100},
+        {"key": "slatted", "name": "Slatted", "label": "slatted laundry sink cabinet", "width": 100, "depth": 58, "height": 100},
+        {"key": "cane", "name": "Cane", "label": "cane laundry sink cabinet", "width": 90, "depth": 55, "height": 100}
+      ] },
+      { "key": "laundry-sink-stand", "shape": "Box", "color": "#F4F1EA", "materials": "sanitary", "variants": [
+        {"key": "standard", "name": "Legs", "label": "laundry trough on legs", "width": 100, "depth": 50, "height": 90},
+        {"key": "pedestal", "name": "Pedestal", "label": "laundry pedestal sink", "width": 55, "depth": 48, "height": 90},
+        {"key": "block", "name": "Block", "label": "concrete laundry sink", "width": 80, "depth": 55, "height": 90}
+      ] },
+      { "key": "sorter-cabinet", "shape": "Box", "color": "#B8864B", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Tilt double", "label": "double tilt-out sorter", "width": 100, "depth": 40, "height": 90},
+        {"key": "tilt-triple", "name": "Tilt triple", "label": "triple tilt-out sorter", "width": 150, "depth": 40, "height": 90},
+        {"key": "pull-out", "name": "Pull-out", "label": "slatted sorter cabinet", "width": 120, "depth": 50, "height": 90}
+      ] },
+      { "key": "laundry-hampers", "shape": "Box", "color": "#A9785B", "materials": "basket", "variants": [
+        {"key": "standard", "name": "Cane", "label": "cane laundry trio", "width": 130, "depth": 42, "height": 65},
+        {"key": "linen", "name": "Linen", "label": "linen laundry pair", "width": 90, "depth": 42, "height": 68},
+        {"key": "tall", "name": "Tall", "label": "tall cane hamper", "width": 48, "depth": 42, "height": 78}
+      ] },
+      { "key": "laundry-shelving-units", "shape": "Box", "color": "#9B744E", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Open", "label": "oak laundry shelving", "width": 130, "depth": 42, "height": 200},
+        {"key": "arched", "name": "Arched", "label": "arched supply shelving", "width": 90, "depth": 38, "height": 200},
+        {"key": "ladder", "name": "Ladder", "label": "laundry ladder shelf", "width": 70, "depth": 42, "height": 185}
+      ] },
+      { "key": "laundry-trolley", "shape": "Box", "color": "#B8924F", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Three tier", "label": "brass laundry trolley", "width": 65, "depth": 42, "height": 88},
+        {"key": "gap", "name": "Gap", "label": "slim gap laundry trolley", "width": 20, "depth": 60, "height": 90},
+        {"key": "round", "name": "Round", "label": "round peg trolley", "width": 45, "depth": 45, "height": 80}
+      ] },
+      { "key": "drying-airers", "shape": "Box", "color": "#2F2C2A", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Flat", "label": "wide drying airer", "width": 180, "depth": 60, "height": 100},
+        {"key": "ladder", "name": "Ladder", "label": "leaning drying ladder", "width": 65, "depth": 55, "height": 180},
+        {"key": "tree", "name": "Tree", "label": "drying tree", "width": 80, "depth": 80, "height": 175}
+      ] },
+      { "key": "laundry-rails", "shape": "Box", "color": "#B8924F", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Rail", "label": "freestanding hanging rail", "width": 130, "depth": 48, "height": 175},
+        {"key": "valet", "name": "Valet", "label": "pressing valet", "width": 75, "depth": 40, "height": 130},
+        {"key": "low-airer", "name": "Low airer", "label": "low sweater airer", "width": 110, "depth": 70, "height": 75}
+      ] },
+      { "key": "ironing-station", "shape": "Box", "color": "#D8CBB5", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Drawers", "label": "ironing station with drawers", "width": 140, "depth": 48, "height": 90},
+        {"key": "cane", "name": "Cane", "label": "cane ironing station", "width": 130, "depth": 45, "height": 90},
+        {"key": "open", "name": "Open", "label": "open ironing station", "width": 120, "depth": 45, "height": 88}
+      ] },
+      { "key": "laundry-bench", "shape": "Box", "color": "#B8864B", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Oak", "label": "oak laundry bench", "width": 110, "depth": 38, "height": 45},
+        {"key": "storage", "name": "Storage", "label": "laundry bench with storage", "width": 120, "depth": 42, "height": 48},
+        {"key": "stool", "name": "Stool", "label": "laundry folding stool", "width": 38, "depth": 38, "height": 48}
+      ] },
+      { "key": "laundry-work-table", "shape": "Table", "color": "#D8C9B0", "materials": "table", "variants": [
+        {"key": "standard", "name": "Stone", "label": "stone sorting table", "width": 160, "depth": 75, "height": 90},
+        {"key": "trestle", "name": "Trestle", "label": "trestle folding table", "width": 180, "depth": 75, "height": 90},
+        {"key": "oak", "name": "Oak", "label": "oak utility table", "width": 130, "depth": 65, "height": 90}
+      ] },
+      { "key": "laundry-pet-wash", "shape": "Box", "color": "#A8B89A", "materials": "sanitary", "variants": [
+        {"key": "standard", "name": "Stone", "label": "stone pet wash tub", "width": 110, "depth": 65, "height": 55},
+        {"key": "oval", "name": "Oval", "label": "oval pet wash tub", "width": 100, "depth": 60, "height": 50},
+        {"key": "wood", "name": "Wood", "label": "wooden pet wash tub", "width": 95, "depth": 60, "height": 52}
+      ] },
+      { "key": "laundry-pet-bed", "shape": "Box", "color": "#C9785D", "materials": "textile", "variants": [
+        {"key": "standard", "name": "Cushion", "label": "utility room pet cushion", "width": 80, "depth": 60, "height": 20},
+        {"key": "skirted", "name": "Skirted", "label": "utility room pet ottoman", "width": 65, "depth": 65, "height": 38},
+        {"key": "stacked", "name": "Stacked", "label": "utility room pet perch", "width": 55, "depth": 55, "height": 55}
+      ] },
+      { "key": "laundry-mirror", "shape": "Box", "color": "#B8924F", "materials": "frame", "variants": [
+        {"key": "standard", "name": "Arched", "label": "laundry arched mirror", "width": 60, "depth": 30, "height": 170},
+        {"key": "leaner", "name": "Leaner", "label": "laundry leaning mirror", "width": 70, "depth": 30, "height": 175},
+        {"key": "round", "name": "Round", "label": "laundry round mirror", "width": 55, "depth": 30, "height": 160}
+      ] },
+      { "key": "laundry-lamp", "shape": "Lamp", "color": "#4F5D4E", "materials": "lamp", "variants": [
+        {"key": "standard", "name": "Dome", "label": "laundry dome lamp", "width": 45, "depth": 45, "height": 155},
+        {"key": "globe", "name": "Globe", "label": "laundry globe lamp", "width": 32, "depth": 32, "height": 150},
+        {"key": "drum", "name": "Drum", "label": "laundry drum lamp", "width": 38, "depth": 38, "height": 150}
+      ] }
     ],
     "WalkInCloset": [
       { "key": "hanging-rail", "shape": "Box", "color": "#F4F1EA", "materials": "cabinet", "dressing": ["hanging clothes", "folded sweaters"], "variants": [
@@ -863,7 +1793,107 @@
         {"key": "standard", "name": "Shoe shelving", "label": "shoe shelving", "width": 90, "depth": 35, "height": 120},
         {"key": "tall", "name": "Tall", "label": "tall shoe shelving", "width": 90, "depth": 35, "height": 220},
         {"key": "low", "name": "Low", "label": "low shoe shelving", "width": 120, "depth": 35, "height": 45}
-      ], "decorations": ["shoes", "boots", "handbags", "sneakers", "shoe boxes"] }
+      ], "decorations": ["shoes", "boots", "handbags", "sneakers", "shoe boxes"] },
+      { "key": "glass-wardrobe", "shape": "Box", "color": "#4A3B30", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Bronze glass", "label": "bronze glass wardrobe", "width": 200, "depth": 60, "height": 230},
+        {"key": "narrow", "name": "Narrow", "label": "narrow glass wardrobe", "width": 100, "depth": 60, "height": 230},
+        {"key": "arched", "name": "Arched", "label": "arched glass wardrobe", "width": 140, "depth": 60, "height": 235}
+      ] },
+      { "key": "handleless-wardrobe", "shape": "Box", "color": "#D8CBB5", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Fluted", "label": "fluted wardrobe wall", "width": 240, "depth": 60, "height": 240},
+        {"key": "slatted", "name": "Slatted", "label": "slatted wardrobe wall", "width": 220, "depth": 60, "height": 240},
+        {"key": "cane", "name": "Cane", "label": "cane wardrobe wall", "width": 200, "depth": 58, "height": 225}
+      ] },
+      { "key": "open-wardrobe-system", "shape": "Box", "color": "#9B744E", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Grid", "label": "open oak wardrobe system", "width": 220, "depth": 55, "height": 230},
+        {"key": "arched", "name": "Arched", "label": "arched open wardrobe", "width": 140, "depth": 50, "height": 230},
+        {"key": "narrow", "name": "Narrow", "label": "narrow open wardrobe", "width": 90, "depth": 50, "height": 225}
+      ] },
+      { "key": "curved-closet-island", "shape": "Box", "color": "#7A5C43", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Curved", "label": "curved closet island", "width": 160, "depth": 80, "height": 92},
+        {"key": "fluted", "name": "Fluted", "label": "fluted closet island", "width": 140, "depth": 75, "height": 92},
+        {"key": "glass", "name": "Glass", "label": "glass-front closet island", "width": 150, "depth": 75, "height": 90}
+      ] },
+      { "key": "accessory-chest", "shape": "Box", "color": "#C9A27E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Tall", "label": "tall accessory chest", "width": 60, "depth": 45, "height": 135},
+        {"key": "fluted", "name": "Fluted", "label": "fluted lingerie chest", "width": 55, "depth": 42, "height": 125},
+        {"key": "wide", "name": "Wide", "label": "wide accessory dresser", "width": 160, "depth": 50, "height": 82}
+      ] },
+      { "key": "closet-display", "shape": "Box", "color": "#2F2C2A", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Handbags", "label": "handbag display shelving", "width": 120, "depth": 38, "height": 210},
+        {"key": "arched", "name": "Arched", "label": "arched handbag display", "width": 90, "depth": 38, "height": 205},
+        {"key": "low", "name": "Low", "label": "low sneaker display", "width": 160, "depth": 38, "height": 100}
+      ] },
+      { "key": "closet-shoe-cabinet", "shape": "Box", "color": "#F4F1EA", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Glass", "label": "glass shoe cabinet", "width": 100, "depth": 38, "height": 200},
+        {"key": "tilt", "name": "Tilt", "label": "closet tilt-out shoe cabinet", "width": 120, "depth": 28, "height": 120},
+        {"key": "slatted", "name": "Slatted", "label": "closet slatted shoe cabinet", "width": 140, "depth": 38, "height": 110}
+      ] },
+      { "key": "closet-vanity", "shape": "Box", "color": "#D9B8B0", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Fluted", "label": "closet fluted vanity", "width": 130, "depth": 50, "height": 80},
+        {"key": "curved", "name": "Curved", "label": "closet curved vanity", "width": 140, "depth": 52, "height": 78},
+        {"key": "open", "name": "Open", "label": "closet open vanity", "width": 120, "depth": 48, "height": 78}
+      ] },
+      { "key": "closet-ottoman", "shape": "Box", "color": "#EDE6DA", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Fluted", "label": "closet fluted ottoman", "width": 70, "depth": 70, "height": 44},
+        {"key": "skirted", "name": "Skirted", "label": "closet skirted ottoman", "width": 65, "depth": 65, "height": 45},
+        {"key": "pebble", "name": "Pebble", "label": "closet pebble ottoman", "width": 100, "depth": 60, "height": 40}
+      ] },
+      { "key": "closet-bench", "shape": "Chair", "color": "#B9A58E", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "On legs", "label": "closet dressing bench", "width": 130, "depth": 45, "height": 46},
+        {"key": "skirted", "name": "Skirted", "label": "closet skirted bench", "width": 120, "depth": 48, "height": 48},
+        {"key": "storage", "name": "Storage", "label": "closet storage bench", "width": 140, "depth": 45, "height": 48}
+      ] },
+      { "key": "closet-chair", "shape": "Chair", "color": "#D9B8B0", "materials": "upholstery", "variants": [
+        {"key": "standard", "name": "Slipper", "label": "closet slipper chair", "width": 58, "depth": 66, "height": 82},
+        {"key": "swivel", "name": "Swivel", "label": "closet swivel chair", "width": 64, "depth": 64, "height": 80},
+        {"key": "arched", "name": "Arched", "label": "closet arched chair", "width": 66, "depth": 70, "height": 88}
+      ] },
+      { "key": "closet-mirror", "shape": "Box", "color": "#B8924F", "materials": "frame", "variants": [
+        {"key": "standard", "name": "Arched", "label": "closet arched mirror", "width": 100, "depth": 40, "height": 215},
+        {"key": "leaner", "name": "Leaner", "label": "closet wide mirror", "width": 140, "depth": 40, "height": 210},
+        {"key": "round", "name": "Round", "label": "closet round mirror", "width": 80, "depth": 40, "height": 175}
+      ] },
+      { "key": "closet-valet", "shape": "Box", "color": "#5B4636", "materials": "wood", "variants": [
+        {"key": "standard", "name": "Valet", "label": "suit valet stand", "width": 55, "depth": 35, "height": 115},
+        {"key": "tree", "name": "Tree", "label": "closet accessory tree", "width": 48, "depth": 48, "height": 175},
+        {"key": "rail", "name": "Rail", "label": "outfit planning rail", "width": 110, "depth": 42, "height": 170}
+      ] },
+      { "key": "closet-care", "shape": "Box", "color": "#3B3632", "materials": "appliance", "variants": [
+        {"key": "standard", "name": "Mirror", "label": "closet garment steamer", "width": 45, "depth": 58, "height": 190},
+        {"key": "drying", "name": "Drying", "label": "closet airing cabinet", "width": 70, "depth": 60, "height": 195},
+        {"key": "stack", "name": "Stack", "label": "closet laundry pair", "width": 60, "depth": 65, "height": 178}
+      ] },
+      { "key": "closet-hampers", "shape": "Box", "color": "#A9785B", "materials": "basket", "variants": [
+        {"key": "standard", "name": "Cane", "label": "closet cane hampers", "width": 90, "depth": 38, "height": 62},
+        {"key": "linen", "name": "Linen", "label": "closet linen hampers", "width": 120, "depth": 40, "height": 65},
+        {"key": "tilt", "name": "Tilt", "label": "closet tilt-out hamper", "width": 55, "depth": 38, "height": 85}
+      ] },
+      { "key": "closet-cart", "shape": "Box", "color": "#B8924F", "materials": "metal", "variants": [
+        {"key": "standard", "name": "Jewelry", "label": "jewelry trolley", "width": 60, "depth": 40, "height": 80},
+        {"key": "round", "name": "Round", "label": "round perfume trolley", "width": 45, "depth": 45, "height": 75},
+        {"key": "tall", "name": "Tall", "label": "tall accessory trolley", "width": 50, "depth": 35, "height": 105}
+      ] },
+      { "key": "closet-bar", "shape": "Box", "color": "#6B2E2E", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Coffee", "label": "closet coffee corner", "width": 100, "depth": 48, "height": 170},
+        {"key": "hutch", "name": "Hutch", "label": "closet hutch cabinet", "width": 130, "depth": 48, "height": 220},
+        {"key": "stone", "name": "Stone", "label": "closet packing station", "width": 150, "depth": 60, "height": 92}
+      ] },
+      { "key": "closet-table", "shape": "Table", "color": "#D8C9B0", "materials": "table", "variants": [
+        {"key": "standard", "name": "Pedestal", "label": "closet pedestal table", "width": 60, "depth": 60, "height": 65},
+        {"key": "oval", "name": "Oval", "label": "closet oval folding table", "width": 120, "depth": 60, "height": 85},
+        {"key": "fluted", "name": "Fluted", "label": "closet fluted side table", "width": 45, "depth": 45, "height": 55}
+      ] },
+      { "key": "closet-lamp", "shape": "Lamp", "color": "#E8DCC4", "materials": "lamp", "variants": [
+        {"key": "standard", "name": "Pleated", "label": "closet pleated lamp", "width": 45, "depth": 45, "height": 155},
+        {"key": "globe", "name": "Globe", "label": "closet globe lamp", "width": 34, "depth": 34, "height": 160},
+        {"key": "stacked", "name": "Stacked", "label": "closet stacked lamp", "width": 38, "depth": 38, "height": 150}
+      ] },
+      { "key": "closet-luggage-storage", "shape": "Box", "color": "#A8B89A", "materials": "cabinet", "variants": [
+        {"key": "standard", "name": "Arched", "label": "arched luggage cabinet", "width": 120, "depth": 55, "height": 210},
+        {"key": "open", "name": "Open", "label": "open luggage shelving", "width": 130, "depth": 55, "height": 200},
+        {"key": "low", "name": "Low", "label": "low luggage bench", "width": 140, "depth": 50, "height": 50}
+      ] }
     ]
   },
   "borrows": {

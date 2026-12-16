@@ -10,7 +10,12 @@
     "Bohemian": "bohemian",
     "Transitional": "transitional",
     "Rustic": "rustic",
-    "Glam": "glam"
+    "Glam": "glam",
+    "OrganicModern": "organic modern",
+    "Japandi": "japandi",
+    "QuietLuxury": "quiet luxury",
+    "ArtDeco": "art deco",
+    "NewHeritage": "new heritage"
   },
   "pieceStyles": {
     "BenchSeat": "bench seat, slim arms",
