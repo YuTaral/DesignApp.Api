@@ -230,7 +230,8 @@ public static partial class Constants
             ("terracotta", "#B5543C"), ("brick red", "#8C3B2E"), ("red", "#C0392B"), ("pink", "#E8B4B8"), ("blush", "#E9CFC7"),
             ("mustard", "#D9A93A"), ("yellow", "#F2D46B"), ("sage green", "#A8B89A"), ("olive", "#7D8B6A"), ("forest green", "#4F6B3A"),
             ("green", "#5B9A5B"), ("teal", "#3E7C7B"), ("light blue", "#9DB4C0"), ("blue", "#4A78A8"), ("slate blue", "#4A6274"),
-            ("navy", "#2E4057"), ("lavender", "#B8A9C9"), ("plum", "#6E5A7E"),
+            ("navy", "#2E4057"), ("lavender", "#B8A9C9"), ("plum", "#6E5A7E"), ("burgundy", "#6B2E2E"), ("dark green", "#3F4F3F"),
+            ("dusty pink", "#D9B8B0"),
         ];
 
         /// <summary>

@@ -228,6 +228,30 @@ public class PlanTests
     }
 
     [Fact]
+    public void The_prompt_names_new_colors_style_trims_and_the_details_photos_lose()
+    {
+        var plan = NewPlan(width: 8);
+        var range = new PlanItem("color range cooker", ItemShape.Box, 100, 40, 100, 62, 91, 0, HexColor.Parse("#6B2E2E"), style: "ArtDeco");
+        var fridge = new PlanItem("color French-door fridge", ItemShape.Box, 250, 40, 91, 72, 180, 0, HexColor.Parse("#3F4F3F"));
+        var armoire = new PlanItem("arched entry armoire", ItemShape.Box, 400, 40, 110, 45, 215, 0, HexColor.Parse("#C9A27E"), style: "ArtDeco");
+        var sofa = new PlanItem("curved barrel sofa", ItemShape.Sofa, 560, 60, 220, 110, 76, 0, HexColor.Parse("#D9B8B0"));
+        var station = new PlanItem("stone-top folding station", ItemShape.Box, 700, 40, 160, 65, 92, 0, HexColor.Parse("#A8B89A"));
+
+        plan.Update("", 8, 5, 2.6, Wall, Floor, FloorType.Parquet, PlanWall.Back, [range, fridge, armoire, sofa, station], Now);
+
+        var text = PlanPrompt.Write(plan);
+
+        Assert.Contains("burgundy (#6B2E2E)", text, StringComparison.Ordinal);
+        Assert.Contains("dark green (#3F4F3F)", text, StringComparison.Ordinal);
+        Assert.Contains("dusty pink (#D9B8B0)", text, StringComparison.Ordinal);
+        Assert.Contains("Wherever the arched entry armoire shows legs, feet, handles or a frame, they are polished brass gold.", text, StringComparison.Ordinal);
+        Assert.DoesNotContain("Wherever the color range cooker", text, StringComparison.Ordinal);
+        Assert.Contains("Each door of the arched entry armoire has its own tall arched panel", text, StringComparison.Ordinal);
+        Assert.Contains("narrow vertical channels", text, StringComparison.Ordinal);
+        Assert.Contains("no sink, basin or tap", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_description_must_be_given_and_short()
     {
         var plan = NewPlan();

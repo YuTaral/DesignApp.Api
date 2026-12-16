@@ -304,6 +304,49 @@ public static partial class Constants
             /// <summary>Retains the open fabric-lined basket mouth.</summary>
             public const string BasketLiningDetail = "The open basket has a fabric liner folded evenly over the rim. It has no lid or fabric hanging down the outside.";
 
+            /// <summary>Catalog name of the barrel sofa, whose channelled back its name doesn't say.</summary>
+            public const string BarrelSofa = "curved barrel sofa";
+
+            /// <summary>Retains the barrel sofa's channelled back.</summary>
+            public const string BarrelSofaDetail = "The curved barrel sofa's back is upholstered in narrow vertical channels, side by side along the whole curve.";
+
+            /// <summary>The word in a name that gives an object an arch.</summary>
+            public const string ArchedWord = "arched";
+
+            /// <summary>The words in a name that make an arched object a piece with arched doors.</summary>
+            public static readonly string[] ArchedDoorWords = ["armoire", "wardrobe", "cabinet", "tower"];
+
+            /// <summary>Retains the arched panels on an arched piece's doors.</summary>
+            /// <param name="name">The object's name.</param>
+            public static string ArchedDoors(string name)
+            {
+                return $"Each door of the {name} has its own tall arched panel, rounded at the top.";
+            }
+
+            /// <summary>The words in the name of a table for folding laundry.</summary>
+            public const string FoldingStation = "folding station";
+
+            /// <summary>Keeps a sink from being invented on a folding station, which looks like a vanity.</summary>
+            public const string FoldingStationDetail = "The folding station's top is one unbroken flat worktop for folding clothes, with no sink, basin or tap.";
+
+            /// <summary>The legs and hardware of each design style whose finish a photo otherwise loses.</summary>
+            public static readonly IReadOnlyDictionary<string, string> StyleTrims = new Dictionary<string, string>
+            {
+                ["OrganicModern"] = "light oak",
+                ["Japandi"] = "smoked oak",
+                ["QuietLuxury"] = "walnut",
+                ["ArtDeco"] = "polished brass gold",
+                ["NewHeritage"] = "dark walnut",
+            };
+
+            /// <summary>An object's legs and hardware in its style's finish.</summary>
+            /// <param name="name">The object's name.</param>
+            /// <param name="finish">The finish in words.</param>
+            public static string StyleTrim(string name, string finish)
+            {
+                return $"Wherever the {name} shows legs, feet, handles or a frame, they are {finish}.";
+            }
+
             /// <summary>Distinguishes a floor lamp's single shade from its shadow.</summary>
             public const string SingleCageDetail = "The floor lamp carries one open cage shade and one bulb. Keep the support beneath it bare and unbroken.";
 

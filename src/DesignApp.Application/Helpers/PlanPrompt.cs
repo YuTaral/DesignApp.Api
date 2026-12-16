@@ -112,7 +112,7 @@ public static partial class PlanPrompt
         var room = RoomWords(plan.RoomType);
         var visible = standing.Concat(openings).Concat(mounted).Concat(ceiling).Select(seen => seen.Item).ToList();
         var construction = visible.Any(item => item.Style is { } piece && !ObjectStyles.IsDesignStyle(piece));
-        var details = visible.SelectMany(item => new[] { PlacementDetail(item, plan.Height * 100), PresetDetail(item, frame) })
+        var details = visible.SelectMany(item => new[] { PlacementDetail(item, plan.Height * 100), PresetDetail(item, frame), ProductDetail(item), TrimDetail(item) })
             .OfType<string>().Distinct().ToList();
 
         text.Append((realistic, referenced) switch
@@ -977,6 +977,43 @@ public static partial class PlanPrompt
             Styles.RomanClock => B.Prompt.RomanClockDetail,
             _ => null,
         };
+    }
+
+    /// <summary>Names what a catalog product's name doesn't say, or what photos of it got wrong.</summary>
+    /// <param name="item">The visible object.</param>
+    private static string? ProductDetail(PlanItem item)
+    {
+        var label = item.Label.ToLowerInvariant();
+
+        if (label == B.Prompt.BarrelSofa)
+        {
+            return B.Prompt.BarrelSofaDetail;
+        }
+
+        if (label.Contains(B.Prompt.FoldingStation, StringComparison.Ordinal))
+        {
+            return B.Prompt.FoldingStationDetail;
+        }
+
+        if (item.Shape is ItemShape.Box && item.Wall is null && label.Contains(B.Prompt.ArchedWord, StringComparison.Ordinal) &&
+            B.Prompt.ArchedDoorWords.Any(word => label.Contains(word, StringComparison.Ordinal)))
+        {
+            return B.Prompt.ArchedDoors(item.Label);
+        }
+
+        return null;
+    }
+
+    /// <summary>The finish of an object's legs and hardware in a design style that has one of its own; none for an appliance.</summary>
+    /// <param name="item">The visible object.</param>
+    private static string? TrimDetail(PlanItem item)
+    {
+        if (item.Style is not { } style || IsAppliance(item) || !B.Prompt.StyleTrims.TryGetValue(style, out var finish))
+        {
+            return null;
+        }
+
+        return B.Prompt.StyleTrim(item.Label, finish);
     }
 
     /// <summary>Describes the face or closed panel state both in the room prompt and in the product's placement box.</summary>
