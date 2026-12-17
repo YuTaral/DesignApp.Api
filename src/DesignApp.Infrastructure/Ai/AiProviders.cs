@@ -30,14 +30,6 @@ internal sealed class AiProviders(IServiceProvider services, IOptions<AiOptions>
     }
 
     /// <inheritdoc/>
-    public IPhotoPlanner PhotoPlanner(AiMode mode)
-    {
-        return mode is AiMode.Fake
-            ? services.GetRequiredService<FakePhotoPlanner>()
-            : services.GetKeyedService<IPhotoPlanner>(Constants.Ai.RealKey) ?? throw NotSetUp();
-    }
-
-    /// <inheritdoc/>
     public IProductDescriber ProductDescriber(AiMode mode)
     {
         return mode is AiMode.Fake

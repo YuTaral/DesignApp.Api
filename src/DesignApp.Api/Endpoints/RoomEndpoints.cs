@@ -11,7 +11,7 @@ using static DesignApp.Domain.Constants;
 
 namespace DesignApp.Api.Endpoints;
 
-/// <summary>The <c>/api/rooms</c> endpoints: upload a room photo, read a room and its photos, choose and change them, and read a photo into a plan.</summary>
+/// <summary>The <c>/api/rooms</c> endpoints: upload a room photo, read a room and its photos, choose and change them.</summary>
 internal static class RoomEndpoints
 {
     /// <summary>Maps the room endpoints under <c>/rooms</c>.</summary>
@@ -25,8 +25,7 @@ internal static class RoomEndpoints
             .WithName("UploadRoom")
             .WithSummary("Uploads a room photo and creates a room for it.")
             .WithDescription($"Send the photo as multipart form data in a field named `photo`. JPEG, PNG or WebP up to {Application.Constants.Photos.MaxUploadMegabytes} MB. " +
-                "An optional `ai` field chooses `Fake` or `Real` where `GET /api/ai` allows it; the room's later steps (reading it into a plan) use that AI. " +
-                "Nothing runs on the photo yet: read it into a room plan with `POST /api/rooms/{id}/plan`.")
+                "An optional `ai` field chooses `Fake` or `Real` where `GET /api/ai` allows it; the room's later steps (redesigning and changing it) use that AI.")
             .DisableAntiforgery() // the cookies are SameSite=Lax, so another site's form posts arrive without them
             .RequireRateLimiting(Constants.RateLimits.UploadsPolicy);
 
@@ -82,15 +81,6 @@ internal static class RoomEndpoints
             .WithSummary("Deletes one of the room's photos, with its file; when it is the room's photo, the next one becomes the room's photo.")
             .WithDescription("A room keeps at least one photo: deleting the last one is refused (remove the room from its design instead).");
 
-        rooms.MapPost(Constants.Routes.RoomPlan, BuildPlanAsync)
-            .WithName("BuildPlanFromRoom")
-            .WithSummary("Reads the room's photo into a new room plan, to change in the room builder and photograph again.")
-            .WithDescription("The room's AI reads the room's type, size, surfaces and objects (from the builder's catalog) from the photo; overlapping " +
-                "objects are moved apart and wall-side furniture is pushed against its wall. Objects that fit nowhere are left out and listed. " +
-                "The plan is linked to the room. With the real AI it is one Claude call. An optional body names the design its photos go into: " +
-                "`designId` (one of the user's designs with room for another room), or a `newDesign` (`name`, `description`) made with the first photo.")
-            .RequireRateLimiting(Constants.RateLimits.PaidAiPolicy);
-
         rooms.MapPost(Constants.Routes.RoomPlanDesign, SaveToPlanDesignAsync)
             .WithName("SaveRoomToPlanDesign")
             .WithSummary("Puts a room of a room plan's photos into the plan's own design (made, named after the plan, when it has none).")
@@ -107,26 +97,6 @@ internal static class RoomEndpoints
             .WithSummary("Says which AI the uploads use, and whether each upload may choose between the fake and the real AI.");
 
         return api;
-    }
-
-    /// <summary><c>POST /api/rooms/{id}/plan</c>: the room's photo read into a new plan.</summary>
-    /// <param name="id">The room's id.</param>
-    /// <param name="request">The optional body: the design the plan's photos go into, or a new one.</param>
-    /// <param name="build">The use case.</param>
-    /// <param name="cancellationToken">Cancels the work.</param>
-    private static async Task<Results<Created<PhotoPlanResponse>, ProblemHttpResult, NotFound>> BuildPlanAsync(Guid id, BuildPlanRequest? request,
-        BuildPlanFromRoom build, CancellationToken cancellationToken)
-    {
-        var outcome = await build.HandleAsync(id, request?.DesignId, request?.NewDesign?.ToDomain(), cancellationToken);
-
-        if (outcome is null)
-        {
-            return TypedResults.NotFound();
-        }
-
-        return outcome.Succeeded
-            ? TypedResults.Created(Constants.Routes.PlanUrl(outcome.Value.Plan.Id), PhotoPlanResponse.From(outcome.Value))
-            : Problems.BadRequest(outcome.Error, Constants.Titles.PhotoPlanFailed);
     }
 
     /// <summary><c>POST /api/rooms</c>: validates and stores the photo, then creates the room.</summary>

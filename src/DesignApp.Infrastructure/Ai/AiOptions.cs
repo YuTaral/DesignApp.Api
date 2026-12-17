@@ -22,7 +22,7 @@ public sealed class AiOptions
     public bool HasRealKeys => !string.IsNullOrWhiteSpace(FalKey) && (UseClaudeSubscription || !string.IsNullOrWhiteSpace(AnthropicApiKey));
 
     /// <summary>
-    /// Development only: Claude's calls (reading a photo into a plan, the room builder's text) run through Claude
+    /// Development only: Claude's calls (the room builder's text, reading product photos) run through Claude
     /// Code on this PC (<c>claude -p</c>), signed in with the developer's Claude subscription, instead of the API key,
     /// so local real-AI runs don't bill the Console. Production refuses to start with it on. FLUX still uses
     /// <see cref="FalKey"/>.

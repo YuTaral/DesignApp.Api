@@ -10,16 +10,6 @@ namespace DesignApp.Application;
 /// </summary>
 public static partial class Constants
 {
-    /// <summary>Limits for the AI reading a room photo into a plan.</summary>
-    public static class Analysis
-    {
-        /// <summary>
-        /// The AI works on a copy of the photo scaled to this long edge. More pixels cost more and are
-        /// slower to send without reading the room any better.
-        /// </summary>
-        public const int MaxLongEdge = 2048;
-    }
-
     /// <summary>Limits of the room builder.</summary>
     public static partial class Builder
     {
@@ -120,18 +110,9 @@ public static partial class Constants
         /// </summary>
         public static class Layout
         {
-            /// <summary>How near its wall, in cm, a cabinet, sofa or bed read from a photo is pushed against it.</summary>
-            public const double SnapReach = 40;
-            /// <summary>How far, in cm, an object read from a photo is moved to clear what it overlaps before it is left out.</summary>
-            public const double NudgeReach = 120;
-            /// <summary>The side, in cm, of the floor kept clear where the camera of a photo read into a plan stands.</summary>
-            public const double CameraClearance = 80;
             /// <summary>The worktop a new kitchen's units start with: white quartz.</summary>
             public const string WorktopMaterial = "quartz";
-            /// <summary>What a kitchen worktop can be made of (the web's WORKTOP.materials).</summary>
-            public static readonly string[] WorktopMaterials =
-                ["quartz", "Carrara marble", "Calacatta marble", "bold-veined marble", "granite", "soapstone", "terrazzo", "oak", "walnut", "laminate", "concrete", "stainless steel"];
-            /// <summary>The catalog's ceiling light for each kind of light read from a photo.</summary>
+            /// <summary>The catalog's ceiling light for each kind of ceiling light.</summary>
             public static readonly IReadOnlyDictionary<CeilingLight, string> CeilingLightKeys = new Dictionary<CeilingLight, string>
             {
                 [CeilingLight.Pendant] = "pendant-light",
@@ -144,7 +125,7 @@ public static partial class Constants
             public const string IslandWord = "island";
             /// <summary>How far in from the walls, in cm, a new kitchen's or bathroom's spotlights start.</summary>
             public const double SpotInset = 70;
-            /// <summary>How low, in cm above the floor, a ceiling light read from a photo or in a new room may reach at most.</summary>
+            /// <summary>How low, in cm above the floor, a ceiling light in a new room may reach at most.</summary>
             public const double LightClearance = 180;
             /// <summary>The color a new kitchen's worktop and upstand start in.</summary>
             public const string WorktopColor = "#F2F0EB";
@@ -587,19 +568,6 @@ public static partial class Constants
         }
     }
 
-    /// <summary>The built-in library of ready-made designs.</summary>
-    public static class Library
-    {
-        /// <summary>How a room made from a library photo names the layout it came from, such as <c>minimalist/kitchen/2</c>.</summary>
-        /// <param name="designId">The library design's id.</param>
-        /// <param name="roomId">The library room's id.</param>
-        /// <param name="layoutId">The layout's id.</param>
-        public static string RoomName(string designId, string roomId, string layoutId)
-        {
-            return $"{designId}/{roomId}/{layoutId}";
-        }
-    }
-
     /// <summary>The blog's read marks.</summary>
     public static class Blog
     {
@@ -653,13 +621,6 @@ public static partial class Constants
         public static string MissingFile(string key)
         {
             return $"The file {key} is missing from storage.";
-        }
-
-        /// <summary>A room's photo isn't in storage.</summary>
-        /// <param name="roomId">The room.</param>
-        public static string MissingPhoto(Guid roomId)
-        {
-            return $"The photo of room {roomId} is missing from storage.";
         }
 
         /// <summary>Asking the AI for suggestions without an account.</summary>

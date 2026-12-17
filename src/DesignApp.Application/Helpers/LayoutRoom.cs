@@ -7,7 +7,7 @@ using SL = DesignApp.Application.Constants.Builder.Layout;
 namespace DesignApp.Application.Helpers;
 
 /// <summary>
-/// A room being furnished (a new room's starting layout, or a plan read from a photo): what is placed so far, the
+/// A room being furnished (a new room's starting layout): what is placed so far, the
 /// floor it takes, and the windows, doors and hung things each wall has, so a new object can be checked before it goes in.
 /// </summary>
 /// <param name="Width">The width, in centimetres.</param>
@@ -261,30 +261,6 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
         var standing = _taken.Any(t => Touches(t, wall) && from < Span(t, wall).To && Span(t, wall).From < to && t.Top > bottom);
 
         return inside && !crossed && !standing;
-    }
-
-    /// <summary>
-    /// A given window or door where it says (its wall, its middle along it and its bottom), when it fits there: inside
-    /// the wall, under the ceiling and clear of the wall's other windows and doors.
-    /// </summary>
-    /// <param name="item">The window or door.</param>
-    /// <returns>The window or door, or <c>null</c> when it doesn't fit there.</returns>
-    public PlanItem? AddOpening(PlanItem item)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        var (wall, length, from, to, bottom, top) = SpanOn(item);
-        var inside = from >= 0 && to <= length && bottom >= 0 && top <= Height;
-        var crossed = _openings.Any(x => x.Wall == wall && from < x.To && x.From < to && bottom < x.Top && x.Bottom < top);
-
-        if (!inside || crossed)
-        {
-            return null;
-        }
-
-        Items.Add(item);
-        _openings.Add((wall, from, to, bottom, top));
-
-        return item;
     }
 
     /// <summary>
@@ -589,15 +565,6 @@ public sealed record LayoutRoom(double Width, double Length, double Height, IRea
         return o.Worktop is { } spot && o.Shape is ItemShape.Box
             ? new Worktop(SL.WorktopMaterial, surface, spot is WorktopSpot.Island ? BacksplashKind.None : BacksplashKind.Upstand, surface)
             : null;
-    }
-
-    /// <summary>Keeps a square of floor free of standing things (rugs may still lie there), such as where the camera stands.</summary>
-    /// <param name="x">Its middle across the plan.</param>
-    /// <param name="y">Its middle down the plan.</param>
-    /// <param name="size">Its side.</param>
-    public void Reserve(double x, double y, double size)
-    {
-        _taken.Add((x - size / 2, y - size / 2, x + size / 2, y + size / 2, Height));
     }
 
     /// <summary>

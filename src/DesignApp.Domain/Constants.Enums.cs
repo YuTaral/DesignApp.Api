@@ -3,7 +3,7 @@ namespace DesignApp.Domain;
 /// <summary>The domain's enums: room types, shapes, finishes, fittings, photo looks and styles, and the like.</summary>
 public static partial class Constants
 {
-    /// <summary>Which AI a room or plan uses: to read a photo into a plan, describe an object, and make and change photos.</summary>
+    /// <summary>Which AI a room or plan uses: to describe an object, and make and change photos.</summary>
     public enum AiMode
     {
         /// <summary>The built-in fakes: free, offline and instant.</summary>
@@ -628,7 +628,7 @@ public static partial class Constants
         Concrete,
     }
 
-    /// <summary>The light on a room's ceiling, as read from a photo (a built room has ceiling lights as objects).</summary>
+    /// <summary>The kind of light on a room's ceiling, each one an object of the catalog.</summary>
     public enum CeilingLight
     {
         /// <summary>No ceiling light.</summary>

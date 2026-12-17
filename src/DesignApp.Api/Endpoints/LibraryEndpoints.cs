@@ -9,8 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DesignApp.Api.Endpoints;
 
 /// <summary>
-/// The <c>/api/library</c> endpoints: the built-in designs and their photos. Opening a layout reads its photo into a room
-/// plan of the visitor, as for an uploaded photo.
+/// The <c>/api/library</c> endpoints: the built-in designs and their photos.
 /// </summary>
 internal static class LibraryEndpoints
 {
@@ -23,7 +22,7 @@ internal static class LibraryEndpoints
 
         library.MapGet(Constants.Routes.Root, (ILibrary designs) => TypedResults.Ok(designs.Designs.Select(LibraryDesignResponse.From).ToList()))
             .WithName("ListLibrary")
-            .WithSummary("Lists the built-in designs with their rooms, ready to build in 3D without an upload.");
+            .WithSummary("Lists the built-in designs with their rooms and layouts.");
 
         library.MapGet(Constants.Routes.LibraryLayoutPhoto, GetPhoto)
             .WithName("GetLibraryLayoutPhoto")
@@ -36,14 +35,6 @@ internal static class LibraryEndpoints
         library.MapGet(Constants.Routes.LibraryLayoutThumbnail, GetThumbnail)
             .WithName("GetLibraryLayoutThumbnail")
             .WithSummary($"Returns a small copy of a layout's photo ({DesignApp.Infrastructure.Constants.Library.ThumbnailWidth} px wide), for lists.");
-
-        library.MapPost(Constants.Routes.LibraryLayoutPlan, BuildPlanAsync)
-            .WithName("BuildPlanFromLibrary")
-            .WithSummary("Reads one layout's photo into a new room plan of the visitor, to change in the room builder and photograph again.")
-            .WithDescription("The photo is copied into a room of the visitor (deleted, like an upload, unless its photos go into a design) and read as by " +
-                "`POST /api/rooms/{id}/plan`, with the same optional body. An optional `ai` query (`Fake` or `Real`, where `GET /api/ai` allows it) " +
-                "chooses the AI; with the real AI it is one Claude call.")
-            .RequireRateLimiting(Constants.RateLimits.PaidAiPolicy);
 
         return api;
     }
@@ -113,36 +104,5 @@ internal static class LibraryEndpoints
         response.Headers.CacheControl = Constants.Http.LibraryCache;
 
         return true;
-    }
-
-    /// <summary><c>POST /api/library/{designId}/{roomId}/{layoutId}/plan</c>.</summary>
-    /// <param name="designId">The library design's id.</param>
-    /// <param name="roomId">The room's id inside it.</param>
-    /// <param name="layoutId">The layout's id inside the room.</param>
-    /// <param name="ai">The optional <c>ai</c> query.</param>
-    /// <param name="request">The optional body: the design the plan's photos go into, or a new one.</param>
-    /// <param name="build">The use case.</param>
-    /// <param name="aiProviders">Says which AI modes may be used.</param>
-    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
-    /// <returns>201 with the plan, 400 for an AI that can't be used or a photo it couldn't read, or 404 for an unknown layout.</returns>
-    private static async Task<Results<Created<PhotoPlanResponse>, ProblemHttpResult, NotFound>> BuildPlanAsync(
-        string designId, string roomId, string layoutId, [FromQuery] string? ai, BuildPlanRequest? request, BuildPlanFromLibrary build,
-        IAiProviders aiProviders, CancellationToken cancellationToken)
-    {
-        if (AiModeChoice.TryResolve(ai, aiProviders.Availability, out var aiMode) is { } problem)
-        {
-            return problem;
-        }
-
-        var outcome = await build.HandleAsync(designId, roomId, layoutId, aiMode, request?.DesignId, request?.NewDesign?.ToDomain(), cancellationToken);
-
-        if (outcome is null)
-        {
-            return TypedResults.NotFound();
-        }
-
-        return outcome.Succeeded
-            ? TypedResults.Created(Constants.Routes.PlanUrl(outcome.Value.Plan.Id), PhotoPlanResponse.From(outcome.Value))
-            : Problems.BadRequest(outcome.Error, Constants.Titles.PhotoPlanFailed);
     }
 }

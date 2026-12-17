@@ -57,7 +57,6 @@ public static class DependencyInjection
         builder.Services.AddSingleton<IFileStorage>(sp => sp.GetRequiredService<S3FileStorage>());
 
         builder.Services.AddSingleton<IPhotoProcessor, SkiaPhotoProcessor>();
-        builder.Services.AddSingleton<IRoomImaging, SkiaRoomImaging>();
         builder.Services.AddSingleton<IPanoramaImaging, SkiaPanoramaImaging>();
         builder.Services.AddSingleton<IPhotoColors, SkiaPhotoColors>();
         builder.Services.AddSingleton<IProductCutout, SkiaProductCutout>();
@@ -93,7 +92,6 @@ public static class DependencyInjection
         builder.Services.AddHostedService<UnsavedRoomCleanupWorker>();
 
         builder.Services.AddSingleton<FakeRoomBuilderAi>();
-        builder.Services.AddSingleton<FakePhotoPlanner>();
         builder.Services.AddSingleton<FakeProductDescriber>();
         builder.Services.AddSingleton<FakeImageGenerator>();
         builder.Services.AddSingleton<IAiProviders, AiProviders>();
@@ -111,7 +109,6 @@ public static class DependencyInjection
             builder.Services.AddSingleton<IClaudeCodeRunner, ClaudeCodeRunner>();
             builder.Services.AddSingleton<ClaudeCodeAsker>();
             builder.Services.AddKeyedSingleton<IRoomBuilderAi, ClaudeCodeRoomBuilderAi>(Constants.Ai.RealKey);
-            builder.Services.AddKeyedSingleton<IPhotoPlanner, ClaudeCodePhotoPlanner>(Constants.Ai.RealKey);
             builder.Services.AddKeyedSingleton<IProductDescriber, ClaudeCodeProductDescriber>(Constants.Ai.RealKey);
         }
         else
@@ -140,7 +137,6 @@ public static class DependencyInjection
                 });
         });
         builder.Services.AddKeyedSingleton<IRoomBuilderAi, ClaudeRoomBuilderAi>(Constants.Ai.RealKey);
-        builder.Services.AddKeyedSingleton<IPhotoPlanner, ClaudePhotoPlanner>(Constants.Ai.RealKey);
         builder.Services.AddKeyedSingleton<IProductDescriber, ClaudeProductDescriber>(Constants.Ai.RealKey);
     }
 

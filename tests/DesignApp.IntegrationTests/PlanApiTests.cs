@@ -256,54 +256,6 @@ public class PlanApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task An_uploaded_rooms_photo_is_read_into_a_tidied_plan_its_owner_can_build_on()
-    {
-        using var content = new ByteArrayContent(TestImages.Create(800, 600));
-        using var stranger = factory.CreateDefaultClient(factory.ClientOptions.BaseAddress, new CookieContainerHandler(new CookieContainer()));
-
-        content.Headers.ContentType = new MediaTypeHeaderValue(DesignApp.Application.Constants.ContentTypes.Jpeg);
-        using var form = new MultipartFormDataContent { { content, "photo", "room.jpg" } };
-        using var uploaded = await Client.PostAsync("/api/rooms", form);
-        var room = await uploaded.Content.ReadFromJsonAsync<JsonElement>();
-        var roomId = room.GetProperty("id").GetGuid();
-
-        using var built = await Client.PostAsync($"/api/rooms/{roomId}/plan", null);
-        var answer = await built.Content.ReadFromJsonAsync<JsonElement>();
-        var plan = answer.GetProperty("plan");
-        var read = await Client.GetFromJsonAsync<JsonElement>($"/api/plans/{plan.GetProperty("id").GetGuid()}");
-        using var refused = await stranger.PostAsync($"/api/rooms/{roomId}/plan", null);
-
-        await factory.AgeRoomAsync(roomId, DateTimeOffset.UtcNow.AddDays(-2));
-
-        using (var scope = factory.Services.CreateScope())
-        {
-            await scope.ServiceProvider.GetRequiredService<DeleteUnsavedRooms>().HandleAsync(CancellationToken.None);
-        }
-
-        using var photo = await Client.GetAsync($"/api/rooms/{roomId}/photo");
-
-        Assert.False(room.TryGetProperty("status", out _));
-        Assert.Equal(HttpStatusCode.Created, built.StatusCode);
-        // The fake AI's living room, linked to the photo, with every object kept and the pendant it sees on the ceiling.
-        Assert.Equal(("LivingRoom", roomId), (read.GetProperty("roomType").GetString(), read.GetProperty("fromRoomId").GetGuid()));
-        Assert.Equal(9, read.GetProperty("items").GetArrayLength());
-        // The finish the photo shows: the fake's oak floor, eggshell walls and crown moulding.
-        var finish = read.GetProperty("finish");
-
-        Assert.Equal(("oak", "Eggshell", "Crown"), (finish.GetProperty("floorMaterial").GetString(), finish.GetProperty("wallSheen").GetString(),
-            finish.GetProperty("details").GetProperty("mouldings")[0].GetString()));
-        Assert.Contains(read.GetProperty("items").EnumerateArray(), i => i.GetProperty("shape").GetString() == "PendantLight");
-        Assert.Equal(0, answer.GetProperty("leftOut").GetArrayLength());
-        // Seen from where the photo was taken, kept with the plan.
-        Assert.Equal(("Spot", 200.0, 470.0), (read.GetProperty("corner").GetString(), read.GetProperty("cameraSpot").GetProperty("x").GetDouble(),
-            read.GetProperty("cameraSpot").GetProperty("y").GetDouble()));
-        Assert.Contains(read.GetProperty("items").EnumerateArray(), i => i.GetProperty("label").GetString() == "three-seat sofa" && i.GetProperty("material").GetString() == "velvet");
-        Assert.Equal(HttpStatusCode.NotFound, refused.StatusCode);
-        // Not in a design, but a plan was read from it: the cleanup of unsaved uploads keeps it, so the builder can show it.
-        Assert.Equal(HttpStatusCode.OK, photo.StatusCode);
-    }
-
-    [Fact]
     public async Task A_360_photo_makes_a_room_and_its_views_are_saved_as_its_photos()
     {
         using var created = await Client.PostAsJsonAsync("/api/plans",

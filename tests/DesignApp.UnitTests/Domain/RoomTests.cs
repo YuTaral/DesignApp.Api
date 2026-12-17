@@ -43,15 +43,6 @@ public class RoomTests
     }
 
     [Fact]
-    public void A_library_room_is_a_photo_room_tagged_with_its_layout()
-    {
-        var room = Room.FromLibrary(Guid.CreateVersion7(), "user-1", "rooms/photo.jpg", 1536, 1152, Now, "minimalist/kitchen/2", AiMode.Real);
-
-        Assert.Equal(("minimalist/kitchen/2", AiMode.Real, 1536, 1152), (room.LibraryRoom, room.AiMode, room.Width, room.Height));
-        Assert.Null(room.PlanId);
-    }
-
-    [Fact]
     public void Choosing_a_photo_only_changes_the_photo()
     {
         var room = UploadedRoom();

@@ -26,7 +26,6 @@ public static partial class Constants
             [Own.Titles.FloorRefused] = "Етажът не може да се промени",
             [Own.Titles.ProductFailed] = "Продуктът не може да се сподели",
             [Own.Titles.DescribeFailed] = "Предметът не може да се създаде",
-            [Own.Titles.PhotoPlanFailed] = "Стаята не може да се изгради от тази снимка",
             [Own.Titles.PlanDesignRefused] = "В този дизайн не може да се добави стая",
             [Own.Titles.GenerateFailed] = "Снимката не може да се направи",
             [Own.Titles.PanoramaViewFailed] = "Този изглед не може да се запази",

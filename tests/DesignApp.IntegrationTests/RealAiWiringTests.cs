@@ -31,9 +31,9 @@ public class RealAiWiringTests(ApiFactory factory) : IClassFixture<ApiFactory>
         using var scope = app.Services.CreateScope();
         var ai = scope.ServiceProvider.GetRequiredService<IAiProviders>();
 
-        Assert.Equal("ClaudePhotoPlanner", ai.PhotoPlanner(AiMode.Real).GetType().Name);
+        Assert.Equal("ClaudeProductDescriber", ai.ProductDescriber(AiMode.Real).GetType().Name);
         Assert.Equal("FalImageGenerator", ai.Images(AiMode.Real).GetType().Name);
-        Assert.Equal("FakePhotoPlanner", ai.PhotoPlanner(AiMode.Fake).GetType().Name);
+        Assert.Equal("FakeProductDescriber", ai.ProductDescriber(AiMode.Fake).GetType().Name);
         Assert.Equal(AiMode.Real, ai.Availability.Default);
     }
 
@@ -44,6 +44,6 @@ public class RealAiWiringTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var ai = scope.ServiceProvider.GetRequiredService<IAiProviders>();
 
         Assert.False(ai.Availability.RealAvailable);
-        Assert.Throws<InvalidOperationException>(() => ai.PhotoPlanner(AiMode.Real));
+        Assert.Throws<InvalidOperationException>(() => ai.ProductDescriber(AiMode.Real));
     }
 }

@@ -92,9 +92,6 @@ public static partial class Constants
         /// <summary>Saving a room of a plan's photos into the plan's design.</summary>
         public const string RoomPlanDesign = "/{id:guid}/plan-design";
 
-        /// <summary>Reads a room's photo into a new plan (relative to <see cref="Rooms"/>).</summary>
-        public const string RoomPlan = "/{id:guid}/plan";
-
         /// <summary>The paint palettes, under <see cref="Api"/>.</summary>
         public const string Palettes = "/palettes";
 
@@ -197,9 +194,6 @@ public static partial class Constants
 
         /// <summary>A small copy of a layout's photo, for lists.</summary>
         public const string LibraryLayoutThumbnail = "/{designId}/{roomId}/{layoutId}/thumbnail";
-
-        /// <summary>Reading one layout of a library room into a room plan of the visitor.</summary>
-        public const string LibraryLayoutPlan = "/{designId}/{roomId}/{layoutId}/plan";
 
         /// <summary>The URL of the photo of a library room's layout.</summary>
         /// <param name="designId">The library design's id.</param>
@@ -546,8 +540,6 @@ public static partial class Constants
         /// <summary>An object couldn't be made from a description.</summary>
         public const string DescribeFailed = "Can't make the object";
 
-        /// <summary>The title when a photo couldn't be read into a plan.</summary>
-        public const string PhotoPlanFailed = "Can't build the room from this photo";
         /// <summary>A room built for a design that isn't the user's, or is full.</summary>
         public const string PlanDesignRefused = "Can't add a room to this design";
 

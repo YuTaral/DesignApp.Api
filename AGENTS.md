@@ -12,8 +12,7 @@ else in the repo. They apply to both repos.
 
 - Never commit or push without the user's explicit OK for that commit; "commit" means commit only. After every
   commit, regenerate the Word files (`cd tools/docs && npm run docs`).
-- Real AI runs (Claude, FLUX on fal.ai) cost money: ask first, with a cost estimate (a GPT Flare photo costs more than the old 1-cent FLUX Klein one,
-  reading a photo into a plan with Claude about 2 cents). Plans must be created with `?ai=Real` or the "photo" is the
+- Real AI runs (Claude, FLUX on fal.ai) cost money: ask first, with a cost estimate (a GPT Flare photo costs more than the old 1-cent FLUX Klein one). Plans must be created with `?ai=Real` or the "photo" is the
   fake AI's copy of the 3D view. Development uses the fakes.
 - Secrets live only in user secrets (`Ai:AnthropicApiKey`, `Ai:FalKey`). Check them by name; never print them.
 - Another task's uncommitted changes may be in the working tree. Don't revert or commit them; say which files both

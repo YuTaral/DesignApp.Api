@@ -6,12 +6,7 @@ The React frontend lives in the separate `DesignApp.Web` repository.
 
 ## How the AI works
 
-1. **Build or read a room.** A room is built on a floor plan (walls, floor, windows, doors and furniture from a catalog),
-   or read from a photo: Claude (vision) reads the room's type, size, surfaces and objects, and its finish (ceiling and
-   trim colors, floor material, paint sheen, light), architecture (ceiling style, mouldings, wainscot, casings) and kitchen
-   and bathroom fittings (fronts, handles, hardware, sink, tap, basin, tile pattern) into a plan, which is tidied
-   (overlaps moved apart, wall-side furniture pushed back) and opens in the builder beside the photo. Sample houses
-   work the same way: their photos are read like uploads.
+1. **Build a room.** A room is built on a floor plan (walls, floor, windows, doors and furniture from a catalog).
 2. **Describe objects.** Claude Haiku turns a description ("a black floor lamp") into an object to place.
 3. **Photograph it.** The builder's 3D view, each object's box and a prompt written from the plan go to GPT Image 2.5
    Flare on fal.ai, which draws a realistic photo; SkiaSharp then brings the photo's colors back to the plan's. An
@@ -60,7 +55,7 @@ Domain, Application and Api are grouped by **type**, one folder per kind of clas
 | Project | Folders |
 |---|---|
 | Domain | `Entities/` (Room, RoomPlan, PhotoTake, Design, DesignRoom), `Objects/` (value objects such as `HexColor`, `PlanItem`, `RoomFinish`), `Extensions/`, `Exceptions/` |
-| Application | `Interfaces/` (every port: repositories, file storage, current user, AI, imaging), `UseCases/` (one sealed class per use case, in `Designs/`, `Plans/` or `Rooms/` by the entity it changes, such as `UploadRoom` and `BuildPlanFromRoom`), `Objects/` (the records passed between steps), `Helpers/` (`GuestIds`, and `RoomRemover`, which several use cases share) |
+| Application | `Interfaces/` (every port: repositories, file storage, current user, AI, imaging), `UseCases/` (one sealed class per use case, in `Designs/`, `Plans/` or `Rooms/` by the entity it changes, such as `UploadRoom` and `CreatePlan`), `Objects/` (the records passed between steps), `Helpers/` (`GuestIds`, and `RoomRemover`, which several use cases share) |
 | Api | `Endpoints/`, `Requests/`, `Responses/`, `Services/`, `Middleware/`, `Setup/`, `Helpers/` |
 
 Infrastructure is grouped by **technology** instead (`Ai/`, `Background/`, `Database/`, `FileStorage/`, `Photos/`...),
@@ -107,7 +102,6 @@ The full list, with request and response shapes, is in the Scalar docs at `/scal
 | `POST` | `/api/rooms` | Upload a photo (multipart field `photo`; JPEG, PNG or WebP up to 15 MB; optional `ai`) and create a room; nothing runs on it yet |
 | `GET` | `/api/rooms/{id}` | The room: its photo, size, AI and the plan, photos or panorama it has |
 | `GET` | `/api/rooms/{id}/photo` | The room's photo (with `?set=` once it has photos to choose from) |
-| `POST` | `/api/rooms/{id}/plan` | Read the room's photo into a new room plan (one Claude call with the real AI); an optional body names the design its photos go into |
 | `GET` | `/api/builder/catalog/{roomType}` | The room builder's windows and doors and things to hang on walls (every room: a painting, a mirror, a wall shelf; and the room type's own, such as upper cabinets and a cooker hood in a kitchen) and the 10 most common objects of a room type, each in three variations (sizes and shapes: L-shaped and P-shaped corner sofas, round tables and rugs...), with usual sizes (cm), colors and a window's or hung thing's height above the floor. Room types: living room, bedroom, kitchen, bathroom, dining room, home office, kids' room, hallway, laundry room and walk-in closet; a type can borrow another's objects in `catalog.json` (`borrows`), so a laundry offers the kitchen's units and the bathroom's washing machine written once |
 | `POST` | `/api/plans` | Start a room to build: type, walls (m), colors and floor type (`?ai=` Fake or Real). Unless `furnish` is false it starts with a suggested layout sized for the room: a door, windows with glass of about a tenth of the floor area, and the room type's main furniture with the usual clearances |
 | `GET`, `PUT` | `/api/plans/{id}` | A built room: read it, or save its name, walls, colors, floor type, the number of the wall its photo looks at (`view`) and where the camera stands to look at it (`corner`: `None` straight across from its middle, or the near `Left` or `Right` corner, looking diagonally across the room), and objects (positions and sizes in cm; a window, door or hung thing has a `wall` number, its place along it and its `elevation`, and a hung thing's `depth` is how far it sticks out). Its `outline` is its walls' corners in cm, clockwise from the top-left one at 0, 0, with walls that turn at right angles (L, T and U rooms, alcoves); walls are numbered from that corner, so a rectangle's are 0 back, 1 right, 2 front, 3 left. A save without an `outline` makes a `width` × `length` rectangle |
@@ -124,7 +118,6 @@ The full list, with request and response shapes, is in the Scalar docs at `/scal
 | `GET` | `/api/library/{design}/cover` | A house's cover: its first six rooms in two rows of three, made once and kept in memory |
 | `GET` | `/api/library/{design}/{room}/{layout}/photo` | The photo of one layout of a library room |
 | `GET` | `/api/library/{design}/{room}/{layout}/thumbnail` | A 640 px copy of that photo for lists, made once and kept in memory |
-| `POST` | `/api/library/{design}/{room}/{layout}/plan` | Read a layout's photo into a new room plan of the visitor (`?ai=`, and the same optional body as a room's), as for an uploaded photo |
 | `GET` `POST` | `/api/designs` | List the account's designs, or create one from a room |
 | `GET` `PUT` `DELETE` | `/api/designs/{id}` | Open a design, change its name and description, or delete it with its rooms |
 | `POST` | `/api/designs/{id}/rooms` | Add one of the account's rooms to a design |
@@ -201,7 +194,7 @@ With the keys set, the upload page shows a **Fake AI / Real AI** switch (`Ai:All
 
 If your Anthropic key belongs to the organization rather than a workspace (it starts with `sk-ant-usr-`), also set `Ai:AnthropicWorkspaceId` to the workspace's id (`wrkspc_...`, shown in the Claude Console under Settings > Workspaces).
 
-Outside Development the fakes are off and there is no switch: every run uses the real AI, and the API refuses to start without both keys. Reading a photo into a plan is one Claude call (about 2 cents); a photo of a built room is about 1 cent on FLUX.
+Outside Development the fakes are off and there is no switch: every run uses the real AI, and the API refuses to start without both keys. Describing an object or reading a product photo is one Claude Haiku call; a photo of a built room is about 1 cent on FLUX.
 
 ### Tuning the AI (the `ai_settings` table)
 
@@ -229,9 +222,7 @@ runs them in Firefox against the five sample photos.
 - `tools/docs`: builds the two Word documents next to the repositories (`npm install` once, then
   `npm run docs`). The Class Reference is generated from the code's XML documentation comments, so it
   always matches the commit it follows.
-- `tools/AiLab photo-plan <folder> <photo>... [--yes | --replay]`: Build in 3D on photos outside the API (paid with
-  `--yes`: one Claude call a photo; `--replay` reads earlier answers again for free). `edit`, `fill` and
-  `compare-images` try image models. Run with `dotnet run --project tools/AiLab -- ...`; keys come from the API's
+- `tools/AiLab edit`, `fill` and `compare-images` try image models. Run with `dotnet run --project tools/AiLab -- ...`; keys come from the API's
   user secrets.
 - `tools/AiLab generate <prompts.json> <folder> [--rooms a,b] [--candidates n] [--reference <photo>] [--yes]`:
   makes library photos with an image model on fal (the prompts file sets the model, size, price per image and the

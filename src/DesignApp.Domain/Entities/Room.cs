@@ -6,8 +6,8 @@ using static DesignApp.Domain.Constants;
 namespace DesignApp.Domain.Entities;
 
 /// <summary>
-/// A room photo: one the user uploaded or opened from the built-in library (which the room's AI reads into a plan to
-/// build in 3D), or the photos Generate made of a plan (several to choose from, one of them the room's photo).
+/// A room photo: one the user uploaded (to redesign), or the photos Generate made of a plan (several to choose from, one
+/// of them the room's photo). Older rooms may be a built-in library layout's photo.
 /// </summary>
 public sealed class Room
 {
@@ -23,7 +23,7 @@ public sealed class Room
     public int Height { get; private set; }
     /// <summary>When the photo was uploaded.</summary>
     public DateTimeOffset CreatedAt { get; private set; }
-    /// <summary>Which AI reads the photo into a plan, and changes its photos.</summary>
+    /// <summary>Which AI redesigns and changes the room's photos.</summary>
     public AiMode AiMode { get; private set; }
     /// <summary>
     /// The built-in library layout this room was copied from (such as <c>minimalist/kitchen/2</c>), or <c>null</c> for
@@ -86,26 +86,6 @@ public sealed class Room
             CreatedAt = now,
             AiMode = Enum.IsDefined(aiMode) ? aiMode : throw new DomainException(Constants.Messages.UnknownAiMode(aiMode)),
         };
-    }
-
-    /// <summary>Creates a room from a built-in library layout's photo, tagged with the layout it came from.</summary>
-    /// <param name="id">The new room's id.</param>
-    /// <param name="ownerId">The user who opened the library room.</param>
-    /// <param name="photoKey">Storage key of the copied photo.</param>
-    /// <param name="width">Photo width in pixels.</param>
-    /// <param name="height">Photo height in pixels.</param>
-    /// <param name="now">The copy time.</param>
-    /// <param name="libraryRoom">Which library layout it is, such as <c>minimalist/kitchen/2</c>.</param>
-    /// <param name="aiMode">The AI that reads the photo, chosen like an upload's.</param>
-    /// <exception cref="DomainException">The id or size is invalid.</exception>
-    public static Room FromLibrary(Guid id, string ownerId, string photoKey, int width, int height, DateTimeOffset now, string libraryRoom, AiMode aiMode)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(libraryRoom);
-        var room = Upload(id, ownerId, photoKey, width, height, now, aiMode);
-
-        room.LibraryRoom = libraryRoom;
-
-        return room;
     }
 
     /// <summary>Creates a room for the photos Generate makes of a room plan, its photo the first of them.</summary>

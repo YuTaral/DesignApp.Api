@@ -281,13 +281,6 @@ public sealed class RoomPlan
         DesignId = null;
     }
 
-    /// <summary>Notes the uploaded room whose photo the plan was read from, so the builder can show the photo beside it.</summary>
-    /// <param name="roomId">The room.</param>
-    public void ReadFrom(Guid roomId)
-    {
-        FromRoomId = roomId;
-    }
-
     /// <summary>
     /// Chooses the design a new plan's photos go into: an existing one, or else a new one, made with these details when
     /// its first photo's room is added; neither when both are missing.

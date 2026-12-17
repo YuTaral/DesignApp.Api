@@ -16,8 +16,6 @@ public static class DependencyInjection
         services.AddScoped<UploadRoom>();
         services.AddScoped<GetRoom>();
         services.AddScoped<CreatePlan>();
-        services.AddScoped<BuildPlanFromRoom>();
-        services.AddScoped<BuildPlanFromLibrary>();
         services.AddScoped<VoteGalleryItem>();
         services.AddScoped<ListBlogReads>();
         services.AddScoped<SetBlogRead>();

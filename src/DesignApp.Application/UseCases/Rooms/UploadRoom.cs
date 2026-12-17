@@ -15,7 +15,7 @@ namespace DesignApp.Application.UseCases;
 public sealed class UploadRoom(IPhotoProcessor photoProcessor, IFileStorage storage, IRoomRepository rooms, ICurrentUser currentUser, TimeProvider clock)
 {
     /// <summary>
-    /// Processes the photo, stores it and saves the room, ready to be read into a plan (<see cref="BuildPlanFromRoom"/>).
+    /// Processes the photo, stores it and saves the room, ready to be redesigned.
     /// Removes the photo again if the save fails.
     /// </summary>
     /// <param name="upload">The uploaded file's bytes.</param>
