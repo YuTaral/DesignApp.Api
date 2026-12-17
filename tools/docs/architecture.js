@@ -18,7 +18,7 @@ const children = [
     ['Web app', 'Everything the user sees: the room builder with its floor plan, wall, ceiling and 3D views, the photos, sample houses, My designs, sign-in and password reset. Runs entirely in the browser.', 'React 19 single-page app, three.js, TanStack Router and Query, Zustand'],
     ['API', 'Accounts and guests, room plans, photos and designs, calls to the AI, and image processing. Serves JSON and images.', '.NET 10 Minimal APIs, ASP.NET Core Identity, EF Core, SkiaSharp'],
     ['Storage', 'Accounts, plans, rooms and designs in a database; photos as files.', 'PostgreSQL, RustFS (S3-compatible)'],
-    ['AI services (external)', 'Claude reads a photo into a plan and turns a typed description into an object; an image model draws the photos.', 'Anthropic API (Claude Sonnet 5.5 and Haiku 5.5), fal.ai (FLUX 3 Image Klein)'],
+    ['AI services (external)', 'Claude reads a photo into a plan and turns a typed description into an object; an image model draws the photos.', 'Anthropic API (Claude Sonnet 5.5 and Haiku 5.5), fal.ai (GPT Image 2.5 Flare)'],
     ['Email and sign-in (external)', 'Password reset links go out by email (locally into a test inbox, so nothing leaves the PC); Google can sign people in once its client id is set.', 'SMTP (Mailpit locally), Google sign-in'],
   ], [1900, 4600, 3138]),
 

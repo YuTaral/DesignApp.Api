@@ -15,7 +15,8 @@ namespace DesignApp.Infrastructure.Ai.Fal;
 
 /// <summary>
 /// Queues a room photo or edit on fal.ai and follows the original job until the photo is ready. The current guide goes
-/// first, followed by any appearance reference. FLUX accepts explicit object layout boxes and the panoramic dimensions.
+/// first, followed by any appearance reference. GPT Flare makes every kind of photo by default; a FLUX endpoint in the
+/// settings also takes a seed and explicit object layout boxes.
 /// </summary>
 /// <param name="http">The fal.ai client (key, timeout per call, no retries).</param>
 /// <param name="settingsStore">The AI settings, read per photo.</param>
@@ -28,15 +29,10 @@ internal sealed partial class FalImageGenerator(HttpClient http, IAiSettingsStor
     {
         var settings = await settingsStore.GetAsync(cancellationToken);
         var images = reference is null ? [DataUri(image)] : new[] { DataUri(image), DataUri(reference) };
-        var pixels = new ImageSize(size?.Width ?? IM.Width, size?.Height ?? IM.Height);
         var endpoint = new Uri(settings.ImageEndpoint);
         var gpt = endpoint.Equals(new Uri(Defaults.GptFlareImageEndpoint));
-
-        if (gpt && size is not null)
-        {
-            endpoint = new Uri(Defaults.KleinImageEndpoint);
-            gpt = false;
-        }
+        var asked = new ImageSize(size?.Width ?? IM.Width, size?.Height ?? IM.Height);
+        var pixels = gpt ? ForGpt(asked) : asked;
 
         object request = gpt
             ? new GptImageRequest(boxes is null ? prompt : $"{IM.GptGuidePriority} {prompt}", images, pixels, IM.OutputFormat, IM.GptQuality)
@@ -84,6 +80,21 @@ internal sealed partial class FalImageGenerator(HttpClient http, IAiSettingsStor
         {
             return Failed(e.Message);
         }
+    }
+
+    /// <summary>
+    /// The nearest size GPT Flare draws: the same proportions, scaled into its pixel and edge limits, on its grid.
+    /// </summary>
+    /// <param name="size">The size asked for.</param>
+    private static ImageSize ForGpt(ImageSize size)
+    {
+        double area = (double)size.Width * size.Height;
+        var scale = Math.Sqrt(Math.Clamp(area, IM.GptMinPixels, IM.GptMaxPixels) / area);
+        var round = scale > 1 ? (Func<double, double>)Math.Ceiling : Math.Floor;
+
+        scale = Math.Min(scale, (double)IM.GptMaxEdge / Math.Max(size.Width, size.Height));
+
+        return new ImageSize((int)round(size.Width * scale / IM.GptGrid) * IM.GptGrid, (int)round(size.Height * scale / IM.GptGrid) * IM.GptGrid);
     }
 
     /// <summary>

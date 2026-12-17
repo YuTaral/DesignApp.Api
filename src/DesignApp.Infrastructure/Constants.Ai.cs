@@ -20,9 +20,6 @@ public static partial class Constants
 
             /// <summary>GPT Image 2.5 Flare's image editing queue.</summary>
             public const string GptFlareImageEndpoint = "https://queue.fal.run/openai/gpt-image-2.5/flare/edit";
-
-            /// <summary>FLUX 3 Klein supports the full-width panorama and object layout request.</summary>
-            public const string KleinImageEndpoint = "https://queue.fal.run/blackforestlabs/flux-3/klein/edit-image";
         }
 
         /// <summary>The rules a stored setting can break, for the error message.</summary>
@@ -594,6 +591,18 @@ public static partial class Constants
 
             /// <summary>The photo's format.</summary>
             public const string OutputFormat = "jpeg";
+
+            /// <summary>The fewest pixels GPT Flare draws.</summary>
+            public const int GptMinPixels = 655_360;
+
+            /// <summary>The most pixels GPT Flare draws.</summary>
+            public const int GptMaxPixels = 8_294_400;
+
+            /// <summary>The longest side GPT Flare draws.</summary>
+            public const int GptMaxEdge = 3840;
+
+            /// <summary>Both sides of a GPT Flare photo are multiples of this.</summary>
+            public const int GptGrid = 16;
 
             /// <summary>The GPT Flare quality used in the room fidelity comparison.</summary>
             public const string GptQuality = "medium";

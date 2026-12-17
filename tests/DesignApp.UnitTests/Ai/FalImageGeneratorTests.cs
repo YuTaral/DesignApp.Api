@@ -9,7 +9,7 @@ using Defaults = DesignApp.Infrastructure.Constants.Ai.Defaults;
 
 namespace DesignApp.UnitTests.Ai;
 
-/// <summary>Verifies the fal request schemas for GPT stills and FLUX panoramas.</summary>
+/// <summary>Verifies the fal request schemas for GPT Flare (the default) and FLUX.</summary>
 public class FalImageGeneratorTests
 {
     [Fact]
@@ -37,21 +37,35 @@ public class FalImageGeneratorTests
     }
 
     [Fact]
-    public async Task PanoramaUsesTheKleinLayoutSchemaWhenFlareIsConfigured()
+    public async Task PanoramaUsesFlareWithinItsSizeLimits()
     {
         using var handler = new CaptureSubmission();
         using var client = new HttpClient(handler);
         var generator = new FalImageGenerator(client, new Settings(Defaults.ImageEndpoint), NullLogger<FalImageGenerator>.Instance);
 
-        await generator.GenerateAsync([1], null, "Panorama prompt", 7, [], new PhotoSize(2048, 1024), CancellationToken.None);
+        await generator.GenerateAsync([1], null, "Panorama prompt", 7, [], new PhotoSize(4096, 2048), CancellationToken.None);
 
-        Assert.Equal(Defaults.KleinImageEndpoint, handler.Endpoint);
+        Assert.Equal(Defaults.GptFlareImageEndpoint, handler.Endpoint);
         using var json = JsonDocument.Parse(handler.Body!);
         var request = json.RootElement;
-        Assert.Equal(2048, request.GetProperty("image_size").GetProperty("width").GetInt32());
-        Assert.Equal(7, request.GetProperty("seed").GetInt32());
-        Assert.Equal(JsonValueKind.Array, request.GetProperty("bounding_boxes").ValueKind);
-        Assert.False(request.TryGetProperty("quality", out _));
+        Assert.Equal(3840, request.GetProperty("image_size").GetProperty("width").GetInt32());
+        Assert.Equal(1920, request.GetProperty("image_size").GetProperty("height").GetInt32());
+        Assert.Equal("medium", request.GetProperty("quality").GetString());
+        Assert.False(request.TryGetProperty("bounding_boxes", out _));
+    }
+
+    [Fact]
+    public async Task ASmallRedesignIsScaledUpToFlaresFewestPixels()
+    {
+        using var handler = new CaptureSubmission();
+        using var client = new HttpClient(handler);
+        var generator = new FalImageGenerator(client, new Settings(Defaults.ImageEndpoint), NullLogger<FalImageGenerator>.Instance);
+
+        await generator.GenerateAsync([1], null, "Redesign prompt", null, null, new PhotoSize(656, 464), CancellationToken.None);
+
+        using var json = JsonDocument.Parse(handler.Body!);
+        var size = json.RootElement.GetProperty("image_size");
+        Assert.True(size.GetProperty("width").GetInt32() * size.GetProperty("height").GetInt32() >= 655_360);
     }
 
     /// <summary>Stops before queue polling and captures the actual JSON submitted by the adapter.</summary>
