@@ -13,8 +13,9 @@ namespace DesignApp.Api.Responses;
 /// <param name="CoverUrl">The cover photo; <c>null</c> for a design with no room.</param>
 /// <param name="PublishedAt">When it was made public.</param>
 /// <param name="Votes">Its likes and dislikes, and the asking user's own vote.</param>
+/// <param name="Own">Whether the asking user shared it; false for a guest.</param>
 public sealed record GalleryEntryResponse(
-    GalleryKind Kind, Guid Id, string Title, string Description, RoomType? RoomType, int Count, string? CoverUrl, DateTimeOffset PublishedAt, GalleryVotesResponse Votes)
+    GalleryKind Kind, Guid Id, string Title, string Description, RoomType? RoomType, int Count, string? CoverUrl, DateTimeOffset PublishedAt, GalleryVotesResponse Votes, bool Own)
 {
     /// <summary>The response for an entry.</summary>
     /// <param name="entry">The entry.</param>
@@ -22,6 +23,6 @@ public sealed record GalleryEntryResponse(
     {
         var cover = entry.CoverRoomId is { } room ? Constants.Routes.GalleryRoomPhotoUrl(room, entry.CoverSet) : null;
 
-        return new(entry.Kind, entry.Id, entry.Title, entry.Description, entry.RoomType, entry.Count, cover, entry.PublishedAt, GalleryVotesResponse.From(entry.Votes));
+        return new(entry.Kind, entry.Id, entry.Title, entry.Description, entry.RoomType, entry.Count, cover, entry.PublishedAt, GalleryVotesResponse.From(entry.Votes), entry.Own);
     }
 }

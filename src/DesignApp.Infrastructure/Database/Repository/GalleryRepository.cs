@@ -56,10 +56,16 @@ internal sealed class GalleryRepository(AppDbContext db) : IGalleryRepository
         var mine = query.UserId is null
             ? []
             : await db.GalleryVotes.Where(v => v.UserId == query.UserId && ids.Contains(v.TargetId)).ToDictionaryAsync(v => (v.Kind, v.TargetId), v => v.Value, cancellationToken);
+        List<Guid> own = query.UserId is null
+            ? []
+            : [
+                .. await db.Rooms.Where(r => r.OwnerId == query.UserId && ids.Contains(r.Id)).Select(r => r.Id).ToListAsync(cancellationToken),
+                .. await db.Designs.Where(d => d.OwnerId == query.UserId && ids.Contains(d.Id)).Select(d => d.Id).ToListAsync(cancellationToken),
+            ];
         var items = page
             .Select(r => new GalleryEntry(
                 r.Kind, r.Id, r.Title, r.Description, r.RoomType, r.Count, r.CoverRoomId, r.CoverRoomId is { } cover ? sets.GetValueOrDefault(cover) : null, r.PublishedAt,
-                new GalleryVotes(r.Likes, r.Dislikes, mine.GetValueOrDefault((r.Kind, r.Id)))))
+                new GalleryVotes(r.Likes, r.Dislikes, mine.GetValueOrDefault((r.Kind, r.Id))), own.Contains(r.Id)))
             .ToList();
 
         return new GalleryPage(items, total, query.Page);

@@ -17,7 +17,7 @@ namespace DesignApp.Application.UseCases;
 /// run's photos are (<see cref="IPhotoColors"/>), so its walls match theirs. The room goes into the plan's design, or a
 /// replaced room's place, as a Generate run's room does. Made after a run's views instead (a Realistic run's), the photo
 /// goes into their room, copying every object from its first photo, and that photo stays the room's. An automatic photo
-/// is made as six ordinary photos, one along each cube face, joined into it (the image model can't keep a 360-degree
+/// is made as four ordinary photos, one along each level cube face, joined into it (the image model can't keep a 360-degree
 /// projection: it draws one wide photo, which the viewer bends).
 /// </summary>
 /// <param name="plans">Where plans are stored.</param>
@@ -239,11 +239,11 @@ public sealed class GeneratePlanPanorama(
     {
         var (halfWidth, halfDepth) = item.Rotation % 180 == 0 ? (item.Width / 2, item.Depth / 2) : (item.Depth / 2, item.Width / 2);
         var half = Math.Atan(Math.Tan(Constants.Panoramas.FaceFov * Math.PI / 360) * Constants.Panoramas.FaceWidth / Constants.Panoramas.FaceHeight) * 180 / Math.PI;
-        (double X, double Y)[] points =
-        [
-            (item.X, item.Y), (item.X - halfWidth, item.Y - halfDepth), (item.X + halfWidth, item.Y - halfDepth),
-            (item.X - halfWidth, item.Y + halfDepth), (item.X + halfWidth, item.Y + halfDepth),
-        ];
+        var steps = Constants.Panoramas.FootprintSteps;
+        // Points all over the footprint: a wide object close to the camera can fill a view with its corners and
+        // middle outside it.
+        var points = Enumerable.Range(0, (steps + 1) * (steps + 1))
+            .Select(i => (X: item.X + halfWidth * (2d * (i % (steps + 1)) / steps - 1), Y: item.Y + halfDepth * (2d * (i / (steps + 1)) / steps - 1)));
 
         // Plan x is the scene's x and plan y its z; straight ahead (yaw 0) looks towards the back wall, -z.
         return points.Any(point =>

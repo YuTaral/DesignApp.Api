@@ -18,7 +18,7 @@ namespace DesignApp.Api.Requests;
 /// <param name="ReferenceBoxes">With <c>RoomId</c>: each object's box in that room's first photo.</param>
 /// <param name="Ai">The optional AI for this photo: <c>Fake</c> or <c>Real</c>.</param>
 /// <param name="Files">
-/// Every file of the form; an automatic photo's 3D views are the six named <c>faces</c>, in the order of the cube's faces
+/// Every file of the form; an automatic photo's 3D views are the four named <c>faces</c>, in the order of the cube's faces
 /// (see <c>Constants.Panoramas.Faces</c>).
 /// </param>
 internal sealed record PanoramaForm(

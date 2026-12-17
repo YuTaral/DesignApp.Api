@@ -262,6 +262,9 @@ public static partial class Constants
         /// <summary>The largest view file the browser may send for them.</summary>
         public const int MaxFaceBytes = 8 * 1024 * 1024;
 
+        /// <summary>How many steps each side of an object's footprint is sampled in, to tell whether a view shows it.</summary>
+        public const int FootprintSteps = 8;
+
         /// <summary>How many of those views the image model makes at once.</summary>
         public const int FaceConcurrency = 3;
 
@@ -690,7 +693,7 @@ public static partial class Constants
         /// <summary>A 360-degree camera standing outside the room's walls.</summary>
         public const string PanoramaSpot = "The 360° camera must stand inside the room's walls.";
 
-        /// <summary>An automatic 360-degree photo's views that aren't six square PNGs, or are too big.</summary>
+        /// <summary>An automatic 360-degree photo's views that aren't four PNGs of the right size, or are too big.</summary>
         public static readonly string PanoramaFaces = $"An automatic 360° photo needs {Panoramas.Faces.Count} PNG views of {Panoramas.FaceWidth} × {Panoramas.FaceHeight} pixels, each at most {Panoramas.MaxFaceBytes / (1024 * 1024)} MB.";
 
         /// <summary>A 360-degree photo whose first view would face the seam behind.</summary>

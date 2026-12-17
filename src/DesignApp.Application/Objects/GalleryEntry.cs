@@ -13,5 +13,6 @@ namespace DesignApp.Application.Objects;
 /// <param name="CoverSet">That room's photo set, which changes when its photo does.</param>
 /// <param name="PublishedAt">When it was made public.</param>
 /// <param name="Votes">What people think of it.</param>
+/// <param name="Own">Whether the asking user shared it.</param>
 public sealed record GalleryEntry(
-    GalleryKind Kind, Guid Id, string Title, string Description, RoomType? RoomType, int Count, Guid? CoverRoomId, Guid? CoverSet, DateTimeOffset PublishedAt, GalleryVotes Votes);
+    GalleryKind Kind, Guid Id, string Title, string Description, RoomType? RoomType, int Count, Guid? CoverRoomId, Guid? CoverSet, DateTimeOffset PublishedAt, GalleryVotes Votes, bool Own);
