@@ -27,6 +27,85 @@ public static partial class Constants
             }
 
             /// <summary>
+            /// A redesign of a photo of a real room: what to change (areas, style, palette, the user's words), and what
+            /// must stay, so the result is still the same room from the same spot.
+            /// </summary>
+            /// <param name="request">What the user chose.</param>
+            public static string Redesign(DesignApp.Application.Objects.RedesignChoices request)
+            {
+                var room = System.Text.RegularExpressions.Regex.Replace(request.RoomType.ToString(), "(?<=[a-z])(?=[A-Z])", " ").ToLowerInvariant();
+                var parts = new List<string> { $"Redesign the {room} in this interior photograph." };
+                var kept = Enum.GetValues<RedesignArea>().Except(request.Areas);
+
+                if (request.Areas.Count > 0)
+                {
+                    parts.Add($"Change only {string.Join("; ", request.Areas.Select(RedesignAreaWords))}. " +
+                        $"Keep these exactly as they are in the photo, with the same color and material: {string.Join("; ", kept.Select(RedesignAreaWords))}. " +
+                        "A new color or material stops at the edge of the parts being changed and does not spread to anything next to them.");
+                }
+
+                if (request.Style is { } style && RedesignStyleWords(style) is { Length: > 0 } look)
+                {
+                    parts.Add($"Give it a clearly {look} " +
+                        "Make it look like a tasteful, lived-in home from an interiors magazine: express the style through a few well chosen " +
+                        "materials, fabrics and shapes, not by adding its motifs to every surface.");
+                }
+
+                if (request.Palette is { } colors)
+                {
+                    parts.Add("The color palette is the most visible change and comes before the style's usual colors. " +
+                        $"Recolor the largest surfaces being changed (such as wall paint, bedding, curtains, rug, upholstery or fronts) to {colors.Fabric.Value}, " +
+                        $"use {colors.Cabinet.Value} as the secondary color, {colors.Accent.Value} for accents and {colors.Detail.Value} for small details.");
+                }
+
+                if (request.Words.Length > 0)
+                {
+                    parts.Add($"Also, as the owner asks: {request.Words}.");
+                }
+
+                parts.Add("Keep the architecture unchanged: the same walls, ceiling, windows, doors and openings, the same camera position, " +
+                    "angle, lens and framing. Keep the pictures on the walls unless asked to change them. Do not add text or people. " +
+                    "The result must look like a real photograph of this same room.");
+
+                return string.Join(" ", parts);
+            }
+
+            /// <summary>A style in words for redesigning a whole room: its overall look, without per-object construction details.</summary>
+            /// <param name="style">The style.</param>
+            private static string RedesignStyleWords(PhotoStyle style)
+            {
+                return style switch
+                {
+                    PhotoStyle.Modern => "modern look: clean lines, smooth fronts, a few black or metal details.",
+                    PhotoStyle.Scandinavian => "Scandinavian look: light wood, soft whites, wool and linen, simple rounded shapes.",
+                    PhotoStyle.Boho => "boho look: rattan, woven and layered textiles, warm earthy tones, plants.",
+                    PhotoStyle.Industrial => "industrial look: matte black metal, warm wood, some leather, concrete or charcoal tones.",
+                    PhotoStyle.Japandi => "Japandi look: muted natural tones, light oak with some slats, linen, paper lamps, low calm shapes.",
+                    PhotoStyle.MidCentury => "mid-century modern look: walnut wood, tapered legs, rounded shapes, a few retro accents.",
+                    PhotoStyle.Farmhouse => "farmhouse look: painted shaker fronts, natural wood, linen, simple iron hardware.",
+                    PhotoStyle.Coastal => "coastal look: airy whites, weathered wood, rattan, linen, soft sea tones.",
+                    PhotoStyle.Minimalist => "minimalist look: few objects, plain flat surfaces, quiet neutral tones.",
+                    PhotoStyle.Traditional => "traditional look: classic panelled furniture, rich woods, elegant fabrics, brass details.",
+                    PhotoStyle.ArtDeco => "Art Deco look: velvet, brass, fluted details, deep colors, gentle geometric shapes.",
+                    _ => "",
+                };
+            }
+
+            /// <summary>A redesign area in words for the image model.</summary>
+            /// <param name="area">The area.</param>
+            private static string RedesignAreaWords(RedesignArea area)
+            {
+                return area switch
+                {
+                    RedesignArea.Walls => "the painted or papered wall surfaces (cabinets, wardrobes and doors are not walls)",
+                    RedesignArea.Floor => "the flooring",
+                    RedesignArea.Furniture => "all furniture and built-ins, including kitchen cabinets, wardrobes and upholstery",
+                    RedesignArea.Lighting => "the lamps and light fittings",
+                    _ => "the decor: textiles, curtains, art, plants and accessories",
+                };
+            }
+
+            /// <summary>
             /// A change the user asked for to one of a room's photos: the image model edits that photo, and keeps the rest of
             /// it as it is, so the room stays the one built.
             /// </summary>

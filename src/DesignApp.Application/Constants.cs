@@ -431,6 +431,17 @@ public static partial class Constants
         }
     }
 
+    /// <summary>The size of a redesigned room photo.</summary>
+    public static class Redesign
+    {
+        /// <summary>The longest side of a redesigned photo, in pixels.</summary>
+        public const int LongSide = 1280;
+        /// <summary>The shortest side asked of the image model, in pixels.</summary>
+        public const int MinSide = 256;
+        /// <summary>The image model takes sides that are a multiple of this.</summary>
+        public const int Grid = 16;
+    }
+
     /// <summary>Limits that every uploaded photo must meet, and how it is stored.</summary>
     public static class Photos
     {
@@ -652,6 +663,10 @@ public static partial class Constants
         /// <summary>A 3D view for a photo that is missing or too large.</summary>
         public const string GuideImage = "The 3D view of the room didn't arrive. Try again.";
 
+        /// <summary>A redesign request that asks for no change at all.</summary>
+        public const string RedesignNothing = "Choose a style, a palette or a part to change, or describe the change.";
+        /// <summary>A redesign request with an unknown room type, style or part.</summary>
+        public const string RedesignChoices = "Choose the room type and valid options for the redesign.";
         /// <summary>A change to a photo without words, or with too many.</summary>
         public static readonly string ChangeWords = $"Describe the change in 1 to {Builder.MaxInstructionsLength} characters.";
 

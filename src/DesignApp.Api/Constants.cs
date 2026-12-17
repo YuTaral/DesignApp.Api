@@ -77,6 +77,8 @@ public static partial class Constants
 
         /// <summary>A change the AI makes to one of a room's photos.</summary>
         public const string RoomTakeChange = "/{id:guid}/takes/{takeId:guid}/change";
+        /// <summary>A redesign of a room's photo.</summary>
+        public const string RoomRedesign = "/{id:guid}/redesign";
 
         /// <summary>Writes or changes a photo's description.</summary>
         public const string RoomTakeNote = "/{id:guid}/takes/{takeId:guid}/note";
@@ -553,6 +555,8 @@ public static partial class Constants
 
         /// <summary>A photo couldn't be changed.</summary>
         public const string ChangeFailed = "Can't change the photo";
+        /// <summary>A redesign that couldn't be made.</summary>
+        public const string RedesignFailed = "Can't redesign the photo";
 
         /// <summary>Two changes to the same thing arrived at the same time.</summary>
         public const string Conflict = "Changed at the same time";

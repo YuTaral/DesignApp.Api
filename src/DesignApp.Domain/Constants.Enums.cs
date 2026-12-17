@@ -455,6 +455,21 @@ public static partial class Constants
         ArtDeco,
     }
 
+    /// <summary>A part of a room that a redesign of its photo may change.</summary>
+    public enum RedesignArea
+    {
+        /// <summary>Wall paint and wall finishes.</summary>
+        Walls,
+        /// <summary>The floor.</summary>
+        Floor,
+        /// <summary>Furniture and its upholstery.</summary>
+        Furniture,
+        /// <summary>Lamps and light fittings.</summary>
+        Lighting,
+        /// <summary>Textiles, art, plants and accessories.</summary>
+        Decor,
+    }
+
     /// <summary>What covers the wall behind a kitchen worktop.</summary>
     public enum BacksplashKind
     {

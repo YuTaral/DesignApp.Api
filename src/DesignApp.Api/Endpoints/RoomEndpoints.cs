@@ -63,6 +63,12 @@ internal static class RoomEndpoints
             .WithDescription("The new photo is added to the room's photos; the room's own photo stays as it is. With the real AI this is a paid call, so it is rate-limited.")
             .RequireRateLimiting(Constants.RateLimits.PaidAiPolicy);
 
+        rooms.MapPost(Constants.Routes.RoomRedesign, RedesignAsync)
+            .WithName("RedesignRoom")
+            .WithSummary("Has the room's AI redesign its photo: a style, a color palette, the parts that may change and the user's words.")
+            .WithDescription("The result is added to the room's photos (the first time, after the photo as uploaded). With the real AI this is a paid call, so it is rate-limited.")
+            .RequireRateLimiting(Constants.RateLimits.PaidAiPolicy);
+
         rooms.MapPut(Constants.Routes.RoomTakeNote, DescribeTakeAsync)
             .WithName("DescribeRoomTake")
             .WithSummary("Writes or changes the description of one of the room's photos (`note`); empty clears it.");
@@ -243,6 +249,21 @@ internal static class RoomEndpoints
         var outcome = await changeTake.HandleAsync(id, takeId, request.Instructions, cancellationToken);
 
         return ToCreatedTake(id, outcome, Constants.Titles.ChangeFailed);
+    }
+
+    /// <summary><c>POST /api/rooms/{id}/redesign</c>: has the AI redesign the room's photo.</summary>
+    /// <param name="id">The room's id.</param>
+    /// <param name="request">What to change.</param>
+    /// <param name="redesign">The use case.</param>
+    /// <param name="cancellationToken">Cancelled when the client disconnects.</param>
+    /// <returns>201 with the new photo, 400 when it couldn't be made, or 404.</returns>
+    private static async Task<Results<Created<PhotoTakeResponse>, ProblemHttpResult, NotFound>> RedesignAsync(
+        Guid id, RedesignRequest request, RedesignRoom redesign, CancellationToken cancellationToken)
+    {
+        var outcome = await redesign.HandleAsync(id, request.TakeId, request.RoomType, request.Areas, request.Style,
+            request.Palette, request.Instructions, request.Note, cancellationToken);
+
+        return ToCreatedTake(id, outcome, Constants.Titles.RedesignFailed);
     }
 
     /// <summary><c>GET /api/rooms/{id}/panorama</c>: streams the room's 360-degree photo.</summary>
