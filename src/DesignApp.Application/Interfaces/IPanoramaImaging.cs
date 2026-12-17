@@ -19,4 +19,14 @@ public interface IPanoramaImaging
     /// <param name="height">The view's height in pixels.</param>
     /// <returns>The view as a JPEG.</returns>
     byte[] Cut(byte[] panorama, PanoramaView view, int width, int height);
+
+    /// <summary>
+    /// Joins ordinary photos taken from one spot into a 360-degree photo: each of its pixels takes the color of every
+    /// photo that sees that way, blended so that the photos fade into each other where they overlap.
+    /// </summary>
+    /// <param name="faces">The photos and which way each looks; together they must see every way.</param>
+    /// <param name="width">The 360-degree photo's width.</param>
+    /// <param name="height">Its height (half its width).</param>
+    /// <returns>The 360-degree photo as a JPEG, or why a photo can't be used.</returns>
+    Result<byte[]> Stitch(IReadOnlyList<PanoramaFace> faces, int width, int height);
 }

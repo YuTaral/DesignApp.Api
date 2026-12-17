@@ -265,6 +265,34 @@ public static partial class Constants
         /// <summary>The largest 360-degree view the browser may send (a 4096 x 2048 PNG).</summary>
         public const int MaxGuideBytes = 32 * 1024 * 1024;
 
+        /// <summary>
+        /// The lens of each of the automatic 360-degree photo's views across its height, in degrees. The views are tall, so
+        /// they reach up the walls and down the floor; across, each sees about 98 degrees, so neighbours overlap a little
+        /// and are blended where they meet.
+        /// </summary>
+        public const double FaceFov = 120;
+
+        /// <summary>The width of each of those views, in pixels.</summary>
+        public const int FaceWidth = 1024;
+
+        /// <summary>Their height, in pixels.</summary>
+        public const int FaceHeight = 1536;
+
+        /// <summary>The largest view file the browser may send for them.</summary>
+        public const int MaxFaceBytes = 8 * 1024 * 1024;
+
+        /// <summary>How many of those views the image model makes at once.</summary>
+        public const int FaceConcurrency = 3;
+
+        /// <summary>
+        /// The automatic 360-degree photo's views, all level, in the browser's <c>CUBE_FACES</c> order: right, left, behind
+        /// and ahead. Each is an ordinary photo; they are joined into the 360-degree photo, and the bits of ceiling and floor
+        /// none of them reaches are filled from the colors at their edges (the image model drew the room from above when
+        /// asked to look straight up or down).
+        /// </summary>
+        public static readonly IReadOnlyList<Objects.PanoramaView> Faces =
+            [new(90, 0, FaceFov), new(-90, 0, FaceFov), new(180, 0, FaceFov), new(0, 0, FaceFov)];
+
         /// <summary>The width of a view cut from the photo.</summary>
         public const int ViewWidth = 1024;
 
@@ -357,6 +385,22 @@ public static partial class Constants
                     "look exactly as they do in the second image, each copied from its box there into its box in the panorama. " +
                     "Take only their look from the second image, never its camera or framing. Seamless left and right edges.";
             }
+
+            /// <summary>
+            /// The start of each of the automatic 360-degree photo's views' prompts (<see cref="Faces"/>): it is one of four
+            /// joined photos, so it must keep image 1's frame and show only what image 1 shows (the model drew the whole
+            /// furnished room in every direction when it was left to compose each view).
+            /// </summary>
+            public const string Face = "This photo is one of four level views from the same spot that are joined into a 360-degree photo, " +
+                "so it must line up exactly with image 1. Use image 1 as the fixed camera frame: keep its crop, very wide lens, level " +
+                "horizon, perspective and every wall edge, opening and object at its exact place and size. Show only what image 1 shows: " +
+                "walls, floor and corners that are bare in image 1 stay bare, and add no furniture, rugs, plants, art or lamps of your own.";
+
+            /// <summary>
+            /// For a view that copies its look from another photo of the room: take only the look, never what it shows.
+            /// </summary>
+            public const string FaceLook = "Image 2 is a photo of the same room looking another way. Take only the look from it: the " +
+                "materials, colors, finishes, light and style of the objects image 1 shows. Never copy its furniture, layout or camera.";
 
             /// <summary>The room's size.</summary>
             /// <param name="width">Its width, in cm.</param>
@@ -684,6 +728,9 @@ public static partial class Constants
 
         /// <summary>A 360-degree camera standing outside the room's walls.</summary>
         public const string PanoramaSpot = "The 360° camera must stand inside the room's walls.";
+
+        /// <summary>An automatic 360-degree photo's views that aren't six square PNGs, or are too big.</summary>
+        public static readonly string PanoramaFaces = $"An automatic 360° photo needs {Panoramas.Faces.Count} PNG views of {Panoramas.FaceWidth} × {Panoramas.FaceHeight} pixels, each at most {Panoramas.MaxFaceBytes / (1024 * 1024)} MB.";
 
         /// <summary>A 360-degree photo whose first view would face the seam behind.</summary>
         public static readonly string PanoramaStart = $"The 360° view must start at most {Domain.Constants.Rooms.MaxPanoramaStartYaw:0}° from its middle.";

@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using DesignApp.Application.Interfaces;
 using DesignApp.Application.Objects;
 using SkiaSharp;
@@ -8,14 +9,15 @@ namespace DesignApp.Infrastructure.Photos;
 /// SkiaSharp implementation of <see cref="IPanoramaImaging"/>. A view is cut the way a camera at the panorama's spot
 /// would see it: each of its pixels is a ray from the camera, turned by the view's tilt and then its turn, and takes the
 /// panorama's color where that ray points (blended from the four nearest pixels). The panorama's middle is straight
-/// ahead; its left and right ends meet behind.
+/// ahead; its left and right ends meet behind. Stitching runs the other way: each pixel of the panorama is a ray, turned
+/// back into every photo's own camera to find where that photo sees it.
 /// </summary>
 internal sealed class SkiaPanoramaImaging : IPanoramaImaging
 {
     /// <inheritdoc/>
     public Result<PanoramaPicture> Prepare(byte[] image, int width, int height)
     {
-        using var decoded = SKBitmap.Decode(image);
+        using var decoded = Read(image);
 
         if (decoded is null || decoded.Width < 2 || decoded.Height < 1)
         {
@@ -64,6 +66,81 @@ internal sealed class SkiaPanoramaImaging : IPanoramaImaging
         return Encode(result);
     }
 
+    /// <inheritdoc/>
+    public Result<byte[]> Stitch(IReadOnlyList<PanoramaFace> faces, int width, int height)
+    {
+        ArgumentNullException.ThrowIfNull(faces);
+
+        var cameras = new List<FaceCamera>();
+
+        foreach (var face in faces)
+        {
+            using var decoded = Read(face.Image);
+
+            if (decoded is null || decoded.Width < 2 || decoded.Height < 2)
+            {
+                return Result.Failure<byte[]>(Application.Constants.Messages.PanoramaPicture);
+            }
+
+            using var pixels = decoded.ColorType == SKColorType.Rgba8888 ? decoded.Copy() : decoded.Copy(SKColorType.Rgba8888);
+
+            cameras.Add(FaceCamera.Of(face.View, pixels.Bytes, pixels.Width, pixels.Height));
+        }
+
+        var colors = new byte[width * height * 4];
+
+        Parallel.For(0, height, y =>
+        {
+            Span<byte> sample = stackalloc byte[4];
+            Span<double> sum = stackalloc double[4];
+            var lat = Math.PI / 2 - (y + 0.5) / height * Math.PI;
+            var (cosLat, up) = (Math.Cos(lat), Math.Sin(lat));
+
+            for (var x = 0; x < width; x++)
+            {
+                var lon = (x + 0.5) / width * 2 * Math.PI - Math.PI;
+                var (across, forward) = (Math.Sin(lon) * cosLat, Math.Cos(lon) * cosLat);
+                var total = 0.0;
+
+                sum.Clear();
+
+                foreach (var camera in cameras)
+                {
+                    if (camera.Sees(across, up, forward) is not { } seen)
+                    {
+                        continue;
+                    }
+
+                    Blend(camera.Pixels, camera.Width, camera.Height, seen.U, seen.V, sample);
+
+                    for (var c = 0; c < 4; c++)
+                    {
+                        sum[c] += sample[c] * seen.Weight;
+                    }
+
+                    total += seen.Weight;
+                }
+
+                if (total <= 0)
+                {
+                    continue;
+                }
+
+                for (var c = 0; c < 4; c++)
+                {
+                    colors[(y * width + x) * 4 + c] = (byte)Math.Clamp(Math.Round(sum[c] / total), 0, 255);
+                }
+            }
+        });
+
+        using var result = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
+
+        PanoramaGaps.Fill(colors, width, height);
+        Marshal.Copy(colors, 0, result.GetPixels(), colors.Length);
+
+        return Encode(result);
+    }
+
     /// <summary>The panorama's color at a point between pixels: the four around it, weighted by nearness; across its ends.</summary>
     /// <param name="from">The panorama's pixels, four bytes each.</param>
     /// <param name="width">Its width.</param>
@@ -84,6 +161,16 @@ internal sealed class SkiaPanoramaImaging : IPanoramaImaging
 
             to[c] = (byte)Math.Clamp(Math.Round(upper * (1 - down) + lower * down), 0, 255);
         }
+    }
+
+    /// <summary>An image's pixels, or <c>null</c> when it isn't an image (decoding it outright throws then).</summary>
+    /// <param name="image">The image's file.</param>
+    private static SKBitmap? Read(byte[] image)
+    {
+        using var data = SKData.CreateCopy(image);
+        using var codec = SKCodec.Create(data);
+
+        return codec is null ? null : SKBitmap.Decode(codec);
     }
 
     /// <summary>A remainder that is never negative, to go round the panorama's ends.</summary>

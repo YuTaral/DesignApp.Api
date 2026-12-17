@@ -68,22 +68,106 @@ public class PanoramaTests
     }
 
     [Fact]
-    public async Task Automatic_panorama_leaves_the_layout_to_the_model()
+    public async Task Automatic_panorama_makes_an_ordinary_photo_per_face_and_joins_them()
     {
         var plan = Plan();
+        var faces = Enumerable.Range(0, 4).Select(_ => TestImages.Create(1024, 1536, SKEncodedImageFormat.Png)).ToList();
+        var spot = new OutlinePoint(200, 300);
+
         plan.Update("", 4, 5, 2.6, plan.WallColor, plan.FloorColor, FloorType.Wood, PlanWall.Back, [], Now);
         Assert.True(PhotoPalette.TryRead("#112233,#445566,#778899,#ABCDEF", out var palette));
-        var made = await Generator().HandleAsync(plan.Id,
-            new PanoramaRequest(_guide, PhotoStyle.Modern, new OutlinePoint(200, 300)),
-            new PanoramaRun(null, PhotoLook.Automatic, Palette: palette), CancellationToken.None);
+        var automatic = new PanoramaRun(null, PhotoLook.Automatic, Palette: palette);
+        var made = await Generator().HandleAsync(plan.Id, new PanoramaRequest(_guide, PhotoStyle.Modern, spot, FacePngs: faces), automatic, CancellationToken.None);
+        var prompts = string.Join(" | ", _images.Calls.Select(call => call.Prompt));
+        var missing = await Generator().HandleAsync(plan.Id, new PanoramaRequest(_guide, PhotoStyle.Modern, spot), automatic, CancellationToken.None);
+        var wrongSize = await Generator().HandleAsync(plan.Id, new PanoramaRequest(_guide, PhotoStyle.Modern, spot, FacePngs: [.. faces[..3], _guide]), automatic, CancellationToken.None);
 
         Assert.True(made!.Succeeded, made.Error);
-        var call = Assert.Single(_images.Calls);
-        Assert.Null(call.Boxes);
-        Assert.Contains("360-degree", call.Prompt, StringComparison.Ordinal);
-        Assert.Contains("modern", call.Prompt, StringComparison.Ordinal);
-        Assert.Contains("Dominant #112233 (60%)", call.Prompt, StringComparison.Ordinal);
+        Assert.Equal(4, _images.Calls.Count);
+        Assert.All(_images.Calls, call => Assert.Null(call.Boxes));
+        Assert.All(_images.Sizes, size => Assert.Equal(new PhotoSize(1024, 1536), size));
+        // Without a run's photo, the view straight ahead is made first, and the other three copy only its look.
+        Assert.Same(faces[3], _images.Calls[0].Image);
+        Assert.Null(_images.References[0]);
+        Assert.All(_images.References.Skip(1), reference => Assert.Same(faces[3], reference));
+        Assert.DoesNotContain("Image 2", _images.Calls[0].Prompt, StringComparison.Ordinal);
+        Assert.All(_images.Calls.Skip(1), call => Assert.Contains("Take only the look", call.Prompt, StringComparison.Ordinal));
+        Assert.Contains("add no furniture", prompts, StringComparison.Ordinal);
+        Assert.All(_images.Calls, call => Assert.Contains("This view shows", call.Prompt, StringComparison.Ordinal));
+        Assert.DoesNotContain("Design and furnish", prompts, StringComparison.Ordinal);
+        Assert.Contains("modern", prompts, StringComparison.Ordinal);
+        Assert.Contains("Dominant #112233 (60%)", prompts, StringComparison.Ordinal);
+        Assert.DoesNotContain("equirectangular", prompts, StringComparison.Ordinal);
+        Assert.Equal((4096, 2048), (made.Value.Panorama!.Width, made.Value.Panorama.Height));
         Assert.Empty(_colors.Calls);
+        Assert.Equal(DesignApp.Application.Constants.Messages.PanoramaFaces, missing!.Error);
+        Assert.Equal(DesignApp.Application.Constants.Messages.PanoramaFaces, wrongSize!.Error);
+        Assert.Equal(4, _images.Calls.Count);
+    }
+
+    [Fact]
+    public void Photos_cut_along_the_faces_join_back_into_the_same_panorama()
+    {
+        const int width = 512;
+        const int height = 256;
+        var (ceiling, floor) = (new SKColor(200, 210, 220), new SKColor(120, 90, 60));
+        using var source = new SKBitmap(width, height);
+
+        // Each direction around has its own color, so a photo joined in the wrong place or turned the wrong way shows.
+        // The plain ceiling and floor, which the level photos don't reach in the middle, are filled in from their edges.
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var lat = Math.PI / 2 - (y + 0.5) / height * Math.PI;
+                var lon = (x + 0.5) / width * 2 * Math.PI - Math.PI;
+                var around = new SKColor(Shade(Math.Sin(lon)), Shade(Math.Sin(lat) * 2), Shade(Math.Cos(lon)));
+
+                source.SetPixel(x, y, Math.Abs(lat) < Math.PI / 6 ? around : lat > 0 ? ceiling : floor);
+            }
+        }
+
+        using var encoded = source.Encode(SKEncodedImageFormat.Png, 100);
+        var panorama = encoded.ToArray();
+        var faces = DesignApp.Application.Constants.Panoramas.Faces.Select(view => new PanoramaFace(_imaging.Cut(panorama, view, 256, 384), view)).ToList();
+
+        var stitched = _imaging.Stitch(faces, width, height);
+        using var joined = SKBitmap.Decode(stitched.Value);
+        var error = 0.0;
+
+        for (var y = 0; y < height; y++)
+        {
+            for (var x = 0; x < width; x++)
+            {
+                var (want, got) = (source.GetPixel(x, y), joined.GetPixel(x, y));
+
+                error += Math.Abs(want.Red - got.Red) + Math.Abs(want.Green - got.Green) + Math.Abs(want.Blue - got.Blue);
+            }
+        }
+
+        error /= width * height * 3.0;
+
+        Assert.True(stitched.Succeeded, stitched.Error);
+        Assert.Equal((width, height), (joined.Width, joined.Height));
+        Assert.True(error < 6, $"The joined panorama is off by {error:0.0} per channel on average.");
+    }
+
+    [Fact]
+    public void A_photo_that_is_not_an_image_cannot_be_joined()
+    {
+        var faces = DesignApp.Application.Constants.Panoramas.Faces.Select(view => new PanoramaFace([1, 2, 3], view)).ToList();
+
+        var stitched = _imaging.Stitch(faces, 64, 32);
+
+        Assert.False(stitched.Succeeded);
+        Assert.Equal(DesignApp.Application.Constants.Messages.PanoramaPicture, stitched.Error);
+    }
+
+    /// <summary>A part of a direction (-1 to 1) as a color channel.</summary>
+    /// <param name="part">The part.</param>
+    private static byte Shade(double part)
+    {
+        return (byte)Math.Round((part + 1) * 127.5);
     }
 
     [Fact]

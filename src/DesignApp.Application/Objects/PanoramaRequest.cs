@@ -15,5 +15,9 @@ namespace DesignApp.Application.Objects;
 /// <param name="Instructions">The user's own extra instructions for the AI, if any.</param>
 /// <param name="Boxes">Where each object is in the 3D view; <c>null</c> to send none.</param>
 /// <param name="StartYaw">Which way its views start, in degrees from its middle: towards most of the room.</param>
+/// <param name="FacePngs">
+/// For an automatic photo, the room's 3D views along <see cref="Constants.Panoramas.Faces"/> (PNGs of <see cref="Constants.Panoramas.FaceWidth"/> × <see cref="Constants.Panoramas.FaceHeight"/>), each made
+/// into an ordinary photo and joined into the 360-degree photo; <c>null</c> otherwise.
+/// </param>
 public sealed record PanoramaRequest(byte[] GuidePng, PhotoStyle Style, OutlinePoint Spot, byte[]? MasksPng = null,
-    string? Instructions = null, IReadOnlyList<ItemBox>? Boxes = null, double StartYaw = 0);
+    string? Instructions = null, IReadOnlyList<ItemBox>? Boxes = null, double StartYaw = 0, IReadOnlyList<byte[]>? FacePngs = null);

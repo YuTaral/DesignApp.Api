@@ -108,7 +108,7 @@ public sealed class GeneratePlanRoom(
         {
             var first = await planPhotos.ReferenceAsync(room, takes, cancellationToken);
             var measured = StarterLayout.PhotoItems(plan, run.Palette!, catalog);
-            var design = Constants.Builder.Prompt.Automatic(plan, style, run.Palette!, false, first is not null, instructions, measured);
+            var design = Constants.Builder.Prompt.Automatic(plan, style, run.Palette!, first is not null, instructions, measured);
             if (first is not null)
             {
                 design = PlanPrompt.AutomaticCamera(plan, shot ?? new PlanShot(plan.View, plan.Corner), run.ReferenceShot) + design;

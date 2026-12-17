@@ -366,7 +366,7 @@ public class PlanTests
             var plan = RoomPlan.Create(Guid.NewGuid(), "user-1", "", room, 4, 5, 2.6, Wall, Floor, FloorType.Wood, AiMode.Fake, Now);
             foreach (var style in Enum.GetValues<PhotoStyle>().Where(value => value != PhotoStyle.AsBuilt))
             {
-                var prompt = Application.Constants.Builder.Prompt.Automatic(plan, style, colors!, false, false, null);
+                var prompt = Application.Constants.Builder.Prompt.Automatic(plan, style, colors!, false, null);
                 Assert.Contains("palette takes priority", prompt, StringComparison.Ordinal);
                 Assert.Contains("Dominant #112233 (60%)", prompt, StringComparison.Ordinal);
                 Assert.Contains("Secondary #445566 (30%)", prompt, StringComparison.Ordinal);

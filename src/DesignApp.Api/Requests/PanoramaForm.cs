@@ -17,6 +17,10 @@ namespace DesignApp.Api.Requests;
 /// <param name="RoomId">The optional room of a run's views, which the 360-degree photo goes into.</param>
 /// <param name="ReferenceBoxes">With <c>RoomId</c>: each object's box in that room's first photo.</param>
 /// <param name="Ai">The optional AI for this photo: <c>Fake</c> or <c>Real</c>.</param>
+/// <param name="Files">
+/// Every file of the form; an automatic photo's 3D views are the six named <c>faces</c>, in the order of the cube's faces
+/// (see <c>Constants.Panoramas.Faces</c>).
+/// </param>
 internal sealed record PanoramaForm(
     IFormFile Guide,
     IFormFile? Masks,
@@ -31,4 +35,5 @@ internal sealed record PanoramaForm(
     [FromForm] string? Palette,
     [FromForm] Guid? RoomId,
     [FromForm] string? ReferenceBoxes,
-    [FromForm] string? Ai) : IPhotoForm;
+    [FromForm] string? Ai,
+    IFormFileCollection? Files) : IPhotoForm;

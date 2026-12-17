@@ -474,6 +474,9 @@ public static partial class Constants
         /// <summary>The content type of a library export.</summary>
         public const string Zip = "application/zip";
 
+        /// <summary>The form field of each of an automatic 360-degree photo's views.</summary>
+        public const string PanoramaFacesField = "faces";
+
         /// <summary>The Origin header.</summary>
         public const string Origin = "Origin";
 

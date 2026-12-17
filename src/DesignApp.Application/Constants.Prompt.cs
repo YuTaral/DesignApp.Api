@@ -1034,25 +1034,20 @@ public static partial class Constants
 
             /// <summary>Use measured geometry for placement and the chosen style for appearance. Subsequent views share the first design.</summary>
             public static string Automatic(DesignApp.Domain.Entities.RoomPlan plan, PhotoStyle style, PhotoPalette colors,
-                bool panorama, bool referenced, string? instructions, IReadOnlyList<PlanItem>? layout = null)
+                bool referenced, string? instructions, IReadOnlyList<PlanItem>? layout = null, bool part = false)
             {
                 ArgumentNullException.ThrowIfNull(plan);
                 ArgumentNullException.ThrowIfNull(colors);
-                var projection = panorama
-                    ? "Create a seamless 360-degree 2:1 equirectangular photograph with matching left and right edges."
-                    : "Create a photorealistic interior photograph with natural perspective.";
-                var design = (referenced, panorama) switch
-                {
-                    (false, _) => "Design the lighting, materials and decorative details. Leave clear walkways and use realistic dimensions.",
-                    (true, true) => "The second image shows this same room from another angle. Reproduce its exact furniture, positions, finishes and lighting from the first image's camera.",
-                    _ => "Use image 2 only for the identity, materials, colors and physical placement of furnishings and openings. " +
+                var design = referenced
+                    ? "Use image 2 only for the identity, materials, colors and physical placement of furnishings and openings. " +
                         "Keep them fixed in the room. Recalculate their visible faces, scale, overlap and screen positions from image 1. " +
-                        "Let objects leave the frame and reveal previously hidden surfaces. Never copy image 2's composition.",
-                };
+                        "Let objects leave the frame and reveal previously hidden surfaces. Never copy image 2's composition."
+                    : "Design the lighting, materials and decorative details. Leave clear walkways and use realistic dimensions.";
                 var extra = string.IsNullOrWhiteSpace(instructions) ? "" : " " + Extra(instructions.Trim().TrimEnd('.'));
                 var size = FormattableString.Invariant($"{plan.Width} × {plan.Length} m, ceiling {plan.Height} m");
+                var subject = part ? "Photograph one part of a" : "Design and furnish a";
 
-                return $"{projection} Design and furnish a {Helpers.PlanPrompt.RoomWords(plan.RoomType)} ({size}). " +
+                return $"Create a photorealistic interior photograph with natural perspective. {subject} {Helpers.PlanPrompt.RoomWords(plan.RoomType)} ({size}). " +
                     "Image 1 is a measured 3D guide. Preserve the room proportions, wall junctions and framing. " +
                     "Keep the major furniture and openings shown at their exact scale, position and orientation. Keep clear floor areas open. " +
                     "Use the guide for geometry only. Redesign the furniture details, materials and finishes in the requested style. " +
@@ -1062,6 +1057,25 @@ public static partial class Constants
                     FurniturePalette(plan.RoomType, colors) +
                     $"Apply {StyleDetails(style)} through form, construction and texture only. Tint materials to the assigned colors. " +
                     $"Soft daylight, accurate shadows, realistic material textures. No text or labels.{extra}";
+            }
+
+            /// <summary>
+            /// What one of the automatic 360-degree photo's views shows, so the model draws only that (it drew the whole
+            /// room's furniture in every view when it was given the room's list).
+            /// </summary>
+            /// <param name="objects">The names of the objects in the view, one per object.</param>
+            public static string FaceObjects(IReadOnlyList<string> objects)
+            {
+                ArgumentNullException.ThrowIfNull(objects);
+
+                if (objects.Count == 0)
+                {
+                    return "This view shows no furniture, openings or decor: only bare walls, floor and ceiling. ";
+                }
+
+                var named = objects.GroupBy(name => name).Select(group => $"{group.Count()} × {group.Key}");
+
+                return $"This view shows only these objects: {string.Join(", ", named)}. Nothing else stands, hangs or lies in it. ";
             }
 
             /// <summary>Keep the original plan's construction and colors when applying finish details.</summary>

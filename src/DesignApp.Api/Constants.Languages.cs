@@ -80,6 +80,7 @@ public static partial class Constants
             [App.Messages.PhotoNote] = $"Бележката към снимка е до {Dom.Rooms.MaxTakeNoteLength} знака.",
             [App.Messages.NotThisPlansRoom] = "Тази стая не съдържа снимките на този план на стая.",
             [App.Messages.ReplacedRoomMissing] = "Стаята, която тези снимки трябваше да заменят, вече я няма. Отворете конструктора на стаи отново от дизайна, за да изберете.",
+            [App.Messages.PanoramaFaces] = $"Автоматичната снимка на 360° изисква {App.Panoramas.Faces.Count} PNG изгледа от {App.Panoramas.FaceWidth} × {App.Panoramas.FaceHeight} пиксела, всеки до {App.Panoramas.MaxFaceBytes / (1024 * 1024)} МБ.",
             [App.Messages.PanoramaGuide] = $"Изгледът на 360° трябва да е PNG два пъти по-широк, отколкото висок, до {App.Panoramas.MaxGuideBytes / (1024 * 1024)} МБ.",
             [App.Messages.PanoramaSpot] = "Камерата на 360° трябва да е вътре в стените на стаята.",
             [App.Messages.PanoramaStart] = $"Изгледът на 360° трябва да започва най-много на {Dom.Rooms.MaxPanoramaStartYaw:0}° от средата си.",

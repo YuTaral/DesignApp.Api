@@ -267,11 +267,25 @@ internal static class PlanEndpoints
             return problem;
         }
 
+        var faceFiles = form.Files?.GetFiles(Constants.Http.PanoramaFacesField) ?? [];
+
+        if (faceFiles.Count > Application.Constants.Panoramas.Faces.Count || faceFiles.Any(file => file.Length > Application.Constants.Panoramas.MaxFaceBytes))
+        {
+            return Problems.BadRequest(Application.Constants.Messages.PanoramaFaces, Constants.Titles.GenerateFailed);
+        }
+
         var spot = new OutlinePoint(form.SpotX, form.SpotY);
         var bytes = await PhotoFormReader.ReadAllAsync(form.Guide, cancellationToken);
         var masksBytes = form.Masks is null ? null : await PhotoFormReader.ReadAllAsync(form.Masks, cancellationToken);
+        var faces = new List<byte[]>();
+
+        foreach (var file in faceFiles)
+        {
+            faces.Add(await PhotoFormReader.ReadAllAsync(file, cancellationToken));
+        }
+
         var run = new PanoramaRun(form.Replaces, input.Look, form.RoomId, input.InReference, input.Ai, input.Palette);
-        var request = new PanoramaRequest(bytes, input.Style, spot, masksBytes, form.Instructions, input.Layout, form.StartYaw ?? 0);
+        var request = new PanoramaRequest(bytes, input.Style, spot, masksBytes, form.Instructions, input.Layout, form.StartYaw ?? 0, faces.Count == 0 ? null : faces);
         var outcome = await generate.HandleAsync(id, request, run, cancellationToken);
 
         return ToRoomResult(outcome);

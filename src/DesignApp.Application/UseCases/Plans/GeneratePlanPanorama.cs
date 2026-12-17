@@ -16,7 +16,9 @@ namespace DesignApp.Application.UseCases;
 /// the 360-degree view's object masks, the photo's colors are brought back to the room as planned first, as a Generate
 /// run's photos are (<see cref="IPhotoColors"/>), so its walls match theirs. The room goes into the plan's design, or a
 /// replaced room's place, as a Generate run's room does. Made after a run's views instead (a Realistic run's), the photo
-/// goes into their room, copying every object from its first photo, and that photo stays the room's.
+/// goes into their room, copying every object from its first photo, and that photo stays the room's. An automatic photo
+/// is made as six ordinary photos, one along each cube face, joined into it (the image model can't keep a 360-degree
+/// projection: it draws one wide photo, which the viewer bends).
 /// </summary>
 /// <param name="plans">Where plans are stored.</param>
 /// <param name="rooms">Where rooms and their photos are stored.</param>
@@ -132,15 +134,14 @@ public sealed class GeneratePlanPanorama(
     /// <summary>Applies the selected AI look to a 360-degree capture.</summary>
     private async Task<Result<byte[]>> MakeAiPhotoAsync(RoomPlan plan, Room? existing, PanoramaRequest request, PanoramaRun run, CancellationToken cancellationToken)
     {
-        var (guidePng, style, _, masksPng, instructions, boxes, _) = request;
+        var (guidePng, style, _, masksPng, instructions, boxes, _, _) = request;
         var size = new PhotoSize(Constants.Panoramas.Width, Constants.Panoramas.Height);
         // In a run's room, every object copies its look from the room's first photo, as a run's later views do.
         var reference = await planPhotos.ReferenceAsync(existing, takes, cancellationToken);
+
         if (run.Look == PhotoLook.Automatic)
         {
-            var measured = StarterLayout.PhotoItems(plan, run.Palette!, catalog);
-            var design = Constants.Builder.Prompt.Automatic(plan, style, run.Palette!, true, reference is not null, instructions, measured);
-            return await ai.Images(run.Ai ?? plan.AiMode).GenerateAsync(guidePng, reference, design, null, null, size, cancellationToken);
+            return await MakeAutomaticPhotoAsync(plan, request, run, reference, cancellationToken);
         }
 
         var prompt = PanoramaPrompt.Write(plan, style, instructions, run.Look, reference is not null);
@@ -157,6 +158,111 @@ public sealed class GeneratePlanPanorama(
     }
 
     /// <summary>
+    /// An automatic 360-degree photo: an ordinary photo along each of <see cref="Constants.Panoramas.Faces"/>, a few at a
+    /// time, joined into it. Every photo copies the room's look from the run's first photo; without one, the photo
+    /// nearest the start direction is made first and the others copy it.
+    /// </summary>
+    /// <param name="plan">The room, with the run's palette.</param>
+    /// <param name="request">The views, style, instructions and start direction.</param>
+    /// <param name="run">The run's palette and AI.</param>
+    /// <param name="reference">The run's first photo, if any.</param>
+    /// <param name="cancellationToken">Cancels the work.</param>
+    /// <returns>The 360-degree photo, or why it couldn't be made.</returns>
+    private async Task<Result<byte[]>> MakeAutomaticPhotoAsync(RoomPlan plan, PanoramaRequest request, PanoramaRun run, byte[]? reference, CancellationToken cancellationToken)
+    {
+        var faces = Constants.Panoramas.Faces;
+        var facePngs = request.FacePngs!;
+        var measured = StarterLayout.PhotoItems(plan, run.Palette!, catalog);
+        var objects = measured.Count > 0 ? measured : plan.Items;
+        var images = ai.Images(run.Ai ?? plan.AiMode);
+        var size = new PhotoSize(Constants.Panoramas.FaceWidth, Constants.Panoramas.FaceHeight);
+        var photos = new byte[]?[faces.Count];
+        var first = NearestFace(request.StartYaw);
+        using var gate = new SemaphoreSlim(Constants.Panoramas.FaceConcurrency);
+
+        // One view's photo, copying the room's look from another photo, if any.
+        async Task<Result<byte[]>> MakeAsync(int face, byte[]? like)
+        {
+            var shown = objects.Where(item => InView(item, request.Spot, faces[face])).ToList();
+            var design = Constants.Builder.Prompt.Automatic(plan, request.Style, run.Palette!, false, request.Instructions, shown, part: true);
+            var look = like is null ? "" : $" {Constants.Panoramas.Prompt.FaceLook}";
+            var only = Constants.Builder.Prompt.FaceObjects(shown.Select(item => item.Label).ToList());
+
+            await gate.WaitAsync(cancellationToken);
+
+            try
+            {
+                return await images.GenerateAsync(facePngs[face], like, $"{Constants.Panoramas.Prompt.Face}{look} {only}{design}", null, null, size, cancellationToken);
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+
+        if (reference is null)
+        {
+            var ahead = await MakeAsync(first, null);
+
+            if (!ahead.Succeeded)
+            {
+                return ahead;
+            }
+
+            reference = ahead.Value;
+            photos[first] = ahead.Value;
+        }
+
+        var made = await Task.WhenAll(Enumerable.Range(0, faces.Count).Where(face => photos[face] is null).Select(async face => (Face: face, Photo: await MakeAsync(face, reference))));
+
+        foreach (var (face, photo) in made)
+        {
+            if (!photo.Succeeded)
+            {
+                return photo;
+            }
+
+            photos[face] = photo.Value;
+        }
+
+        return imaging.Stitch(faces.Select((view, face) => new PanoramaFace(photos[face]!, view)).ToList(), Constants.Panoramas.Width, Constants.Panoramas.Height);
+    }
+
+    /// <summary>
+    /// Whether an object is in one of the automatic photo's views, across: any of its footprint's corners, or its middle,
+    /// lies within the view's width, seen from the camera's spot (what is behind other objects counts too).
+    /// </summary>
+    /// <param name="item">The object.</param>
+    /// <param name="spot">The camera's spot, in cm on the plan.</param>
+    /// <param name="view">The view.</param>
+    private static bool InView(PlanItem item, OutlinePoint spot, PanoramaView view)
+    {
+        var (halfWidth, halfDepth) = item.Rotation % 180 == 0 ? (item.Width / 2, item.Depth / 2) : (item.Depth / 2, item.Width / 2);
+        var half = Math.Atan(Math.Tan(Constants.Panoramas.FaceFov * Math.PI / 360) * Constants.Panoramas.FaceWidth / Constants.Panoramas.FaceHeight) * 180 / Math.PI;
+        (double X, double Y)[] points =
+        [
+            (item.X, item.Y), (item.X - halfWidth, item.Y - halfDepth), (item.X + halfWidth, item.Y - halfDepth),
+            (item.X - halfWidth, item.Y + halfDepth), (item.X + halfWidth, item.Y + halfDepth),
+        ];
+
+        // Plan x is the scene's x and plan y its z; straight ahead (yaw 0) looks towards the back wall, -z.
+        return points.Any(point =>
+        {
+            var yaw = Math.Atan2(point.X - spot.X, spot.Y - point.Y) * 180 / Math.PI;
+
+            return Math.Abs(((yaw - view.Yaw) % 360 + 540) % 360 - 180) <= half;
+        });
+    }
+
+    /// <summary>The view of <see cref="Constants.Panoramas.Faces"/> that looks nearest a direction.</summary>
+    /// <param name="yaw">The direction, in degrees from the 360-degree photo's middle.</param>
+    private static int NearestFace(double yaw)
+    {
+        return Enumerable.Range(0, Constants.Panoramas.Faces.Count)
+            .MinBy(face => Math.Abs(((Constants.Panoramas.Faces[face].Yaw - yaw) % 360 + 540) % 360 - 180));
+    }
+
+    /// <summary>
     /// What is wrong with a 360-degree photo's inputs for a plan, checked before any paid work: the guide, style and
     /// instructions (<see cref="PlanPhotos.Problem"/>), the guide's proportions, the masks' size, the object boxes, the
     /// camera's spot and where its views start.
@@ -167,7 +273,7 @@ public sealed class GeneratePlanPanorama(
     /// <returns>The message for the user, or <c>null</c> when the inputs are fine.</returns>
     private static string? InputProblem(RoomPlan plan, PanoramaRequest request, PanoramaRun run)
     {
-        var (guidePng, style, spot, masksPng, instructions, boxes, startYaw) = request;
+        var (guidePng, style, spot, masksPng, instructions, boxes, startYaw, facePngs) = request;
 
         if (PlanPhotos.Problem(plan, guidePng, Constants.Panoramas.MaxGuideBytes, style, instructions, run.Look, run.Palette) is { } problem)
         {
@@ -177,6 +283,11 @@ public sealed class GeneratePlanPanorama(
         if (!IsPanoramaPng(guidePng))
         {
             return Constants.Messages.PanoramaGuide;
+        }
+
+        if (run.Look == PhotoLook.Automatic && !FacesFit(facePngs))
+        {
+            return Constants.Messages.PanoramaFaces;
         }
 
         if (masksPng?.Length > Constants.Builder.MaxMasksBytes)
@@ -206,17 +317,30 @@ public sealed class GeneratePlanPanorama(
     /// <param name="image">The image.</param>
     private static bool IsPanoramaPng(byte[] image)
     {
+        return PngSize(image) is (int width, int height) && height > 0 && width == height * 2 && width <= Constants.Panoramas.Width;
+    }
+
+    /// <summary>Whether an automatic photo's views are one PNG of the right size per face, none too big.</summary>
+    /// <param name="faces">The views.</param>
+    private static bool FacesFit(IReadOnlyList<byte[]>? faces)
+    {
+        return faces?.Count == Constants.Panoramas.Faces.Count && faces.All(face =>
+            face.Length <= Constants.Panoramas.MaxFaceBytes && PngSize(face) == (Constants.Panoramas.FaceWidth, Constants.Panoramas.FaceHeight));
+    }
+
+    /// <summary>A PNG's width and height, from its header.</summary>
+    /// <param name="image">The image.</param>
+    /// <returns>The size, or <c>null</c> when it isn't a PNG.</returns>
+    private static (int Width, int Height)? PngSize(byte[] image)
+    {
         ReadOnlySpan<byte> signature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
         if (image.Length < 24 || !image.AsSpan(0, 8).SequenceEqual(signature))
         {
-            return false;
+            return null;
         }
 
         // The first chunk is IHDR: the width, then the height, as big-endian integers.
-        var width = BinaryPrimitives.ReadInt32BigEndian(image.AsSpan(16, 4));
-        var height = BinaryPrimitives.ReadInt32BigEndian(image.AsSpan(20, 4));
-
-        return height > 0 && width == height * 2 && width <= Constants.Panoramas.Width;
+        return (BinaryPrimitives.ReadInt32BigEndian(image.AsSpan(16, 4)), BinaryPrimitives.ReadInt32BigEndian(image.AsSpan(20, 4)));
     }
 }

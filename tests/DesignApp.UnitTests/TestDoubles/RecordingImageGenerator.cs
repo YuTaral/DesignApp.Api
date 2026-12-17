@@ -19,9 +19,13 @@ internal sealed class RecordingImageGenerator : IImageGenerator
     public Task<Result<byte[]>> GenerateAsync(
         byte[] image, byte[]? reference, string prompt, int? seed, IReadOnlyList<LayoutBox>? boxes, PhotoSize? size, CancellationToken cancellationToken)
     {
-        Calls.Add((image, prompt, seed, boxes));
-        References.Add(reference);
-        Sizes.Add(size);
+        // An automatic 360-degree photo asks for several photos at once.
+        lock (Calls)
+        {
+            Calls.Add((image, prompt, seed, boxes));
+            References.Add(reference);
+            Sizes.Add(size);
+        }
 
         return Task.FromResult<Result<byte[]>>(image);
     }
