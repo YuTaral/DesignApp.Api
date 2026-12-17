@@ -1,8 +1,9 @@
 // AiLab photo-plan: the app's "Build in 3D" on photos without uploading them:
 // the same Claude reader (ClaudePhotoPlanner) and the same checks and cleanup (PhotoPlanReader), to measure them.
 //
-//   dotnet run --project tools/AiLab -- photo-plan <folder> <photo>... [--yes | --replay]
+//   dotnet run --project tools/AiLab -- photo-plan <folder> <photo>... [--yes | --replay] [--model <id>]
 //
+// --model reads with another Claude model than the app's, to compare them.
 // Without --yes it only lists the photos. With --yes it is PAID: one Claude vision call per photo (about 2 cents).
 // With --replay it is free: each photo's answer.json from an earlier run is read again, through today's checks and cleanup.
 // For each photo it writes <folder>/<photo name>/analysis.jpg (the photo as the app prepares it), answer.json (the
@@ -18,6 +19,8 @@ using DesignApp.Infrastructure.Builder;
 using DesignApp.Infrastructure.Photos;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+
+using Constants = DesignApp.Infrastructure.Constants;
 
 using static DesignApp.Domain.Constants;
 
@@ -35,11 +38,13 @@ internal static class PhotoPlanner
     {
         var paid = args.Contains("--yes");
         var replay = args.Contains("--replay");
-        var photos = args.Skip(2).Where(a => a is not ("--yes" or "--replay")).ToList();
+        var modelAt = Array.IndexOf(args, "--model");
+        var model = modelAt >= 0 ? args.ElementAtOrDefault(modelAt + 1) : null;
+        var photos = args.Where((a, i) => i >= 2 && a is not ("--yes" or "--replay") && (modelAt < 0 || (i != modelAt && i != modelAt + 1))).ToList();
 
-        if (args.Length < 3 || photos.Count == 0)
+        if (args.Length < 3 || photos.Count == 0 || (modelAt >= 0 && string.IsNullOrWhiteSpace(model)))
         {
-            Console.Error.WriteLine("Usage: photo-plan <folder> <photo>... [--yes | --replay]");
+            Console.Error.WriteLine("Usage: photo-plan <folder> <photo>... [--yes | --replay] [--model <id>]");
 
             return 2;
         }
@@ -66,7 +71,10 @@ internal static class PhotoPlanner
         }
 
         using var logs = LoggerFactory.Create(b => b.AddSimpleConsole(o => o.SingleLine = true).SetMinimumLevel(LogLevel.Information));
-        var reader = replay ? null : new ClaudePhotoPlanner(new AnthropicClient { ApiKey = key! }, logs.CreateLogger<ClaudePhotoPlanner>());
+        var reader = replay ? null : new ClaudePhotoPlanner(new AnthropicClient { ApiKey = key! }, logs.CreateLogger<ClaudePhotoPlanner>())
+        {
+            Model = model ?? Constants.Ai.RoomBuilder.Photo.Model,
+        };
         var offered = PhotoPlanReader.Offered(new EmbeddedObjectCatalog());
         var failed = 0;
 

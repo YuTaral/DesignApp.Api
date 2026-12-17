@@ -18,6 +18,9 @@ namespace DesignApp.Infrastructure.Ai.Claude;
 /// <param name="logger">Records the tokens each call used.</param>
 internal sealed partial class ClaudePhotoPlanner(IAnthropicClient client, ILogger<ClaudePhotoPlanner> logger) : IPhotoPlanner
 {
+    /// <summary>The model that reads the photo: the app's own unless AiLab compares another.</summary>
+    public string Model { get; init; } = P.Model;
+
     /// <inheritdoc/>
     public async Task<Result<PhotoPlan>> PlanFromPhotoAsync(AnalysisImage image, IReadOnlyList<CatalogObject> catalog, CancellationToken cancellationToken)
     {
@@ -27,7 +30,7 @@ internal sealed partial class ClaudePhotoPlanner(IAnthropicClient client, ILogge
         var text = new TextBlockParam { Text = PhotoPlanJson.Message(catalog, image.Width, image.Height) };
         var response = await client.Messages.Create(new MessageCreateParams
         {
-            Model = P.Model,
+            Model = Model,
             MaxTokens = P.MaxTokens,
             System = P.System,
             OutputConfig = new OutputConfig { Effort = Effort.Medium, Format = new JsonOutputFormat { Schema = PhotoPlanJson.Schema(catalog) } },
@@ -35,7 +38,7 @@ internal sealed partial class ClaudePhotoPlanner(IAnthropicClient client, ILogge
         }, cancellationToken);
         var seconds = Stopwatch.GetElapsedTime(started).TotalSeconds;
 
-        LogUsage(P.Model, response.Usage.InputTokens, response.Usage.OutputTokens, seconds);
+        LogUsage(Model, response.Usage.InputTokens, response.Usage.OutputTokens, seconds);
 
         return response.StopReason == StopReason.EndTurn ? PhotoPlanJson.Parse(ClaudeAnswer.Text(response)) : Result.Failure<PhotoPlan>(RB.Messages.PhotoPlanFailed);
     }
