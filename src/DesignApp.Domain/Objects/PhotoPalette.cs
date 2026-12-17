@@ -27,6 +27,15 @@ public sealed record PhotoPalette(HexColor Fabric, HexColor Cabinet, HexColor Ac
         return true;
     }
 
+    /// <summary>The four colors, in order: upholstery, cabinetry, accents and details.</summary>
+    public IReadOnlyList<HexColor> Swatches => [Fabric, Cabinet, Accent, Detail];
+
+    /// <summary>The four colors, comma-separated, as <see cref="TryRead"/> reads them.</summary>
+    public string Write()
+    {
+        return string.Join(",", Swatches);
+    }
+
     /// <summary>Match the guide's furniture colors. Uploaded products and architectural surfaces keep theirs.</summary>
     public HexColor For(PlanItem item)
     {

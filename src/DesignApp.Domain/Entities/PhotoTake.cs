@@ -1,4 +1,6 @@
 using DesignApp.Domain.Exceptions;
+using DesignApp.Domain.Objects;
+using static DesignApp.Domain.Constants;
 
 namespace DesignApp.Domain.Entities;
 
@@ -24,6 +26,10 @@ public sealed class PhotoTake
     public Guid? ChangedFrom { get; private set; }
     /// <summary>When it was made.</summary>
     public DateTimeOffset CreatedAt { get; private set; }
+    /// <summary>The style the AI was asked for, or <c>null</c> when none was (a plain 3D view, or a photo made before styles were kept).</summary>
+    public PhotoStyle? Style { get; private set; }
+    /// <summary>The furniture colors the AI was asked for, or <c>null</c> when none were.</summary>
+    public PhotoPalette? Palette { get; private set; }
 
     private PhotoTake() { } // for EF Core
 
@@ -51,8 +57,11 @@ public sealed class PhotoTake
     /// <param name="note">Its view's name, or the change asked for.</param>
     /// <param name="changedFrom">The photo it was changed from, if any.</param>
     /// <param name="now">When it was made.</param>
+    /// <param name="style">The style the AI was asked for, if any.</param>
+    /// <param name="palette">The furniture colors the AI was asked for, if any.</param>
     /// <exception cref="DomainException">An id, the key, the size or the note is missing or out of its limits.</exception>
-    public static PhotoTake Create(Guid id, Guid roomId, string key, int width, int height, string note, Guid? changedFrom, DateTimeOffset now)
+    public static PhotoTake Create(Guid id, Guid roomId, string key, int width, int height, string note, Guid? changedFrom, DateTimeOffset now,
+        PhotoStyle? style = null, PhotoPalette? palette = null)
     {
         var trimmed = (note ?? "").Trim();
 
@@ -62,6 +71,6 @@ public sealed class PhotoTake
             throw new DomainException(Constants.Messages.TakeFields);
         }
 
-        return new PhotoTake { Id = id, RoomId = roomId, Key = key, Width = width, Height = height, Note = trimmed, ChangedFrom = changedFrom, CreatedAt = now };
+        return new PhotoTake { Id = id, RoomId = roomId, Key = key, Width = width, Height = height, Note = trimmed, ChangedFrom = changedFrom, CreatedAt = now, Style = style, Palette = palette };
     }
 }

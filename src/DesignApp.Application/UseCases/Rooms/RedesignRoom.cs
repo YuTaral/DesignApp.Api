@@ -99,7 +99,8 @@ public sealed class RedesignRoom(IRoomRepository rooms, ICurrentUser currentUser
 
         var described = note?.Trim() ?? "";
         var stored = await takes.StoreAsync(room.Id, made.Value,
-            described[..Math.Min(described.Length, DesignApp.Domain.Constants.Rooms.MaxTakeNoteLength)], source.Id, cancellationToken);
+            described[..Math.Min(described.Length, DesignApp.Domain.Constants.Rooms.MaxTakeNoteLength)], source.Id, cancellationToken,
+            style is null or PhotoStyle.AsBuilt ? source.Style : style, colors ?? source.Palette);
 
         if (!stored.Succeeded)
         {

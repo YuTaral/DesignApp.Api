@@ -1,6 +1,8 @@
 using DesignApp.Application.Interfaces;
 using DesignApp.Application.Objects;
 using DesignApp.Domain.Entities;
+using DesignApp.Domain.Objects;
+using static DesignApp.Domain.Constants;
 
 namespace DesignApp.Application.Helpers;
 
@@ -16,8 +18,11 @@ public sealed class TakeStore(IPhotoProcessor processor, IFileStorage storage, T
     /// <param name="note">Its view's name, or the change asked for.</param>
     /// <param name="changedFrom">The photo it was changed from, if any.</param>
     /// <param name="cancellationToken">Cancels the work.</param>
+    /// <param name="style">The style the AI was asked for, if any.</param>
+    /// <param name="palette">The furniture colors the AI was asked for, if any.</param>
     /// <returns>The photo, or why the picture can't be used.</returns>
-    public async Task<Result<PhotoTake>> StoreAsync(Guid roomId, byte[] image, string note, Guid? changedFrom, CancellationToken cancellationToken)
+    public async Task<Result<PhotoTake>> StoreAsync(Guid roomId, byte[] image, string note, Guid? changedFrom, CancellationToken cancellationToken,
+        PhotoStyle? style = null, PhotoPalette? palette = null)
     {
         using var upload = new MemoryStream(image, writable: false);
         var processed = processor.Process(upload);
@@ -36,7 +41,7 @@ public sealed class TakeStore(IPhotoProcessor processor, IFileStorage storage, T
             await storage.SaveAsync(key, content, Constants.ContentTypes.Jpeg, cancellationToken);
         }
 
-        return PhotoTake.Create(id, roomId, key, processed.Value.Width, processed.Value.Height, note, changedFrom, now);
+        return PhotoTake.Create(id, roomId, key, processed.Value.Width, processed.Value.Height, note, changedFrom, now, style, palette);
     }
 
     /// <summary>The picture of a photo, to change it.</summary>

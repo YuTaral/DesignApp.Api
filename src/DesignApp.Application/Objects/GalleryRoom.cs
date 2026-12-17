@@ -9,4 +9,5 @@ namespace DesignApp.Application.Objects;
 /// <param name="RoomType">Its type, when it has a plan.</param>
 /// <param name="Takes">Its photos, oldest first; none when the room only has its own photo.</param>
 /// <param name="Votes">What people think of it when it is opened on its own; <c>null</c> inside a design.</param>
-public sealed record GalleryRoom(Room Room, string Title, RoomType? RoomType, IReadOnlyList<PhotoTake> Takes, GalleryVotes? Votes = null);
+/// <param name="Plan">The room's plan, for its size; <c>null</c> for a room made from an uploaded photo.</param>
+public sealed record GalleryRoom(Room Room, string Title, RoomType? RoomType, IReadOnlyList<PhotoTake> Takes, GalleryVotes? Votes = null, RoomPlan? Plan = null);

@@ -78,7 +78,8 @@ public sealed class GeneratePlanRoom(
         }
 
         var newId = room?.Id ?? Guid.CreateVersion7(clock.GetUtcNow());
-        var stored = await takes.StoreAsync(newId, photo.Value, run.Note ?? "", null, cancellationToken);
+        var rendered = run.Look is PhotoLook.Render;
+        var stored = await takes.StoreAsync(newId, photo.Value, run.Note ?? "", null, cancellationToken, rendered ? null : request.Style, rendered ? null : run.Palette);
 
         if (!stored.Succeeded)
         {

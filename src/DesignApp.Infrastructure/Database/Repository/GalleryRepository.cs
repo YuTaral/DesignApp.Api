@@ -223,7 +223,7 @@ internal sealed class GalleryRepository(AppDbContext db) : IGalleryRepository
         var plan = room.PlanId is { } planId ? await db.RoomPlans.AsNoTracking().SingleOrDefaultAsync(p => p.Id == planId, cancellationToken) : null;
         var takes = await db.PhotoTakes.AsNoTracking().Where(t => t.RoomId == room.Id).OrderBy(t => t.CreatedAt).ThenBy(t => t.Id).ToListAsync(cancellationToken);
 
-        return new GalleryRoom(room, string.IsNullOrWhiteSpace(plan?.Name) ? untitled : plan.Name, plan?.RoomType, takes);
+        return new GalleryRoom(room, string.IsNullOrWhiteSpace(plan?.Name) ? untitled : plan.Name, plan?.RoomType, takes, Plan: plan);
     }
 
     /// <summary>Escapes the characters <c>ILIKE</c> treats as wildcards, so a search for "50%" finds "50%".</summary>

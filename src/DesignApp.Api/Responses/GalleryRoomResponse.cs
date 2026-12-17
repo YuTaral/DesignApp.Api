@@ -9,7 +9,8 @@ namespace DesignApp.Api.Responses;
 /// <param name="RoomType">Its type, when it has one.</param>
 /// <param name="Photos">Its photos, the room's own photo when it has no others.</param>
 /// <param name="Votes">Its likes and dislikes, and the asking user's own vote; <c>null</c> for a room listed inside a design.</param>
-public sealed record GalleryRoomResponse(Guid Id, string Title, RoomType? RoomType, List<GalleryPhotoResponse> Photos, GalleryVotesResponse? Votes)
+/// <param name="Size">The room's size from its plan; <c>null</c> for a room made from an uploaded photo.</param>
+public sealed record GalleryRoomResponse(Guid Id, string Title, RoomType? RoomType, List<GalleryPhotoResponse> Photos, GalleryVotesResponse? Votes, RoomSizeResponse? Size)
 {
     /// <summary>The response for a room.</summary>
     /// <param name="room">The room.</param>
@@ -17,8 +18,9 @@ public sealed record GalleryRoomResponse(Guid Id, string Title, RoomType? RoomTy
     {
         var photos = room.Takes.Count == 0
             ? [new GalleryPhotoResponse(Constants.Routes.GalleryRoomPhotoUrl(room.Room.Id, room.Room.PhotoSetId), room.Room.Width, room.Room.Height, "")]
-            : room.Takes.Select(t => new GalleryPhotoResponse(Constants.Routes.GalleryTakePhotoUrl(t.RoomId, t.Id), t.Width, t.Height, t.Note)).ToList();
+            : room.Takes.Select(GalleryPhotoResponse.From).ToList();
+        var size = room.Plan is { } plan ? new RoomSizeResponse(plan.Width, plan.Length, plan.Height) : null;
 
-        return new(room.Room.Id, room.Title, room.RoomType, photos, room.Votes is { } votes ? GalleryVotesResponse.From(votes) : null);
+        return new(room.Room.Id, room.Title, room.RoomType, photos, room.Votes is { } votes ? GalleryVotesResponse.From(votes) : null, size);
     }
 }

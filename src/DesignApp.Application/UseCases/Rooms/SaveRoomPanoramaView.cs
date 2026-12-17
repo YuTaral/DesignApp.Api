@@ -53,7 +53,10 @@ public sealed class SaveRoomPanoramaView(IRoomRepository rooms, ICurrentUser cur
 
         await file.Content.CopyToAsync(buffer, cancellationToken);
         var cut = imaging.Cut(buffer.ToArray(), view, Constants.Panoramas.ViewWidth, Constants.Panoramas.ViewHeight);
-        var stored = await takes.StoreAsync(room.Id, cut, Constants.Panoramas.ViewNote(view.Yaw), null, cancellationToken);
+        // The room's first photo is the 360-degree photo's front view, made with it: the view has its style and colors.
+        var all = await rooms.ListTakesAsync(room.Id, cancellationToken);
+        var first = all.Count > 0 ? all[0] : null;
+        var stored = await takes.StoreAsync(room.Id, cut, Constants.Panoramas.ViewNote(view.Yaw), null, cancellationToken, first?.Style, first?.Palette);
 
         if (!stored.Succeeded)
         {

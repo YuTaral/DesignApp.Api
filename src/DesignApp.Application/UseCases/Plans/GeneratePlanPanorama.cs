@@ -105,7 +105,7 @@ public sealed class GeneratePlanPanorama(
             await storage.SaveAsync(key, content, Constants.ContentTypes.Jpeg, cancellationToken);
         }
 
-        var stored = await takes.StoreAsync(id, front, Constants.Panoramas.ViewNote(startYaw), null, cancellationToken);
+        var stored = await takes.StoreAsync(id, front, Constants.Panoramas.ViewNote(startYaw), null, cancellationToken, request.Style, run.Palette);
 
         if (!stored.Succeeded)
         {

@@ -45,7 +45,7 @@ public sealed class ChangeRoomTake(IRoomRepository rooms, ICurrentUser currentUs
             return Result.Failure<PhotoTake>(changed.Error);
         }
 
-        var stored = await takes.StoreAsync(room.Id, changed.Value, words, take.Id, cancellationToken);
+        var stored = await takes.StoreAsync(room.Id, changed.Value, words, take.Id, cancellationToken, take.Style, take.Palette);
 
         if (!stored.Succeeded)
         {

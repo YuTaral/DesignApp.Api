@@ -204,6 +204,9 @@ public static partial class Constants
         /// <summary>The operator class of a trigram index, which serves <c>ILIKE '%text%'</c>.</summary>
         public const string TrigramOperators = "gin_trgm_ops";
 
+        /// <summary>The longest photo palette: four colors, comma-separated.</summary>
+        public const int PaletteLength = 4 * (Domain.Constants.Colors.Length + 1) - 1;
+
         /// <summary>The longest owner id (an Identity user id or a guest id).</summary>
         public const int OwnerIdLength = 128;
 
