@@ -29,9 +29,10 @@ namespace DesignApp.Application.UseCases;
 /// <param name="productReferenceSheet">Packs reliable product crops from preceding views.</param>
 /// <param name="uploadedPhotoReferences">Packs the marked product images from the catalog.</param>
 /// <param name="catalog">Products used to reproduce the measured automatic guide.</param>
+/// <param name="kitchenAlignment">Registers eligible kitchen photos to the measured guide.</param>
 public sealed class GeneratePlanRoom(
     IObjectCatalog catalog, IPlanRepository plans, IRoomRepository rooms, ICurrentUser currentUser, IAiProviders ai, TakeStore takes, PlanPhotos planPhotos, IPhotoColors colors,
-    TimeProvider clock, IProductReferenceSheet productReferenceSheet, UploadedPhotoReferences uploadedPhotoReferences)
+    TimeProvider clock, IProductReferenceSheet productReferenceSheet, UploadedPhotoReferences uploadedPhotoReferences, IKitchenPhotoAlignment? kitchenAlignment = null)
 {
     /// <summary>Generates the photo and the room.</summary>
     /// <param name="planId">The plan.</param>
@@ -109,13 +110,38 @@ public sealed class GeneratePlanRoom(
         {
             var first = await planPhotos.ReferenceAsync(room, takes, cancellationToken);
             var measured = StarterLayout.PhotoItems(plan, run.Palette!, catalog);
-            var design = Constants.Builder.Prompt.Automatic(plan, style, run.Palette!, first is not null, instructions, measured);
+            var items = measured.Count > 0 ? measured : plan.Items;
+
+            if (!PlanPhotos.FitAll(boxes, items.Count))
+            {
+                return Result.Failure<byte[]>(Constants.Messages.PhotoBoxes);
+            }
+
+            var design = Constants.Builder.Prompt.Automatic(plan, style, run.Palette!, first is not null, instructions, measured)
+                + Constants.Builder.Prompt.AutomaticFrame(items, boxes);
             if (first is not null)
             {
                 design = PlanPrompt.AutomaticCamera(plan, shot ?? new PlanShot(plan.View, plan.Corner), run.ReferenceShot) + design;
             }
 
-            return await ai.Images(run.Ai ?? plan.AiMode).GenerateAsync(guidePng, first, design, seed, null, null, cancellationToken);
+            var mode = run.Ai ?? plan.AiMode;
+            var generator = ai.Images(mode);
+            var generated = await generator.GenerateAsync(guidePng, first, design, seed, null, null, cancellationToken);
+            var viewForAlignment = shot ?? new PlanShot(plan.View, plan.Corner);
+            var island = boxes?.FirstOrDefault(box => !box.Occluded && measured.Count > box.Item &&
+                measured[box.Item].Label.Contains(Constants.Builder.Layout.IslandWord, StringComparison.OrdinalIgnoreCase));
+
+            if (!generated.Succeeded || mode != AiMode.Real || kitchenAlignment is null || plan.RoomType != RoomType.Kitchen ||
+                viewForAlignment.View != (int)PlanWall.Back || viewForAlignment.Corner != ViewCorner.None || island is null ||
+                kitchenAlignment.Align(generated.Value, guidePng, island, cancellationToken) is not { } registered)
+            {
+                return generated;
+            }
+
+            var finish = Constants.Builder.Prompt.KitchenAlignment(plan, style, run.Palette!);
+            var polished = await generator.GenerateAsync(registered, guidePng, finish, seed, null, null, cancellationToken);
+
+            return polished.Succeeded ? polished : generated;
         }
 
         var view = shot ?? new PlanShot(plan.View, plan.Corner);
@@ -193,7 +219,8 @@ public sealed class GeneratePlanRoom(
             return Constants.Messages.PhotoMasks;
         }
 
-        if (!PlanPhotos.FitAll(request.Boxes, plan.Items.Count) || !PlanPhotos.FitAll(run.ReferenceBoxes, plan.Items.Count))
+        if ((run.Look != PhotoLook.Automatic && !PlanPhotos.FitAll(request.Boxes, plan.Items.Count)) ||
+            !PlanPhotos.FitAll(run.ReferenceBoxes, plan.Items.Count))
         {
             return Constants.Messages.PhotoBoxes;
         }

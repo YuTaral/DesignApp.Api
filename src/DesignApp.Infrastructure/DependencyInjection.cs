@@ -59,6 +59,7 @@ public static class DependencyInjection
         builder.Services.AddSingleton<IPhotoProcessor, SkiaPhotoProcessor>();
         builder.Services.AddSingleton<IPanoramaImaging, SkiaPanoramaImaging>();
         builder.Services.AddSingleton<IPhotoColors, SkiaPhotoColors>();
+        builder.Services.AddSingleton<IKitchenPhotoAlignment, SkiaKitchenPhotoAlignment>();
         builder.Services.AddSingleton<IProductCutout, SkiaProductCutout>();
         builder.Services.AddSingleton<IProductReferenceSheet, SkiaProductReferenceSheet>();
         builder.Services.AddSingleton<ILibrary, EmbeddedLibrary>();

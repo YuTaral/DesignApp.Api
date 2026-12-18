@@ -407,7 +407,16 @@ public class PlanTests
         Assert.False(original!.Succeeded);
         Assert.Empty(images.Calls);
 
-        var made = await generate.HandleAsync(plan.Id, request, run, CancellationToken.None);
+        var outside = request with { Boxes = [new ItemBox(int.MaxValue, 0.1, 0.2, 0.3, 0.4)] };
+        var rejected = await generate.HandleAsync(plan.Id, outside, run, CancellationToken.None);
+        Assert.Equal(DesignApp.Application.Constants.Messages.PhotoBoxes, rejected!.Error);
+        Assert.Empty(images.Calls);
+
+        var measured = StarterLayout.For(plan.RoomType, plan.Width, plan.Length, plan.Height,
+            new EmbeddedObjectCatalog().ForRoom(plan.RoomType), colors);
+        var sofa = measured.Select((item, index) => (item, index)).First(row => row.item.Label == "three-seat sofa");
+        var framed = request with { Boxes = [new ItemBox(sofa.index, 0.1, 0.2, 0.3, 0.4, true)] };
+        var made = await generate.HandleAsync(plan.Id, framed, run, CancellationToken.None);
         Assert.True(made!.Succeeded, made.Error);
         var call = Assert.Single(images.Calls);
         Assert.Null(call.Boxes);
@@ -417,6 +426,37 @@ public class PlanTests
         Assert.Contains("unlisted coffee table", call.Prompt, StringComparison.Ordinal);
         Assert.Contains("Japandi", call.Prompt, StringComparison.Ordinal);
         Assert.Contains("#ABCDEF", call.Prompt, StringComparison.Ordinal);
+        Assert.Contains("Do not zoom", call.Prompt, StringComparison.Ordinal);
+        Assert.Contains("three-seat sofa: [10, 20, 30, 40] (partly hidden)", call.Prompt, StringComparison.Ordinal);
+        Assert.Empty(plan.Items);
+    }
+
+    [Fact]
+    public async Task Centered_automatic_kitchen_finishes_the_registered_photo_with_the_same_palette()
+    {
+        var plan = RoomPlan.Create(Guid.NewGuid(), "user-1", "", RoomType.Kitchen, 6, 6.5, 2.7,
+            Wall, Floor, FloorType.Tiles, AiMode.Fake, Now);
+        _plans.Add(plan);
+        Assert.True(PhotoPalette.TryRead("#B3BDA7,#C39F76,#597665,#51463C", out var palette));
+        var catalog = new EmbeddedObjectCatalog();
+        var laidOut = StarterLayout.For(plan.RoomType, plan.Width, plan.Length, plan.Height, catalog.ForRoom(plan.RoomType), palette);
+        var index = laidOut.Select((item, i) => (item, i)).Single(row => row.item.Label == "kitchen island").i;
+        var guide = KitchenAlignmentTests.Kitchen(170, 342);
+        var box = new ItemBox(index, 170d / 512, 165d / 384, 342d / 512, 235d / 384);
+        var request = new PlanPhotoRequest(guide, PhotoStyle.Modern, Boxes: [box]);
+        var recording = new RecordingImageGenerator();
+        var generate = Generator(images: recording, alignment: new SkiaKitchenPhotoAlignment());
+        var run = new PhotoRun(null, null, Ai: AiMode.Real, Look: PhotoLook.Automatic, Palette: palette);
+
+        var made = await generate.HandleAsync(plan.Id, request, run, CancellationToken.None);
+
+        Assert.True(made!.Succeeded, made.Error);
+        Assert.Equal(2, recording.Calls.Count);
+        Assert.Equal(guide, recording.References[1]);
+        Assert.Contains("already aligned", recording.Calls[1].Prompt, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("#B3BDA7", recording.Calls[1].Prompt, StringComparison.Ordinal);
+        Assert.Contains("#C39F76", recording.Calls[1].Prompt, StringComparison.Ordinal);
+        Assert.Contains("Modern", recording.Calls[1].Prompt, StringComparison.OrdinalIgnoreCase);
         Assert.Empty(plan.Items);
     }
 
@@ -1246,12 +1286,12 @@ public class PlanTests
     /// <param name="user">The current user.</param>
     /// <param name="images">The image model, if not the fake one.</param>
     /// <param name="products">The shared products, if the test uses uploaded images.</param>
-    private GeneratePlanRoom Generator(string user = "user-1", IImageGenerator? images = null, IProductRepository? products = null)
+    private GeneratePlanRoom Generator(string user = "user-1", IImageGenerator? images = null, IProductRepository? products = null, IKitchenPhotoAlignment? alignment = null)
     {
         var clock = new FixedClock(Now);
         var takes = new TakeStore(new SkiaPhotoProcessor(), _storage, clock);
 
         return new GeneratePlanRoom(new EmbeddedObjectCatalog(), _plans, _rooms, new FixedUser(user), Ai(images), takes,
-            new PlanPhotos(_rooms, new FixedUser(user), new PlanDesigns(_designs, _plans, clock), new RoomRemover(_rooms, _storage, NullLogger<RoomRemover>.Instance), NullLogger<PlanPhotos>.Instance), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), clock, new SkiaProductReferenceSheet(), new UploadedPhotoReferences(products ?? new FakeProducts(), _storage, new SkiaProductReferenceSheet()));
+            new PlanPhotos(_rooms, new FixedUser(user), new PlanDesigns(_designs, _plans, clock), new RoomRemover(_rooms, _storage, NullLogger<RoomRemover>.Instance), NullLogger<PlanPhotos>.Instance), new SkiaPhotoColors(NullLogger<SkiaPhotoColors>.Instance), clock, new SkiaProductReferenceSheet(), new UploadedPhotoReferences(products ?? new FakeProducts(), _storage, new SkiaProductReferenceSheet()), alignment);
     }
 }

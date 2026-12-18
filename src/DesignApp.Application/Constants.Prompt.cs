@@ -1,3 +1,4 @@
+using DesignApp.Application.Objects;
 using DesignApp.Domain.Objects;
 
 using static DesignApp.Domain.Constants;
@@ -1030,6 +1031,38 @@ public static partial class Constants
                 return $"Room inventory (count × item, width×depth×height in cm): {string.Join(", ", pieces)}. " +
                     "Render only what this camera sees. No zoom or wider lens to fit hidden pieces. Preserve clear routes and add no floor furniture. " +
                     circulation;
+            }
+
+            /// <summary>Clean up an aligned kitchen photograph while retaining the pose and colors of the registered image.</summary>
+            internal static string KitchenAlignment(DesignApp.Domain.Entities.RoomPlan plan, PhotoStyle style, PhotoPalette colors)
+            {
+                return "Finish image 1 as a realistic photograph preserving its exact framing, object positions, proportions and empty foreground. " +
+                    "Image 1 is already aligned to the desired camera. Image 2 is the 3D geometry reference for the rear ceiling corners, island width and aisle. " +
+                    "Make small corrections to textures and lighting. Keep ceiling pendants hanging vertically and keep appliance, cabinet and room edges straight and upright. Preserve the island edges, stool positions, and wall junctions in the frame. " +
+                    $"Keep walls {plan.WallColor} and {plan.FloorType} flooring {plan.FloorColor}. " +
+                    FurniturePalette(plan.RoomType, colors) +
+                    $"Apply {StyleDetails(style)} through form, construction and texture only. Tint materials to the assigned colors. " +
+                    "Soft daylight, accurate shadows, realistic material textures. No text or labels.";
+            }
+
+            /// <summary>Anchor one Automatic photo to the guide's lens and projected object outlines.</summary>
+            internal static string AutomaticFrame(IReadOnlyList<PlanItem> items, IReadOnlyList<ItemBox>? boxes)
+            {
+                const string camera = " Image 1 fixes the camera position, lens, crop and vanishing points. " +
+                    "Keep wall and ceiling junctions, object silhouettes, facing, occlusion and empty floor in the same screen positions. " +
+                    "Do not zoom, pull back or widen the lens. Change finishes and styling within those outlines.";
+
+                if (boxes is null || boxes.Count == 0)
+                {
+                    return camera;
+                }
+
+                var dimensions = boxes.Select(box => FormattableString.Invariant(
+                    $"{items[box.Item].Label}: [{box.Left * 100:0}, {box.Top * 100:0}, {box.Right * 100:0}, {box.Bottom * 100:0}]{(box.Occluded ? " (partly hidden)" : "")}"));
+
+                return camera + " Projected outlines from image 1 in percent [left, top, right, bottom], measured from its top left. " +
+                    "Keep these positions and apparent sizes. Leave hidden portions behind foreground objects. " +
+                    string.Join("; ", dimensions) + ".";
             }
 
             /// <summary>Use measured geometry for placement and the chosen style for appearance. Subsequent views share the first design.</summary>
