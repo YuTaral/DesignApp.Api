@@ -62,10 +62,11 @@ internal static class PlanItemsJson
     /// <param name="ProductId">The uploaded product it was made from (missing for everything else, and in older plans).</param>
     /// <param name="PhotoInstructions">Optional appearance details, absent in older plans.</param>
     /// <param name="Kitchen">A fitted kitchen's modules (missing for everything else, and in older plans).</param>
+    /// <param name="Stairs">A staircase's step and riser colors (missing for everything else, and in older plans).</param>
     private sealed record StoredItem(string Label, ItemShape Shape, double X, double Y, double Width, double Depth, double Height, int Rotation, string Color,
         int? Wall = null, double Elevation = 0, ItemForm? Form = null, ItemParts? Parts = null, IReadOnlyList<string>? Decorations = null, string? Material = null,
         StoredCovering? Covering = null, StoredWorktop? Worktop = null, bool? Lit = null, Sheen? Sheen = null, string? Style = null, Guid? ProductId = null,
-        KitchenLayout? Kitchen = null, string? PhotoInstructions = null)
+        KitchenLayout? Kitchen = null, string? PhotoInstructions = null, StoredStairs? Stairs = null)
     {
         /// <summary>The stored form of an object.</summary>
         /// <param name="i">The object.</param>
@@ -74,7 +75,8 @@ internal static class PlanItemsJson
             return new(i.Label, i.Shape, i.X, i.Y, i.Width, i.Depth, i.Height, i.Rotation, i.Color.Value, i.Wall, i.Elevation,
                 i.Form == ItemForm.Standard ? null : i.Form, i.Parts, i.Decorations.IsEmpty ? null : i.Decorations.Names, i.Material.Length == 0 ? null : i.Material,
                 i.Covering is { } c ? new StoredCovering(c.Kind, c.Color.Value, c.Fabric, c.Length, c.Style) : null,
-                i.Worktop is { } t ? new StoredWorktop(t.Material, t.Color.Value, t.Backsplash, t.BacksplashColor.Value, t.BacksplashTiles) : null, i.Lit, i.Sheen, i.Style, i.ProductId, i.Kitchen, i.PhotoInstructions);
+                i.Worktop is { } t ? new StoredWorktop(t.Material, t.Color.Value, t.Backsplash, t.BacksplashColor.Value, t.BacksplashTiles) : null, i.Lit, i.Sheen, i.Style, i.ProductId, i.Kitchen, i.PhotoInstructions,
+                i.Stairs is { } s ? new StoredStairs(s.Step.Value, s.Riser.Value) : null);
         }
 
         /// <summary>The object this stored form describes.</summary>
@@ -83,9 +85,15 @@ internal static class PlanItemsJson
             return new(Label, Shape, X, Y, Width, Depth, Height, Rotation, HexColor.Parse(Color), Wall, Elevation, Form ?? ItemForm.Standard, Parts,
                 Decorations is null ? null : new ItemDecorations(Decorations), Material,
                 Covering is { } c ? new WindowCovering(c.Kind, HexColor.Parse(c.Color), c.Fabric, c.Length, c.Style) : null,
-                Worktop is { } t ? new Worktop(t.Material, HexColor.Parse(t.Color), t.Backsplash, HexColor.Parse(t.BacksplashColor), t.BacksplashTiles) : null, Lit, Sheen, Style, ProductId, Kitchen, PhotoInstructions);
+                Worktop is { } t ? new Worktop(t.Material, HexColor.Parse(t.Color), t.Backsplash, HexColor.Parse(t.BacksplashColor), t.BacksplashTiles) : null, Lit, Sheen, Style, ProductId, Kitchen, PhotoInstructions,
+                Stairs is { } s ? new StairColors(HexColor.Parse(s.Step), HexColor.Parse(s.Riser)) : null);
         }
     }
+
+    /// <summary>A staircase's step and riser colors, as stored.</summary>
+    /// <param name="Step">The top of each step, #RRGGBB.</param>
+    /// <param name="Riser">The riser, #RRGGBB.</param>
+    private sealed record StoredStairs(string Step, string Riser);
 
     /// <summary>A window's curtains or blinds, as stored.</summary>
     /// <param name="Kind">Which they are.</param>

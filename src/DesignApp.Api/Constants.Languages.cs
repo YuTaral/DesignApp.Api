@@ -125,6 +125,7 @@ public static partial class Constants
                 $"Само обикновен блок на пода може да е вградена кухня, с от 1 до {Dom.Plans.MaxKitchenColumns} модула от {Dom.Plans.MinKitchenColumnCentimetres:0} до " +
                 $"{Dom.Plans.MaxKitchenColumnCentimetres:0} см от списъците; високият модул няма нищо над или до себе си на стената, нищо не стои върху котлон, модулите дават общата му ширина, вторият ред " +
                 $"стенни шкафове стои върху първия ред шкафове или отворени рафтове, а редът е висок от {Dom.Plans.MinKitchenWallRowCentimetres:0} до {Dom.Plans.MaxKitchenWallRowCentimetres:0} см (или автоматично).",
+            [Dom.Messages.PlanStairs] = "Само стълбище има цветове за стъпала и челни плоскости.",
             [Dom.Messages.PlanCovering] = $"Само прозорец има завеси или щори, от предложените видове и дължини, с плат до {Dom.Plans.MaxMaterialLength} знака.",
             [Dom.Messages.PlanCeilingLight] = "Таванната лампа виси от тавана: не е на стена, започва от тавана и няма декорации.",
             [Dom.Messages.PlanZoneMaterial] = "Зоната на пода има нужда от материал за под (например плочки), а зоната на стената от покритие за стена (например тухла); и двете нямат декорации.",

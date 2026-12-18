@@ -86,6 +86,9 @@ public sealed record PlanItem
     /// <summary>Optional appearance instructions for this product in generated photos.</summary>
     public string? PhotoInstructions { get; }
 
+    /// <summary>A staircase's step and riser colors (its own color is the structure); <c>null</c> to use its color for all, and for other objects.</summary>
+    public StairColors? Stairs { get; }
+
     /// <summary>Creates an object.</summary>
     /// <param name="label">What it is.</param>
     /// <param name="shape">How it is drawn.</param>
@@ -110,11 +113,12 @@ public sealed record PlanItem
     /// <param name="productId">The uploaded product it was made from, if any.</param>
     /// <param name="photoInstructions">Optional appearance details for this product only.</param>
     /// <param name="kitchen">A fitted kitchen's modules, if it is one.</param>
+    /// <param name="stairs">A staircase's step and riser colors, if it has its own.</param>
     /// <exception cref="DomainException">The name, a side, the position, the shape, the turn, the wall, the outline, a part, the material or the kitchen is invalid.</exception>
     public PlanItem(string label, ItemShape shape, double x, double y, double width, double depth, double height, int rotation, HexColor color,
         int? wall = null, double elevation = 0, ItemForm form = ItemForm.Standard, ItemParts? parts = null, ItemDecorations? decorations = null,
         string? material = null, WindowCovering? covering = null, Worktop? worktop = null, bool? lit = null, Sheen? sheen = null, string? style = null, Guid? productId = null,
-        KitchenLayout? kitchen = null, string? photoInstructions = null)
+        KitchenLayout? kitchen = null, string? photoInstructions = null, StairColors? stairs = null)
     {
         var note = photoInstructions?.Trim();
         var made = (material ?? "").Trim();
@@ -129,6 +133,7 @@ public sealed record PlanItem
             ItemForm.Arched => shape is ItemShape.Window or ItemShape.Archway or ItemShape.Niche,
             ItemForm.GlassScreen or ItemForm.GlassCubicle => shape is ItemShape.Box,
             ItemForm.Swivel => shape is ItemShape.Chair,
+            ItemForm.LTurn or ItemForm.UTurn or ItemForm.Spiral => shape is ItemShape.Staircase,
             _ => false,
         };
 
@@ -216,6 +221,11 @@ public sealed record PlanItem
             throw new DomainException(Constants.Messages.PlanCovering);
         }
 
+        if (stairs is not null && shape is not ItemShape.Staircase)
+        {
+            throw new DomainException(Constants.Messages.PlanStairs);
+        }
+
         if (worktop is not null && shape is not ItemShape.Box)
         {
             throw new DomainException(Constants.Messages.PlanWorktop);
@@ -250,7 +260,7 @@ public sealed record PlanItem
         }
 
         PhotoInstructions = string.IsNullOrEmpty(note) ? null : note;
-        (Covering, Worktop, Lit, Sheen, Style, ProductId, Kitchen) = (covering, worktop, lit, sheen, named, productId, kitchen);
+        (Covering, Worktop, Lit, Sheen, Style, ProductId, Kitchen, Stairs) = (covering, worktop, lit, sheen, named, productId, kitchen, stairs);
     }
 
     /// <summary>Whether a zone's material is one of its kind's: a floor type for a floor area, a wall finish for a wall area.</summary>

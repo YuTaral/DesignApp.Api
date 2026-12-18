@@ -125,6 +125,11 @@ public static partial class Constants
         Archway,
         /// <summary>A recess in a wall, square or arched (its form), sometimes with shelves; it can hold decorations.</summary>
         Niche,
+        /// <summary>
+        /// A staircase up to the floor above, its footprint's width across and its depth along (its <see cref="ItemForm"/>:
+        /// straight, an L or a U turn, or a spiral). It rises its whole height; the bottom step is at the front, the top at the back.
+        /// </summary>
+        Staircase,
     }
 
     /// <summary>What kind of thing an uploaded product is, to find it among the others.</summary>
@@ -371,6 +376,12 @@ public static partial class Constants
         Hexagonal,
         /// <summary>An eight-sided tabletop.</summary>
         Octagonal,
+        /// <summary>A staircase with a quarter turn: a flight, a square landing and a second flight (staircases).</summary>
+        LTurn,
+        /// <summary>A staircase with a half turn: a flight up the right side, a landing across the back and a flight down the left (staircases).</summary>
+        UTurn,
+        /// <summary>A round staircase around a central post (staircases).</summary>
+        Spiral,
     }
 
     /// <summary>

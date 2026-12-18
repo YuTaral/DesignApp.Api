@@ -505,6 +505,9 @@ public static partial class Constants
         public static readonly string PlanCovering =
             $"Only a window has curtains or blinds, of the kinds and lengths offered, with a fabric named in up to {Plans.MaxMaterialLength} characters.";
 
+        /// <summary>Step and riser colors on something that isn't a staircase.</summary>
+        public const string PlanStairs = "Only a staircase has step and riser colors.";
+
         /// <summary>A ceiling light placed on a wall, raised, or with decorations.</summary>
         public const string PlanCeilingLight = "A ceiling light hangs from the ceiling: it isn't on a wall, starts at the ceiling and has no decorations.";
 

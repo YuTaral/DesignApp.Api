@@ -58,6 +58,12 @@
       {"key": "square", "name": "Square", "label": "square opening", "width": 100, "depth": 5, "height": 210, "elevation": 0},
       {"key": "wide", "name": "Wide", "label": "wide arched opening", "width": 180, "depth": 5, "height": 230, "elevation": 0, "form": "Arched"}
     ] },
+    { "key": "staircase", "shape": "Staircase", "color": "#C9A27E", "materials": "wood", "variants": [
+      {"key": "straight", "name": "Straight", "label": "straight staircase", "width": 90, "depth": 300, "height": 280},
+      {"key": "l-turn", "name": "L-shaped", "label": "L-shaped staircase", "width": 200, "depth": 220, "height": 280, "form": "LTurn"},
+      {"key": "u-turn", "name": "U-shaped", "label": "U-shaped staircase", "width": 190, "depth": 280, "height": 280, "form": "UTurn"},
+      {"key": "spiral", "name": "Spiral", "label": "spiral staircase", "width": 160, "depth": 160, "height": 280, "form": "Spiral"}
+    ] },
     { "key": "painting", "shape": "Picture", "color": "#2F2C2A", "materials": "frame", "material": "oak", "variants": [
       {"key": "standard", "name": "Standard", "label": "painting", "width": 80, "depth": 3, "height": 60, "elevation": 130},
       {"key": "large", "name": "Large", "label": "large painting", "width": 120, "depth": 3, "height": 80, "elevation": 120},

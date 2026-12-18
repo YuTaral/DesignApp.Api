@@ -99,12 +99,12 @@ public class PlanTests
             Assert.Contains(objects, o => o.Shape == ItemShape.Window);
             Assert.Contains(objects, o => o.Shape == ItemShape.Door);
             Assert.Equal(objects.Count, objects.Select(o => o.Key).Distinct().Count());
-            // Each comes in three variations, the first being the object itself, and each could be placed as it is:
+            // Each comes in three variations (a staircase in four, one per style), the first being the object itself, and each could be placed as it is:
             // windows, doors and hung things on a wall, the rest on the floor.
             Assert.All(objects, o =>
             {
-                Assert.Equal(3, o.Variants!.Count);
-                Assert.Equal(3, o.Variants.Select(v => v.Key).Distinct().Count());
+                Assert.Equal(o.Shape == ItemShape.Staircase ? 4 : 3, o.Variants!.Count);
+                Assert.Equal(o.Variants.Count, o.Variants.Select(v => v.Key).Distinct().Count());
                 Assert.Equal((o.Label, o.Shape, o.Width, o.Depth, o.Height, o.Form), (o.Variants[0].Label, o.Variants[0].Shape, o.Variants[0].Width, o.Variants[0].Depth, o.Variants[0].Height, o.Variants[0].Form));
                 Assert.All(o.Variants, v => _ = new PlanItem(v.Label, v.Shape, 0, 0, v.Width, v.Depth, v.Height, 0, o.Color,
                     v.Shape.IsOnWall() ? (int)PlanWall.Back : null, v.Shape is ItemShape.Window || v.Shape.IsMounted() ? v.Elevation : 0, v.Form));
@@ -1080,6 +1080,30 @@ public class PlanTests
         Assert.Throws<DomainException>(() => new PlanItem("chair", ItemShape.Chair, 0, 0, 45, 50, 80, 0, Floor, form: ItemForm.Hexagonal));
         Assert.Throws<DomainException>(() => new PlanItem("table", ItemShape.Table, 0, 0, 90, 60, 75, 0, Floor, form: ItemForm.Circular));
         Assert.Throws<DomainException>(() => new PlanItem("table", ItemShape.Table, 0, 0, 90, 60, 75, 0, Floor, form: ItemForm.Square));
+    }
+
+    [Fact]
+    public void Staircases_come_in_four_forms_and_only_a_staircase_has_them()
+    {
+        var wood = HexColor.Parse("#C9A27E");
+
+        foreach (var form in new[] { ItemForm.Standard, ItemForm.LTurn, ItemForm.UTurn, ItemForm.Spiral })
+        {
+            var stairs = new PlanItem("staircase", ItemShape.Staircase, 200, 250, 160, 200, 280, 0, wood, form: form);
+            IReadOnlyList<PlanItem> items = [stairs];
+            var json = (string)PlanItemsJson.Converter.ConvertToProvider(items)!;
+
+            Assert.Equal(items, (IReadOnlyList<PlanItem>)PlanItemsJson.Converter.ConvertFromProvider(json)!);
+        }
+
+        var colored = new PlanItem("staircase", ItemShape.Staircase, 200, 250, 90, 300, 280, 0, wood, stairs: new StairColors(HexColor.Parse("#112233"), HexColor.Parse("#445566")));
+        IReadOnlyList<PlanItem> kept = [colored];
+        var stored = (string)PlanItemsJson.Converter.ConvertToProvider(kept)!;
+
+        Assert.Equal(kept, (IReadOnlyList<PlanItem>)PlanItemsJson.Converter.ConvertFromProvider(stored)!);
+        Assert.Throws<DomainException>(() => new PlanItem("box", ItemShape.Box, 0, 0, 90, 60, 75, 0, wood, stairs: colored.Stairs));
+        Assert.Throws<DomainException>(() => new PlanItem("sofa", ItemShape.Sofa, 100, 100, 200, 90, 85, 0, wood, form: ItemForm.Spiral));
+        Assert.Throws<DomainException>(() => new PlanItem("staircase", ItemShape.Staircase, 200, 250, 160, 200, 280, 0, wood, form: ItemForm.Hexagonal));
     }
 
     [Fact]

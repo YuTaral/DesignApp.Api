@@ -30,7 +30,8 @@ namespace DesignApp.Api.Requests;
 /// <param name="ProductId">The uploaded product it was made from, whose image is drawn on it; null for everything else.</param>
 /// <param name="PhotoInstructions">Optional appearance details, absent in older plans.</param>
 /// <param name="Kitchen">A fitted kitchen's modules (base units, appliances and wall cabinets side by side); null for everything else.</param>
+/// <param name="Stairs">A staircase's step and riser colors; null to use its color for all, and for everything else.</param>
 public sealed record PlanItemRequest(string? Label, ItemShape Shape, double X, double Y, double Width, double Depth, double Height, int Rotation, string? Color,
     int? Wall = null, double Elevation = 0, ItemForm Form = ItemForm.Standard, ItemPartsRequest? Parts = null, IReadOnlyList<string>? Decorations = null,
     string? Material = null, WindowCoveringRequest? Covering = null, WorktopRequest? Worktop = null, bool? Lit = null, Sheen? Sheen = null, string? Style = null, Guid? ProductId = null,
-    KitchenRequest? Kitchen = null, string? PhotoInstructions = null);
+    KitchenRequest? Kitchen = null, string? PhotoInstructions = null, StairColorsRequest? Stairs = null);
