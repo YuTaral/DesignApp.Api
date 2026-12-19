@@ -16,9 +16,7 @@ namespace DesignApp.Application.UseCases;
 /// the 360-degree view's object masks, the photo's colors are brought back to the room as planned first, as a Generate
 /// run's photos are (<see cref="IPhotoColors"/>), so its walls match theirs. The room goes into the plan's design, or a
 /// replaced room's place, as a Generate run's room does. Made after a run's views instead (a Realistic run's), the photo
-/// goes into their room, copying every object from its first photo, and that photo stays the room's. An automatic photo
-/// is made as four ordinary photos, one along each level cube face, joined into it (the image model can't keep a 360-degree
-/// projection: it draws one wide photo, which the viewer bends).
+/// goes into their room, copying every object from its first photo, and that photo stays the room's. Real Automatic panoramas use one full-sphere FLUX edit with measured object boxes.
 /// </summary>
 /// <param name="plans">Where plans are stored.</param>
 /// <param name="rooms">Where rooms and their photos are stored.</param>
@@ -31,9 +29,10 @@ namespace DesignApp.Application.UseCases;
 /// <param name="colors">Brings the photo's colors back to the room as planned.</param>
 /// <param name="clock">When the room is made.</param>
 /// <param name="catalog">Products used to reproduce the measured automatic guide.</param>
+/// <param name="renderer">The private GPU panorama worker.</param>
 public sealed class GeneratePlanPanorama(
     IObjectCatalog catalog, IPlanRepository plans, IRoomRepository rooms, ICurrentUser currentUser, IAiProviders ai, IPanoramaImaging imaging, IFileStorage storage, TakeStore takes,
-    PlanPhotos planPhotos, IPhotoColors colors, TimeProvider clock)
+    PlanPhotos planPhotos, IPhotoColors colors, TimeProvider clock, IRoomPanoramaRenderer? renderer = null)
 {
     /// <summary>Generates the 360-degree photo and the room.</summary>
     /// <param name="planId">The plan.</param>
@@ -71,14 +70,23 @@ public sealed class GeneratePlanPanorama(
             return Result.Failure<Room>(replaced.Error);
         }
 
-        if (InputProblem(plan, request, run) is { } problem)
+        var aiMode = run.Ai ?? plan.AiMode;
+        var flux = request.Scene is null && run.Look == PhotoLook.Automatic && aiMode == AiMode.Real;
+        var measured = flux && run.Palette is not null ? StarterLayout.PhotoItems(plan, run.Palette, catalog) : [];
+        var guidePlan = measured.Count > 0 ? plan.WithPhotoLayout(measured) : plan;
+
+        if (InputProblem(guidePlan, request, run) is { } problem)
         {
             return Result.Failure<Room>(problem);
         }
 
         var size = new PhotoSize(Constants.Panoramas.Width, Constants.Panoramas.Height);
-        var aiMode = run.Ai ?? plan.AiMode;
-        var photo = run.Look is PhotoLook.Render
+        var styledScene = !flux && UsesStyledScene(plan, run);
+        var hosted = request.Scene is not null && run.Look == PhotoLook.Automatic && aiMode == AiMode.Real;
+        var photo = hosted
+            ? renderer is null ? Result.Failure<byte[]>("The 360° renderer is unavailable.") : await renderer.RenderAsync(request.Scene!, cancellationToken)
+            : flux ? await MakeSphereAsync(guidePlan, measured.Count > 0, existing, request, run, cancellationToken)
+            : run.Look is PhotoLook.Render || styledScene
             ? Result.Success(request.GuidePng)
             : await MakeAiPhotoAsync(plan.ForPhoto(run.Palette), existing, request, run, cancellationToken);
 
@@ -87,25 +95,33 @@ public sealed class GeneratePlanPanorama(
             return Result.Failure<Room>(photo.Error);
         }
 
-        var picture = imaging.Prepare(photo.Value, size.Width, size.Height);
+        var picture = flux
+            ? imaging.PrepareSphere(photo.Value, request.MasksPng)
+            : imaging.Prepare(photo.Value, size.Width, size.Height, hosted);
 
         if (!picture.Succeeded)
         {
             return Result.Failure<Room>(picture.Error);
         }
 
+        var (panorama, quality) = hosted
+            ? await EnhanceAsync(picture.Value, request, cancellationToken)
+            : (picture.Value, string.Empty);
         var now = clock.GetUtcNow();
         var id = existing?.Id ?? Guid.CreateVersion7(now);
         var key = Constants.Rooms.PanoramaKey(id);
-        var front = imaging.Cut(picture.Value.Content, new PanoramaView(startYaw, Constants.Panoramas.FrontPitch, Constants.Panoramas.FrontFov),
+        var front = imaging.Cut(panorama.Content, new PanoramaView(startYaw, Constants.Panoramas.FrontPitch, Constants.Panoramas.FrontFov),
             Constants.Panoramas.ViewWidth, Constants.Panoramas.ViewHeight);
 
-        using (var content = new MemoryStream(picture.Value.Content, writable: false))
+        using (var content = new MemoryStream(panorama.Content, writable: false))
         {
             await storage.SaveAsync(key, content, Constants.ContentTypes.Jpeg, cancellationToken);
         }
 
-        var stored = await takes.StoreAsync(id, front, Constants.Panoramas.ViewNote(startYaw), null, cancellationToken, request.Style, run.Palette);
+        var note = hosted ? Constants.Panoramas.ViewNote(startYaw) + quality : styledScene ? Constants.Panoramas.StyledSceneNote
+            : run.Look is PhotoLook.Automatic && ReferenceEquals(photo.Value, request.GuidePng)
+                ? Constants.Panoramas.GuideNote : Constants.Panoramas.ViewNote(startYaw);
+        var stored = await takes.StoreAsync(id, front, note, null, cancellationToken, request.Style, run.Palette);
 
         if (!stored.Succeeded)
         {
@@ -122,13 +138,70 @@ public sealed class GeneratePlanPanorama(
             rooms.Add(room);
         }
 
-        room.UsePanorama(new Panorama(key, picture.Value.Width, picture.Value.Height, spot, startYaw));
+        room.UsePanorama(new Panorama(key, panorama.Width, panorama.Height, spot, startYaw));
         rooms.AddTake(stored.Value);
         await rooms.SaveChangesAsync(cancellationToken);
 
         await planPhotos.PlaceAsync(plan, room, replaced.Value, cancellationToken);
 
         return room;
+    }
+
+    /// <summary>One paid edit for the whole sphere. Keep an existing run's first still as its appearance reference.</summary>
+    private async Task<Result<byte[]>> MakeSphereAsync(RoomPlan guide, bool temporary, Room? existing, PanoramaRequest request,
+        PanoramaRun run, CancellationToken token)
+    {
+        var reference = await planPhotos.ReferenceAsync(existing, takes, token);
+        var prompt = AutomaticSphere.Write(guide, request, run.Palette!, temporary, reference is not null);
+        var boxes = request.Boxes?.Select(box => PlanPhotos.Layout(guide, box, reference is null ? null : run.ReferenceBoxes) with
+        {
+            Description = AutomaticSphere.Describe(guide.Items[box.Item], request.Style, run.Palette!, temporary, guide.RoomType),
+        }).ToList();
+        var size = new PhotoSize(Constants.Panoramas.Width, Constants.Panoramas.Height) { AutomaticPanorama = true };
+
+        return await ai.Images(AiMode.Real).GenerateAsync(request.GuidePng, reference, prompt, null, boxes, size, token);
+    }
+
+    private const int DetailSize = 1024;
+
+    /// <summary>Validate each view independently, then project both onto one unmodified GPU base in a single pass.</summary>
+    private async Task<(PanoramaPicture Picture, string Quality)> EnhanceAsync(PanoramaPicture original, PanoramaRequest request, CancellationToken token)
+    {
+        const string rendered = " · 4K";
+        var approved = new List<PanoramaFace>();
+        var directions = new[] { (request.StartYaw, request.MasksPng), (request.StartYaw + 180, request.ReverseMask) };
+        var prompt = $"Photograph this exact {request.Style} interior. Preserve every silhouette, color, shadow, " +
+            "exposure, dark tones, camera, crop, artwork and straight line. Only refine the existing materials with realistic " +
+            "grain, reflections, fabric and fine surface detail. Do not move or add objects. " + request.Instructions;
+
+        foreach (var (heading, mask) in directions)
+        {
+            if (mask is null)
+            {
+                continue;
+            }
+
+            // Match detailMasks in render-package.ts. Cut always samples the same unedited 4K image.
+            var view = new PanoramaView(heading > 180 ? heading - 360 : heading, -12, 100);
+            var guide = imaging.Cut(original.Content, view, DetailSize, DetailSize);
+            var size = new PhotoSize(DetailSize, DetailSize);
+            var edit = await ai.Images(AiMode.Real).GenerateAsync(guide, null, prompt, null, null, size, token);
+
+            if (edit.Succeeded && imaging.MatchesProjection(edit.Value, guide))
+            {
+                approved.Add(new PanoramaFace(edit.Value, view) { DetailMask = mask });
+            }
+        }
+
+        if (approved.Count == 0)
+        {
+            return (original, rendered);
+        }
+
+        var result = imaging.Stitch(approved, original.Width, original.Height, original.Content);
+        var direction = approved.Count == 2 ? "front + reverse" : approved[0].View.Yaw == request.StartYaw ? "front" : "reverse";
+
+        return result.Succeeded ? (original with { Content = result.Value }, $"{rendered} + AI ({direction})") : (original, rendered);
     }
 
     /// <summary>Applies the selected AI look to a 360-degree capture.</summary>
@@ -209,6 +282,11 @@ public sealed class GeneratePlanPanorama(
                 return ahead;
             }
 
+            if (!imaging.MatchesProjection(ahead.Value, facePngs[first]))
+            {
+                return Result.Success(request.GuidePng);
+            }
+
             reference = ahead.Value;
             photos[first] = ahead.Value;
         }
@@ -222,10 +300,18 @@ public sealed class GeneratePlanPanorama(
                 return photo;
             }
 
+            if (!imaging.MatchesProjection(photo.Value, facePngs[face]))
+            {
+                return Result.Success(request.GuidePng);
+            }
+
             photos[face] = photo.Value;
         }
 
-        return imaging.Stitch(faces.Select((view, face) => new PanoramaFace(photos[face]!, view)).ToList(), Constants.Panoramas.Width, Constants.Panoramas.Height);
+        var joined = imaging.Stitch(faces.Select((view, face) => new PanoramaFace(photos[face]!, view)).ToList(),
+            Constants.Panoramas.Width, Constants.Panoramas.Height, request.GuidePng);
+
+        return joined.Succeeded ? joined : Result.Success(request.GuidePng);
     }
 
     /// <summary>
@@ -262,6 +348,12 @@ public sealed class GeneratePlanPanorama(
             .MinBy(face => Math.Abs(((Constants.Panoramas.Faces[face].Yaw - yaw) % 360 + 540) % 360 - 180));
     }
 
+    /// <summary>The kitchen pilot captures the styled scene directly to preserve geometry.</summary>
+    private static bool UsesStyledScene(RoomPlan plan, PanoramaRun run)
+    {
+        return run.Look == PhotoLook.Automatic && plan.RoomType == RoomType.Kitchen;
+    }
+
     /// <summary>
     /// What is wrong with a 360-degree photo's inputs for a plan, checked before any paid work: the guide, style and
     /// instructions (<see cref="PlanPhotos.Problem"/>), the guide's proportions, the masks' size, the object boxes, the
@@ -285,12 +377,21 @@ public sealed class GeneratePlanPanorama(
             return Constants.Messages.PanoramaGuide;
         }
 
-        if (run.Look == PhotoLook.Automatic && !FacesFit(facePngs))
+        if (run.Look == PhotoLook.Automatic && (run.Ai ?? plan.AiMode) != AiMode.Real && !UsesStyledScene(plan, run) && !FacesFit(facePngs))
         {
             return Constants.Messages.PanoramaFaces;
         }
 
-        if (masksPng?.Length > Constants.Builder.MaxMasksBytes)
+        if (run.Look == PhotoLook.Automatic && (run.Ai ?? plan.AiMode) == AiMode.Real && request.Scene is null &&
+            masksPng is not null && PngSize(masksPng) != (Constants.Panoramas.Width, Constants.Panoramas.Height))
+        {
+            return Constants.Messages.PhotoMasks;
+        }
+
+        if (masksPng?.Length > Constants.Builder.MaxMasksBytes ||
+            (request.Scene is not null && masksPng is not null && PngSize(masksPng) != (DetailSize, DetailSize)) ||
+            (request.ReverseMask is { } reverse && (request.Scene is null || reverse.Length > Constants.Builder.MaxMasksBytes ||
+                PngSize(reverse) != (DetailSize, DetailSize))))
         {
             return Constants.Messages.PhotoMasks;
         }

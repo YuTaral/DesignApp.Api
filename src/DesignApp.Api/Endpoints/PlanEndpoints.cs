@@ -267,6 +267,19 @@ internal static class PlanEndpoints
             return problem;
         }
 
+        var scene = form.Files?.GetFile("scene");
+        var reverse = form.Files?.GetFile("reverseMask");
+
+        if (reverse is not null && (scene is null || reverse.Length is 0 or > Application.Constants.Builder.MaxMasksBytes))
+        {
+            return Problems.BadRequest(Application.Constants.Messages.PhotoMasks, Constants.Titles.GenerateFailed);
+        }
+
+        if (scene is { Length: > 6000000 or 0 })
+        {
+            return Problems.BadRequest("The compressed room must be at most 6 MB.", Constants.Titles.GenerateFailed);
+        }
+
         var faceFiles = form.Files?.GetFiles(Constants.Http.PanoramaFacesField) ?? [];
 
         if (faceFiles.Count > Application.Constants.Panoramas.Faces.Count || faceFiles.Any(file => file.Length > Application.Constants.Panoramas.MaxFaceBytes))
@@ -285,7 +298,11 @@ internal static class PlanEndpoints
         }
 
         var run = new PanoramaRun(form.Replaces, input.Look, form.RoomId, input.InReference, input.Ai, input.Palette);
-        var request = new PanoramaRequest(bytes, input.Style, spot, masksBytes, form.Instructions, input.Layout, form.StartYaw ?? 0, faces.Count == 0 ? null : faces);
+        var request = new PanoramaRequest(bytes, input.Style, spot, masksBytes, form.Instructions, input.Layout, form.StartYaw ?? 0, faces.Count == 0 ? null : faces)
+        {
+            ReverseMask = reverse is null ? null : await PhotoFormReader.ReadAllAsync(reverse, cancellationToken),
+            Scene = scene is null ? null : await PhotoFormReader.ReadAllAsync(scene, cancellationToken),
+        };
         var outcome = await generate.HandleAsync(id, request, run, cancellationToken);
 
         return ToRoomResult(outcome);

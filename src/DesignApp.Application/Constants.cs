@@ -253,6 +253,12 @@ public static partial class Constants
         /// </summary>
         public const double FaceFov = 120;
 
+        /// <summary>Labels an Automatic view that kept the measured 3D panorama when generated views changed its geometry.</summary>
+        public const string GuideNote = "3D panorama · layout preserved";
+
+        /// <summary>Labels the kitchen pilot’s styled, geometry-preserving panorama.</summary>
+        public const string StyledSceneNote = "Styled 3D panorama";
+
         /// <summary>The width of each of those views, in pixels.</summary>
         public const int FaceWidth = 1024;
 

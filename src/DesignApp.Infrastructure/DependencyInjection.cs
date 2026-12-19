@@ -57,6 +57,9 @@ public static class DependencyInjection
         builder.Services.AddSingleton<IFileStorage>(sp => sp.GetRequiredService<S3FileStorage>());
 
         builder.Services.AddSingleton<IPhotoProcessor, SkiaPhotoProcessor>();
+#pragma warning disable EXTEXP0001
+        builder.Services.AddHttpClient<IRoomPanoramaRenderer, RunpodPanoramaRenderer>().RemoveAllResilienceHandlers();
+#pragma warning restore EXTEXP0001
         builder.Services.AddSingleton<IPanoramaImaging, SkiaPanoramaImaging>();
         builder.Services.AddSingleton<IPhotoColors, SkiaPhotoColors>();
         builder.Services.AddSingleton<IKitchenPhotoAlignment, SkiaKitchenPhotoAlignment>();

@@ -15,7 +15,7 @@ namespace DesignApp.Infrastructure.Photos;
 internal sealed class SkiaPanoramaImaging : IPanoramaImaging
 {
     /// <inheritdoc/>
-    public Result<PanoramaPicture> Prepare(byte[] image, int width, int height)
+    public Result<PanoramaPicture> Prepare(byte[] image, int width, int height, bool hosted = false)
     {
         using var decoded = Read(image);
 
@@ -28,7 +28,37 @@ internal sealed class SkiaPanoramaImaging : IPanoramaImaging
             ? decoded.Copy()
             : decoded.Resize(new SKImageInfo(width, height), new SKSamplingOptions(SKCubicResampler.Mitchell));
 
-        return new PanoramaPicture(Encode(sized), width, height);
+        if (hosted)
+        {
+            PanoramaExposure.Adjust(sized);
+        }
+
+        return new PanoramaPicture(Encode(sized, hosted), width, height);
+    }
+
+    /// <inheritdoc/>
+    public Result<PanoramaPicture> PrepareSphere(byte[] image, byte[]? masks)
+    {
+        using var decoded = Read(image);
+
+        if (decoded is null || decoded.Width != Application.Constants.Panoramas.Width || decoded.Height != Application.Constants.Panoramas.Height)
+        {
+            return Result.Failure<PanoramaPicture>(Application.Constants.Messages.PanoramaPicture);
+        }
+
+        using var sphere = decoded.Copy(SKColorType.Rgba8888);
+        using var labels = masks is null ? null : Read(masks);
+
+        if (labels is not null && labels.Width == sphere.Width && labels.Height == sphere.Height)
+        {
+            using var regions = labels.Copy(SKColorType.Rgba8888);
+
+            SphereAlignment.Apply(sphere, regions);
+        }
+
+        SphereClosure.Apply(sphere);
+
+        return new PanoramaPicture(Encode(sphere, true), sphere.Width, sphere.Height);
     }
 
     /// <inheritdoc/>
@@ -67,11 +97,17 @@ internal sealed class SkiaPanoramaImaging : IPanoramaImaging
     }
 
     /// <inheritdoc/>
-    public Result<byte[]> Stitch(IReadOnlyList<PanoramaFace> faces, int width, int height)
+    public bool MatchesProjection(byte[] photo, byte[] guide)
+    {
+        return PanoramaProjection.Matches(photo, guide);
+    }
+
+    /// <inheritdoc/>
+    public Result<byte[]> Stitch(IReadOnlyList<PanoramaFace> faces, int width, int height, byte[]? background = null)
     {
         ArgumentNullException.ThrowIfNull(faces);
 
-        var cameras = new List<FaceCamera>();
+        var cameras = new List<(FaceCamera Lens, byte[]? Mask)>();
 
         foreach (var face in faces)
         {
@@ -84,10 +120,30 @@ internal sealed class SkiaPanoramaImaging : IPanoramaImaging
 
             using var pixels = decoded.ColorType == SKColorType.Rgba8888 ? decoded.Copy() : decoded.Copy(SKColorType.Rgba8888);
 
-            cameras.Add(FaceCamera.Of(face.View, pixels.Bytes, pixels.Width, pixels.Height));
+            byte[]? detail = null;
+            if (face.DetailMask is not null)
+            {
+                detail = FurnitureMask.Read(face.DetailMask, pixels.Width, pixels.Height);
+                if (detail is null || background is null)
+                {
+                    return Result.Failure<byte[]>(Application.Constants.Messages.PanoramaPicture);
+                }
+            }
+
+            cameras.Add((FaceCamera.Of(face.View, pixels.Bytes, pixels.Width, pixels.Height), detail));
         }
 
-        var colors = new byte[width * height * 4];
+        using var fallback = background is null ? null : Read(background);
+
+        if (background is not null && (fallback is null || fallback.Width != fallback.Height * 2))
+        {
+            return Result.Failure<byte[]>(Application.Constants.Messages.PanoramaPicture);
+        }
+
+        using var fallbackRgba = fallback is null ? null : fallback.Width == width && fallback.Height == height
+            ? fallback.Copy(SKColorType.Rgba8888)
+            : fallback.Resize(new SKImageInfo(width, height, SKColorType.Rgba8888), new SKSamplingOptions(SKFilterMode.Linear));
+        var colors = fallbackRgba?.Bytes ?? new byte[width * height * 4];
 
         Parallel.For(0, height, y =>
         {
@@ -104,7 +160,7 @@ internal sealed class SkiaPanoramaImaging : IPanoramaImaging
 
                 sum.Clear();
 
-                foreach (var camera in cameras)
+                foreach (var (camera, detail) in cameras)
                 {
                     if (camera.Sees(across, up, forward) is not { } seen)
                     {
@@ -113,12 +169,19 @@ internal sealed class SkiaPanoramaImaging : IPanoramaImaging
 
                     Blend(camera.Pixels, camera.Width, camera.Height, seen.U, seen.V, sample);
 
-                    for (var c = 0; c < 4; c++)
+                    var opacity = seen.Weight;
+                    if (detail is not null)
                     {
-                        sum[c] += sample[c] * seen.Weight;
+                        opacity *= FurnitureMask.Weight(detail, camera.Width, seen.U, seen.V,
+                            colors.AsSpan((y * width + x) * 4, 3), sample);
                     }
 
-                    total += seen.Weight;
+                    for (var c = 0; c < 4; c++)
+                    {
+                        sum[c] += sample[c] * opacity;
+                    }
+
+                    total += opacity;
                 }
 
                 if (total <= 0)
@@ -126,19 +189,26 @@ internal sealed class SkiaPanoramaImaging : IPanoramaImaging
                     continue;
                 }
 
+                var weight = background is null ? 1 : Math.Min(1, total);
+                var index = (y * width + x) * 4;
+
                 for (var c = 0; c < 4; c++)
                 {
-                    colors[(y * width + x) * 4 + c] = (byte)Math.Clamp(Math.Round(sum[c] / total), 0, 255);
+                    colors[index + c] = (byte)Math.Clamp(Math.Round(sum[c] / total * weight + colors[index + c] * (1 - weight)), 0, 255);
                 }
             }
         });
 
         using var result = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
 
-        PanoramaGaps.Fill(colors, width, height);
+        if (background is null)
+        {
+            PanoramaGaps.Fill(colors, width, height);
+        }
+
         Marshal.Copy(colors, 0, result.GetPixels(), colors.Length);
 
-        return Encode(result);
+        return Encode(result, cameras.Any(camera => camera.Mask is not null));
     }
 
     /// <summary>The panorama's color at a point between pixels: the four around it, weighted by nearness; across its ends.</summary>
@@ -148,7 +218,7 @@ internal sealed class SkiaPanoramaImaging : IPanoramaImaging
     /// <param name="u">Across, in pixels.</param>
     /// <param name="v">Down, in pixels.</param>
     /// <param name="to">The four bytes to fill.</param>
-    private static void Blend(ReadOnlySpan<byte> from, int width, int height, double u, double v, Span<byte> to)
+    internal static void Blend(ReadOnlySpan<byte> from, int width, int height, double u, double v, Span<byte> to)
     {
         var (left, top) = ((int)Math.Floor(u), Math.Clamp((int)Math.Floor(v), 0, height - 2));
         var (across, down) = (u - left, Math.Clamp(v - top, 0, 1));
@@ -183,10 +253,11 @@ internal sealed class SkiaPanoramaImaging : IPanoramaImaging
 
     /// <summary>A bitmap as a JPEG at the stored photos' quality.</summary>
     /// <param name="bitmap">The bitmap.</param>
-    private static byte[] Encode(SKBitmap bitmap)
+    /// <param name="hosted">Keep fine grain across the intermediate and final GPU images.</param>
+    private static byte[] Encode(SKBitmap bitmap, bool hosted = false)
     {
         using var image = SKImage.FromBitmap(bitmap);
-        using var data = image.Encode(SKEncodedImageFormat.Jpeg, Application.Constants.Photos.JpegQuality);
+        using var data = image.Encode(SKEncodedImageFormat.Jpeg, hosted ? 97 : Application.Constants.Photos.JpegQuality);
 
         return data.ToArray();
     }

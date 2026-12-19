@@ -29,7 +29,7 @@ internal sealed partial class FalImageGenerator(HttpClient http, IAiSettingsStor
     {
         var settings = await settingsStore.GetAsync(cancellationToken);
         var images = reference is null ? [DataUri(image)] : new[] { DataUri(image), DataUri(reference) };
-        var endpoint = new Uri(settings.ImageEndpoint);
+        var endpoint = new Uri(size?.AutomaticPanorama == true ? Defaults.PanoramaEndpoint : settings.ImageEndpoint);
         var gpt = endpoint.Equals(new Uri(Defaults.GptFlareImageEndpoint));
         var asked = new ImageSize(size?.Width ?? IM.Width, size?.Height ?? IM.Height);
         var pixels = gpt ? ForGpt(asked) : asked;

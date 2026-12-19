@@ -4,7 +4,7 @@ using DesignApp.Application.Objects;
 namespace DesignApp.UnitTests;
 
 /// <summary>An image model that records each call and answers with the image it was given.</summary>
-internal sealed class RecordingImageGenerator : IImageGenerator
+internal sealed class RecordingImageGenerator(Func<byte[], byte[]>? render = null) : IImageGenerator
 {
     /// <summary>The images, prompts, seeds and layouts it was given, in order.</summary>
     public List<(byte[] Image, string Prompt, int? Seed, IReadOnlyList<LayoutBox>? Boxes)> Calls { get; } = [];
@@ -27,6 +27,6 @@ internal sealed class RecordingImageGenerator : IImageGenerator
             Sizes.Add(size);
         }
 
-        return Task.FromResult<Result<byte[]>>(image);
+        return Task.FromResult<Result<byte[]>>(render?.Invoke(image) ?? image);
     }
 }

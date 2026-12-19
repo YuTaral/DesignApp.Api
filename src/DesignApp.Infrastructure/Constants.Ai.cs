@@ -18,6 +18,9 @@ public static partial class Constants
             /// <summary>The default provider for photo stills.</summary>
             public const string ImageEndpoint = GptFlareImageEndpoint;
 
+            /// <summary>Single-frame 4K equirectangular edits with object layout constraints.</summary>
+            public const string PanoramaEndpoint = "https://queue.fal.run/blackforestlabs/flux-3/klein/edit-image";
+
             /// <summary>GPT Image 2.5 Flare's image editing queue.</summary>
             public const string GptFlareImageEndpoint = "https://queue.fal.run/openai/gpt-image-2.5/flare/edit";
         }

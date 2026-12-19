@@ -10,15 +10,42 @@ using Defaults = DesignApp.Infrastructure.Constants.Ai.Defaults;
 namespace DesignApp.UnitTests.Ai;
 
 /// <summary>Verifies the fal request schemas for GPT Flare (the default) and FLUX.</summary>
-public class FalImageGeneratorTests
+public sealed class FalImageGeneratorTests : IDisposable
 {
+    private readonly CaptureSubmission handler = new();
+    private readonly HttpClient client;
+    private readonly FalImageGenerator generator;
+
+    /// <summary>Each test receives its own isolated submission capture.</summary>
+    public FalImageGeneratorTests()
+    {
+        client = new HttpClient(handler);
+        generator = new FalImageGenerator(client, new Settings(Defaults.ImageEndpoint), NullLogger<FalImageGenerator>.Instance);
+    }
+
+    public void Dispose() => client.Dispose();
+
+    [Fact]
+    public async Task AutomaticSphereOverridesOnlyThePanoramaEndpoint()
+    {
+        var size = new PhotoSize(4096, 2048) { AutomaticPanorama = true };
+        var box = new LayoutBox("object1", "empty desk", 0.2, 0.3, 0.4, 0.5);
+
+        await generator.GenerateAsync([1], null, "Sphere", null, [box], size, CancellationToken.None);
+
+        using var json = JsonDocument.Parse(handler.Body!);
+        var request = json.RootElement;
+
+        Assert.Equal(Defaults.PanoramaEndpoint, handler.Endpoint);
+        Assert.Equal(4096, request.GetProperty("image_size").GetProperty("width").GetInt32());
+        Assert.Equal(2048, request.GetProperty("image_size").GetProperty("height").GetInt32());
+        Assert.Equal("empty desk", request.GetProperty("bounding_boxes")[0].GetProperty("description").GetString());
+        Assert.False(request.GetProperty("enable_prompt_expansion").GetBoolean());
+    }
+
     [Fact]
     public async Task FlareStillUsesMediumQualityAndOrdersTheGuideBeforeTheReference()
     {
-        using var handler = new CaptureSubmission();
-        using var client = new HttpClient(handler);
-        var generator = new FalImageGenerator(client, new Settings(Defaults.ImageEndpoint), NullLogger<FalImageGenerator>.Instance);
-
         await generator.GenerateAsync([1], [0xff, 0xd8], "Photo prompt", 7, [], null, CancellationToken.None);
 
         Assert.Equal(Defaults.GptFlareImageEndpoint, handler.Endpoint);
@@ -39,10 +66,6 @@ public class FalImageGeneratorTests
     [Fact]
     public async Task PanoramaUsesFlareWithinItsSizeLimits()
     {
-        using var handler = new CaptureSubmission();
-        using var client = new HttpClient(handler);
-        var generator = new FalImageGenerator(client, new Settings(Defaults.ImageEndpoint), NullLogger<FalImageGenerator>.Instance);
-
         await generator.GenerateAsync([1], null, "Panorama prompt", 7, [], new PhotoSize(4096, 2048), CancellationToken.None);
 
         Assert.Equal(Defaults.GptFlareImageEndpoint, handler.Endpoint);
@@ -57,10 +80,6 @@ public class FalImageGeneratorTests
     [Fact]
     public async Task ASmallRedesignIsScaledUpToFlaresFewestPixels()
     {
-        using var handler = new CaptureSubmission();
-        using var client = new HttpClient(handler);
-        var generator = new FalImageGenerator(client, new Settings(Defaults.ImageEndpoint), NullLogger<FalImageGenerator>.Instance);
-
         await generator.GenerateAsync([1], null, "Redesign prompt", null, null, new PhotoSize(656, 464), CancellationToken.None);
 
         using var json = JsonDocument.Parse(handler.Body!);

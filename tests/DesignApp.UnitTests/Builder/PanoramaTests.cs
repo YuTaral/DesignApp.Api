@@ -1,3 +1,4 @@
+using DesignApp.Application.Interfaces;
 using DesignApp.Infrastructure.Builder;
 using DesignApp.Application.Helpers;
 using DesignApp.Application.Objects;
@@ -67,6 +68,59 @@ public class PanoramaTests
         Assert.Equal(DesignApp.Application.Constants.Messages.PhotoMasks, tooLarge!.Error);
     }
 
+    private sealed class HostedRenderer(byte[] picture) : IRoomPanoramaRenderer
+    {
+        public Task<Result<byte[]>> RenderAsync(byte[] scene, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(Result.Success(picture));
+        }
+    }
+
+    [Theory]
+    [InlineData(true, true, 2, 0, "front + reverse")]
+    [InlineData(true, false, 1, 0, "front")]
+    [InlineData(false, true, 1, 0, "reverse")]
+    [InlineData(false, false, 0, 0, "")]
+    [InlineData(true, true, 2, 1, "reverse")]
+    [InlineData(true, true, 2, 2, "front")]
+    public async Task Hosted_panorama_requests_one_edit_per_visible_direction(bool front, bool back, int calls, int reject, string accepted)
+    {
+        var plan = Plan();
+        plan.Update("", 4, 5, 2.6, plan.WallColor, plan.FloorColor, FloorType.Wood, PlanWall.Back, [], Now);
+        Assert.True(PhotoPalette.TryRead("#112233,#445566,#778899,#ABCDEF", out var palette));
+        var mask = TestImages.Create(1024, 1024, SKEncodedImageFormat.Png);
+        var request = new PanoramaRequest(_guide, PhotoStyle.Modern, new OutlinePoint(200, 300), front ? mask : null, StartYaw: 110)
+        {
+            Scene = [1],
+            ReverseMask = back ? mask : null,
+        };
+        var run = new PanoramaRun(null, PhotoLook.Automatic, Ai: AiMode.Real, Palette: palette);
+        var attempt = 0;
+        var images = new RecordingImageGenerator(bytes => ++attempt == reject ? [1] : bytes);
+        var made = await Generator(image: images, renderer: new HostedRenderer(_guide)).HandleAsync(plan.Id, request, run, CancellationToken.None);
+
+        Assert.True(made!.Succeeded, made.Error);
+        Assert.Equal(4096, made.Value.Panorama!.Width);
+        Assert.EndsWith(accepted.Length == 0 ? "4K" : $"4K + AI ({accepted})", Assert.Single(_rooms.Takes).Note);
+        Assert.Equal(calls, images.Calls.Count);
+        Assert.All(images.Sizes, size => Assert.Equal(new PhotoSize(1024, 1024), size));
+    }
+
+    [Fact]
+    public void Mask_keeps_the_room_and_changed_silhouettes_out_of_the_edit()
+    {
+        const int edge = 32;
+        var ids = Enumerable.Repeat((byte)1, edge * edge * 4).ToArray();
+        byte[] dark = [20, 25, 30];
+
+        Assert.Equal(1, FurnitureMask.Weight(ids, edge, 16, 16, dark, dark));
+        Assert.Equal(0, FurnitureMask.Weight(ids, edge, 16, 16, dark, [220, 230, 240]));
+        ids[4 * (16 * edge + 17)] = 2;
+        Assert.Equal(0, FurnitureMask.Weight(ids, edge, 16, 16, dark, dark));
+        ids[4 * (16 * edge + 16)] = 0;
+        Assert.Equal(0, FurnitureMask.Weight(ids, edge, 16, 16, dark, dark));
+    }
+
     [Fact]
     public async Task Automatic_panorama_makes_an_ordinary_photo_per_face_and_joins_them()
     {
@@ -100,9 +154,126 @@ public class PanoramaTests
         Assert.DoesNotContain("equirectangular", prompts, StringComparison.Ordinal);
         Assert.Equal((4096, 2048), (made.Value.Panorama!.Width, made.Value.Panorama.Height));
         Assert.Empty(_colors.Calls);
+        Assert.Equal("360° view, straight ahead", Assert.Single(_rooms.Takes).Note);
         Assert.Equal(DesignApp.Application.Constants.Messages.PanoramaFaces, missing!.Error);
         Assert.Equal(DesignApp.Application.Constants.Messages.PanoramaFaces, wrongSize!.Error);
         Assert.Equal(4, _images.Calls.Count);
+    }
+
+    /// <summary>A brightness step at the wrap must disappear without repainting the centre.</summary>
+    [Fact]
+    public void Closure_matches_the_wrap_and_poles_and_keeps_the_centre()
+    {
+        using var sphere = new SKBitmap(640, 320);
+        sphere.Erase(SKColors.Black);
+        sphere.Erase(SKColors.White, new SKRectI(320, 0, 640, 320));
+        sphere.SetPixel(320, 160, SKColors.Blue);
+
+        SphereClosure.Apply(sphere);
+
+        Assert.Equal(SKColors.Blue, sphere.GetPixel(320, 160));
+        Assert.Equal(sphere.GetPixel(0, 160), sphere.GetPixel(639, 160));
+        Assert.Equal(sphere.GetPixel(150, 0), sphere.GetPixel(450, 0));
+        Assert.Equal(sphere.GetPixel(150, 319), sphere.GetPixel(450, 319));
+    }
+
+    [Fact]
+    public async Task Real_automatic_panorama_uses_one_measured_sphere_without_persisting_the_layout()
+    {
+        var kitchen = RoomPlan.Create(Guid.CreateVersion7(Now), "user-1", "", RoomType.Kitchen, 4, 4.5, 2.7,
+            HexColor.Parse("#F4F1EA"), HexColor.Parse("#E8E2D6"), FloorType.Tiles, AiMode.Real, Now);
+        _plans.Add(kitchen);
+        Assert.True(PhotoPalette.TryRead("#B3BDA7,#C39F76,#597665,#51463C", out var palette));
+        var guide = TestImages.Create(4096, 2048, SKEncodedImageFormat.Png);
+        var request = new PanoramaRequest(guide, PhotoStyle.Modern, new OutlinePoint(200, 320), guide,
+            Boxes: [new ItemBox(1, 0.1, 0.1, 0.2, 0.2)]);
+        var run = new PanoramaRun(null, PhotoLook.Automatic, Palette: palette);
+
+        var made = await Generator().HandleAsync(kitchen.Id, request, run, CancellationToken.None);
+
+        Assert.True(made!.Succeeded, made.Error);
+        var call = Assert.Single(_images.Calls);
+        var box = Assert.Single(call.Boxes!);
+
+        Assert.Contains("equirectangular", call.Prompt);
+        Assert.Contains("clear work surface", call.Prompt);
+        Assert.Contains("#B3BDA7", call.Prompt);
+        Assert.Contains("without added decor", box.Description);
+        Assert.DoesNotContain("fruit bowl", call.Prompt);
+        Assert.Equal(new PhotoSize(4096, 2048) { AutomaticPanorama = true }, Assert.Single(_images.Sizes));
+        Assert.DoesNotContain("Styled 3D", Assert.Single(_rooms.Takes).Note);
+        Assert.Empty(kitchen.Items);
+        Assert.NotNull(made.Value.Panorama);
+
+        var bad = request with { Boxes = [new ItemBox(999, 0.1, 0.1, 0.2, 0.2)] };
+        var rejected = await Generator().HandleAsync(kitchen.Id, bad, run, CancellationToken.None);
+
+        Assert.Equal(DesignApp.Application.Constants.Messages.PhotoBoxes, rejected!.Error);
+        Assert.Single(_images.Calls);
+    }
+
+    [Fact]
+    public async Task Automatic_panorama_keeps_the_3d_room_if_the_first_generated_camera_moves()
+    {
+        var plan = Plan();
+        Assert.True(PhotoPalette.TryRead("#112233,#445566,#778899,#ABCDEF", out var palette));
+        var face = Frame(0, SKColors.Black);
+        var distorted = Frame(38, SKColors.Black);
+        var recorder = new RecordingImageGenerator(_ => distorted);
+        var request = new PanoramaRequest(_guide, PhotoStyle.Modern, new OutlinePoint(200, 300),
+            FacePngs: [face, face, face, face]);
+        var run = new PanoramaRun(null, PhotoLook.Automatic, Palette: palette);
+
+        var made = await Generator(image: recorder).HandleAsync(plan.Id, request, run, CancellationToken.None);
+
+        Assert.True(made!.Succeeded, made.Error);
+        Assert.Single(recorder.Calls);
+        Assert.Equal(DesignApp.Application.Constants.Panoramas.GuideNote, Assert.Single(_rooms.Takes).Note);
+    }
+
+    [Fact]
+    public void Geometry_check_accepts_a_new_finish_but_rejects_a_shifted_view()
+    {
+        var guide = Frame(0, SKColors.Black);
+
+        Assert.True(_imaging.MatchesProjection(Frame(0, SKColors.DarkSlateGray), guide));
+        Assert.False(_imaging.MatchesProjection(Frame(38, SKColors.DarkSlateGray), guide));
+    }
+
+    [Fact]
+    public void Stitch_uses_the_3d_guide_for_the_ceiling_and_floor()
+    {
+        var guide = TestImages.Create(64, 32, SKEncodedImageFormat.Png);
+        var face = Frame(0, SKColors.Black);
+        var joined = _imaging.Stitch([new PanoramaFace(face, new PanoramaView(0, 0, 90))], 64, 32, guide);
+
+        Assert.True(joined.Succeeded, joined.Error);
+        using var stored = SKBitmap.Decode(joined.Value);
+        using var source = SKBitmap.Decode(guide);
+        foreach (var y in new[] { 0, 31 })
+        {
+            // Stay clear of the red/blue boundary where JPEG subsamples chroma.
+            var pole = stored.GetPixel(48, y);
+            var expected = source.GetPixel(48, y);
+            Assert.InRange(Math.Abs(pole.Red - expected.Red), 0, 8);
+            Assert.InRange(Math.Abs(pole.Green - expected.Green), 0, 8);
+            Assert.InRange(Math.Abs(pole.Blue - expected.Blue), 0, 8);
+        }
+    }
+
+    private static byte[] Frame(int offset, SKColor finish)
+    {
+        using var bitmap = new SKBitmap(1024, 1536);
+        using var canvas = new SKCanvas(bitmap);
+        using var paint = new SKPaint { Color = finish };
+        canvas.Clear(SKColors.White);
+        canvas.DrawRect(190 + offset, 90, 180, 1180, paint);
+        canvas.DrawRect(580 + offset, 430, 250, 890, paint);
+        canvas.DrawRect(450 + offset, 100, 40, 1200, paint);
+        using var image = SKImage.FromBitmap(bitmap);
+        using var png = image.Encode(SKEncodedImageFormat.Png, 100);
+
+        return png.ToArray();
     }
 
     [Fact]
@@ -249,9 +420,8 @@ public class PanoramaTests
         Assert.Single(_images.Calls);
         Assert.Equal(DesignApp.Application.Constants.Messages.PanoramaView,
             (await save.HandleAsync(room.Id, new PanoramaView(40, 0, 120), CancellationToken.None))!.Error);
-        // A 60° lens is 77° wide at 4:3, so turned 170° its edge would cross the seam behind.
-        Assert.Equal(DesignApp.Application.Constants.Messages.PanoramaView,
-            (await save.HandleAsync(room.Id, new PanoramaView(-170, 0, 60), CancellationToken.None))!.Error);
+        // The rear wall spans both ends of the equirectangular image.
+        Assert.True((await save.HandleAsync(room.Id, new PanoramaView(-170, 0, 60), CancellationToken.None))!.Succeeded);
         Assert.Null(await save.HandleAsync(Guid.NewGuid(), new PanoramaView(0, 0, 60), CancellationToken.None));
 
         var other = Plan();
@@ -404,8 +574,9 @@ public class PanoramaTests
 
     /// <summary>The panorama use case for a user.</summary>
     /// <param name="user">The current user.</param>
-    private GeneratePlanPanorama Generator(string user = "user-1")
+    /// <param name="image">An override for the fake image generator.</param>
+    private GeneratePlanPanorama Generator(string user = "user-1", IImageGenerator? image = null, IRoomPanoramaRenderer? renderer = null)
     {
-        return new GeneratePlanPanorama(new EmbeddedObjectCatalog(), _plans, _rooms, new FixedUser(user), Ai(), _imaging, _storage, Takes(), Photos(user), _colors, _clock);
+        return new GeneratePlanPanorama(new EmbeddedObjectCatalog(), _plans, _rooms, new FixedUser(user), image is null ? Ai() : new FixedAiProviders(null, image), _imaging, _storage, Takes(), Photos(user), _colors, _clock, renderer);
     }
 }
