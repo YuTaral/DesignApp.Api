@@ -16,7 +16,7 @@ namespace DesignApp.Application.UseCases;
 /// the 360-degree view's object masks, the photo's colors are brought back to the room as planned first, as a Generate
 /// run's photos are (<see cref="IPhotoColors"/>), so its walls match theirs. The room goes into the plan's design, or a
 /// replaced room's place, as a Generate run's room does. Made after a run's views instead (a Realistic run's), the photo
-/// goes into their room, copying every object from its first photo, and that photo stays the room's. Real Automatic panoramas use one full-sphere FLUX edit with measured object boxes.
+/// goes into their room, copying every object from its first photo, and that photo stays the room's. Real Automatic panoramas use one configured full-sphere edit.
 /// </summary>
 /// <param name="plans">Where plans are stored.</param>
 /// <param name="rooms">Where rooms and their photos are stored.</param>
@@ -30,10 +30,14 @@ namespace DesignApp.Application.UseCases;
 /// <param name="clock">When the room is made.</param>
 /// <param name="catalog">Products used to reproduce the measured automatic guide.</param>
 /// <param name="renderer">The private GPU panorama worker.</param>
+/// <param name="panoramaSettings">Select the model once for the whole request.</param>
 public sealed class GeneratePlanPanorama(
     IObjectCatalog catalog, IPlanRepository plans, IRoomRepository rooms, ICurrentUser currentUser, IAiProviders ai, IPanoramaImaging imaging, IFileStorage storage, TakeStore takes,
-    PlanPhotos planPhotos, IPhotoColors colors, TimeProvider clock, IRoomPanoramaRenderer? renderer = null)
+    PlanPhotos planPhotos, IPhotoColors colors, TimeProvider clock, IRoomPanoramaRenderer? renderer = null,
+    PanoramaSettings? panoramaSettings = null)
 {
+    private readonly PanoramaSettings _panorama = panoramaSettings ?? new(true);
+
     /// <summary>Generates the 360-degree photo and the room.</summary>
     /// <param name="planId">The plan.</param>
     /// <param name="request">The 360-degree 3D view, style, instructions, object boxes, camera spot and start direction.</param>
@@ -71,8 +75,8 @@ public sealed class GeneratePlanPanorama(
         }
 
         var aiMode = run.Ai ?? plan.AiMode;
-        var flux = request.Scene is null && run.Look == PhotoLook.Automatic && aiMode == AiMode.Real;
-        var measured = flux && run.Palette is not null ? StarterLayout.PhotoItems(plan, run.Palette, catalog) : [];
+        var sphere = request.Scene is null && run.Look == PhotoLook.Automatic && aiMode == AiMode.Real;
+        var measured = sphere && run.Palette is not null ? StarterLayout.PhotoItems(plan, run.Palette, catalog) : [];
         var guidePlan = measured.Count > 0 ? plan.WithPhotoLayout(measured) : plan;
 
         if (InputProblem(guidePlan, request, run) is { } problem)
@@ -81,11 +85,11 @@ public sealed class GeneratePlanPanorama(
         }
 
         var size = new PhotoSize(Constants.Panoramas.Width, Constants.Panoramas.Height);
-        var styledScene = !flux && UsesStyledScene(plan, run);
+        var styledScene = !sphere && UsesStyledScene(plan, run);
         var hosted = request.Scene is not null && run.Look == PhotoLook.Automatic && aiMode == AiMode.Real;
         var photo = hosted
             ? renderer is null ? Result.Failure<byte[]>("The 360° renderer is unavailable.") : await renderer.RenderAsync(request.Scene!, cancellationToken)
-            : flux ? await MakeSphereAsync(guidePlan, measured.Count > 0, existing, request, run, cancellationToken)
+            : sphere ? await MakeSphereAsync(guidePlan, measured.Count > 0, existing, request, run, cancellationToken)
             : run.Look is PhotoLook.Render || styledScene
             ? Result.Success(request.GuidePng)
             : await MakeAiPhotoAsync(plan.ForPhoto(run.Palette), existing, request, run, cancellationToken);
@@ -95,8 +99,8 @@ public sealed class GeneratePlanPanorama(
             return Result.Failure<Room>(photo.Error);
         }
 
-        var picture = flux
-            ? imaging.PrepareSphere(photo.Value, request.MasksPng)
+        var picture = sphere
+            ? imaging.PrepareSphere(photo.Value, request.MasksPng, _panorama, guidePlan.Items)
             : imaging.Prepare(photo.Value, size.Width, size.Height, hosted);
 
         if (!picture.Succeeded)
@@ -152,12 +156,19 @@ public sealed class GeneratePlanPanorama(
         PanoramaRun run, CancellationToken token)
     {
         var reference = await planPhotos.ReferenceAsync(existing, takes, token);
+        var size = _panorama.NativeSize();
+
+        if (_panorama.UseGptFlare)
+        {
+            var instructions = AutomaticSphere.Flare(guide, request, run.Palette!, temporary, reference is not null);
+            return await ai.Images(AiMode.Real).GenerateAsync(request.GuidePng, reference, instructions, null, null, size, token);
+        }
+
         var prompt = AutomaticSphere.Write(guide, request, run.Palette!, temporary, reference is not null);
         var boxes = request.Boxes?.Select(box => PlanPhotos.Layout(guide, box, reference is null ? null : run.ReferenceBoxes) with
         {
             Description = AutomaticSphere.Describe(guide.Items[box.Item], request.Style, run.Palette!, temporary, guide.RoomType),
         }).ToList();
-        var size = new PhotoSize(Constants.Panoramas.Width, Constants.Panoramas.Height) { AutomaticPanorama = true };
 
         return await ai.Images(AiMode.Real).GenerateAsync(request.GuidePng, reference, prompt, null, boxes, size, token);
     }

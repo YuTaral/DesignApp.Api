@@ -16,6 +16,16 @@ The React frontend lives in the separate `DesignApp.Web` repository.
 
 Every AI provider sits behind an interface, with free fakes for development and tests.
 
+### Automatic panorama model
+
+The API reads `Ai:UseGptPanoramas` at startup. The default `true` sends one medium GPT Flare edit at 3840 × 1920
+with the 3D guide and, when available, the first still from the same run. The API adjusts confidently detected
+straight furniture edges, resizes to 4096 × 2048 and closes the seam. The stored image is upscaled.
+
+To restore native 4096 × 2048 FLUX generation with layout boxes, set `Ai__UseGptPanoramas=false` in the API
+environment and restart the API. Failures never trigger a second paid model. Still photos, saved panoramas,
+free previews and legacy requests with an uploaded 3D scene keep their existing behavior.
+
 ## Stack
 
 - ASP.NET Core 10 Minimal APIs, OpenAPI with the Scalar docs UI

@@ -26,9 +26,27 @@ public sealed class FalImageGeneratorTests : IDisposable
     public void Dispose() => client.Dispose();
 
     [Fact]
+    public async Task FlareSphereOverridesTheStillEndpointWithoutSendingFluxBoxes()
+    {
+        var adapter = new FalImageGenerator(client, new Settings(Defaults.PanoramaEndpoint), NullLogger<FalImageGenerator>.Instance);
+        var size = new PanoramaSettings(true).NativeSize();
+
+        await adapter.GenerateAsync([1], [2], "Sphere", null, null, size, CancellationToken.None);
+
+        using var json = JsonDocument.Parse(handler.Body!);
+        var request = json.RootElement;
+        Assert.Equal(Defaults.GptFlareImageEndpoint, handler.Endpoint);
+        Assert.Equal("Sphere", request.GetProperty("prompt").GetString());
+        Assert.Equal(2, request.GetProperty("image_urls").GetArrayLength());
+        Assert.Equal("medium", request.GetProperty("quality").GetString());
+        Assert.Equal(3840, request.GetProperty("image_size").GetProperty("width").GetInt32());
+        Assert.False(request.TryGetProperty("bounding_boxes", out _));
+    }
+
+    [Fact]
     public async Task AutomaticSphereOverridesOnlyThePanoramaEndpoint()
     {
-        var size = new PhotoSize(4096, 2048) { AutomaticPanorama = true };
+        var size = new PhotoSize(4096, 2048) { AutomaticPanorama = new(false) };
         var box = new LayoutBox("object1", "empty desk", 0.2, 0.3, 0.4, 0.5);
 
         await generator.GenerateAsync([1], null, "Sphere", null, [box], size, CancellationToken.None);

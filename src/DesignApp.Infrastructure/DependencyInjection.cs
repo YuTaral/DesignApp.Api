@@ -103,6 +103,8 @@ public static class DependencyInjection
 
         var configured = builder.Configuration.GetSection(Constants.Config.AiSection).Get<AiOptions>() ?? new AiOptions();
 
+        builder.Services.AddSingleton(new Application.Objects.PanoramaSettings(configured.UseGptPanoramas));
+
         if (!configured.HasRealKeys)
         {
             return;

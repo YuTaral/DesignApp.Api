@@ -9,6 +9,9 @@ public sealed class AiOptions
     /// </summary>
     public bool UseFakes { get; set; }
 
+    /// <summary>Choose GPT Flare for real Automatic spheres. Disable to use FLUX without a second paid attempt.</summary>
+    public bool UseGptPanoramas { get; set; } = true;
+
     /// <summary>
     /// Whether each photo or plan may choose fake or real AI (the switch above the upload area). On in
     /// Development only, so production always uses the real AI.

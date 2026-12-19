@@ -7,6 +7,13 @@ public static partial class Constants
     /// <summary>Furnishing rules for full-sphere automatic photos. Accessories are opt-in per object.</summary>
     internal static class Sphere
     {
+        internal const string Projection = "Make one photorealistic full sphere interior panorama. Image 1 is the mandatory 2:1 " +
+            "equirectangular 360 by 180 degree geometry and camera guide. Keep each object and opening at its exact scale and position. " +
+            "Wrap seamlessly left to right with matching exposure. Top is ceiling zenith and bottom floor nadir. Keep vertical lines straight, " +
+            "preserve curved latitude lines of the guide. Long furniture edges must appear straight in perspective. No collage or borders. ";
+        internal const string Appearance = "Image 2 shows the same room from a different viewpoint. Use its appearance, never its camera. " +
+            "Match its exact furniture and decoration details, colour grading, lighting, contact shadows, softness, materials and exposure. " +
+            "Preserve the layout, object counts, openings and fixtures of image 1 including those outside the reference. No extra clutter. ";
         internal const string Contents = "Newly installed interior before move-in. Keep all furniture, fixtures, fitted window coverings, " +
             "upholstery, hardware, artwork and plants listed below. All specified curtains and blinds must be visible. " +
             "Storage units marked empty show every bare shelf and clear back panel. Add only decorations explicitly listed " +

@@ -1,4 +1,5 @@
 using DesignApp.Application.Objects;
+using DesignApp.Domain.Objects;
 
 namespace DesignApp.Application.Interfaces;
 
@@ -6,7 +7,7 @@ namespace DesignApp.Application.Interfaces;
 public interface IPanoramaImaging
 {
     /// <summary>Align one full-sphere edit to the browser’s measured masks and close its longitude seam.</summary>
-    Result<PanoramaPicture> PrepareSphere(byte[] image, byte[]? masks);
+    Result<PanoramaPicture> PrepareSphere(byte[] image, byte[]? masks, PanoramaSettings settings, IReadOnlyList<PlanItem> items);
 
     /// <summary>Turns a picture from the image model into a stored 360-degree photo of the given size.</summary>
     /// <param name="image">The picture (JPEG or PNG), roughly twice as wide as it is tall.</param>

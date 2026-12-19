@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using DesignApp.Application.Interfaces;
 using DesignApp.Application.Objects;
+using DesignApp.Domain.Objects;
 using SkiaSharp;
 
 namespace DesignApp.Infrastructure.Photos;
@@ -37,24 +38,44 @@ internal sealed class SkiaPanoramaImaging : IPanoramaImaging
     }
 
     /// <inheritdoc/>
-    public Result<PanoramaPicture> PrepareSphere(byte[] image, byte[]? masks)
+    public Result<PanoramaPicture> PrepareSphere(byte[] image, byte[]? masks, PanoramaSettings settings, IReadOnlyList<PlanItem> items)
     {
         using var decoded = Read(image);
+        var native = settings.NativeSize();
+        const int width = Application.Constants.Panoramas.Width;
+        const int height = Application.Constants.Panoramas.Height;
 
-        if (decoded is null || decoded.Width != Application.Constants.Panoramas.Width || decoded.Height != Application.Constants.Panoramas.Height)
+        if (decoded is null || decoded.Width != native.Width || decoded.Height != native.Height)
         {
             return Result.Failure<PanoramaPicture>(Application.Constants.Messages.PanoramaPicture);
         }
 
-        using var sphere = decoded.Copy(SKColorType.Rgba8888);
+        using var photo = decoded.Copy(SKColorType.Rgba8888);
         using var labels = masks is null ? null : Read(masks);
 
-        if (labels is not null && labels.Width == sphere.Width && labels.Height == sphere.Height)
+        if (labels is { Width: width, Height: height })
         {
             using var regions = labels.Copy(SKColorType.Rgba8888);
 
-            SphereAlignment.Apply(sphere, regions);
+            if (settings.UseGptFlare)
+            {
+                var ids = items.Select((item, index) => (item, index))
+                    .Where(pair => SphereEdges.Eligible(pair.item))
+                    .Select(pair => pair.index + 1);
+
+                SphereEdges.Apply(photo, regions, ids);
+            }
+            else
+            {
+                SphereAlignment.Apply(photo, regions);
+            }
         }
+
+        // Keep IDs discrete during alignment. Resample only the photo, then close the final 4K seam.
+        using var enlarged = settings.UseGptFlare
+            ? photo.Resize(new SKImageInfo(width, height), new SKSamplingOptions(SKCubicResampler.Mitchell))
+            : null;
+        var sphere = enlarged ?? photo;
 
         SphereClosure.Apply(sphere);
 

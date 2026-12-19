@@ -6,5 +6,5 @@ namespace DesignApp.Application.Objects;
 public sealed record PhotoSize(int Width, int Height)
 {
     /// <summary>Use the dedicated equirectangular edit model independently of the still-photo settings.</summary>
-    public bool AutomaticPanorama { get; init; }
+    public PanoramaSettings? AutomaticPanorama { get; init; }
 }

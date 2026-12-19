@@ -177,6 +177,49 @@ public class PanoramaTests
         Assert.Equal(sphere.GetPixel(150, 319), sphere.GetPixel(450, 319));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Flare_uses_one_sphere_and_optional_appearance_reference(bool withReference)
+    {
+        var plan = Plan();
+        Assert.True(PhotoPalette.TryRead("#112233,#445566,#778899,#ABCDEF", out var palette));
+        var still = withReference
+            ? (await RoomPhotos().HandleAsync(plan.Id, new PlanPhotoRequest(TestImages.Create(1280, 960), PhotoStyle.Modern),
+                new PhotoRun(null, "front"), CancellationToken.None))!.Value
+            : null;
+        var recorder = new RecordingImageGenerator(_ => TestImages.Create(3840, 1920));
+        var request = new PanoramaRequest(_guide, PhotoStyle.Modern, new OutlinePoint(200, 300));
+        var run = new PanoramaRun(null, PhotoLook.Automatic, still?.Id, Ai: AiMode.Real, Palette: palette);
+
+        var made = await Generator(image: recorder, gpt: true).HandleAsync(plan.Id, request, run, CancellationToken.None);
+
+        Assert.True(made!.Succeeded, made.Error);
+        var call = Assert.Single(recorder.Calls);
+        Assert.Null(call.Boxes);
+        Assert.Equal(withReference, Assert.Single(recorder.References) is not null);
+        Assert.Equal(withReference, call.Prompt.Contains("Image 2", StringComparison.Ordinal));
+        Assert.Contains("equirectangular", call.Prompt);
+        Assert.Equal(new PanoramaSettings(true).NativeSize(), Assert.Single(recorder.Sizes));
+        Assert.Equal(4096, made.Value.Panorama!.Width);
+        Assert.Equal(2048, made.Value.Panorama.Height);
+    }
+
+    [Fact]
+    public async Task Malformed_Flare_output_never_triggers_a_second_paid_call()
+    {
+        var plan = Plan();
+        Assert.True(PhotoPalette.TryRead("#112233,#445566,#778899,#ABCDEF", out var palette));
+        var run = new PanoramaRun(null, PhotoLook.Automatic, Ai: AiMode.Real, Palette: palette);
+        var request = new PanoramaRequest(_guide, PhotoStyle.Modern, new OutlinePoint(200, 300));
+
+        var result = await Generator(gpt: true).HandleAsync(plan.Id, request, run, CancellationToken.None);
+
+        Assert.Equal(DesignApp.Application.Constants.Messages.PanoramaPicture, result!.Error);
+        Assert.Single(_images.Calls);
+        Assert.Empty(_rooms.Takes);
+    }
+
     [Fact]
     public async Task Real_automatic_panorama_uses_one_measured_sphere_without_persisting_the_layout()
     {
@@ -200,7 +243,7 @@ public class PanoramaTests
         Assert.Contains("#B3BDA7", call.Prompt);
         Assert.Contains("without added decor", box.Description);
         Assert.DoesNotContain("fruit bowl", call.Prompt);
-        Assert.Equal(new PhotoSize(4096, 2048) { AutomaticPanorama = true }, Assert.Single(_images.Sizes));
+        Assert.Equal(new PhotoSize(4096, 2048) { AutomaticPanorama = new(false) }, Assert.Single(_images.Sizes));
         Assert.DoesNotContain("Styled 3D", Assert.Single(_rooms.Takes).Note);
         Assert.Empty(kitchen.Items);
         Assert.NotNull(made.Value.Panorama);
@@ -575,8 +618,8 @@ public class PanoramaTests
     /// <summary>The panorama use case for a user.</summary>
     /// <param name="user">The current user.</param>
     /// <param name="image">An override for the fake image generator.</param>
-    private GeneratePlanPanorama Generator(string user = "user-1", IImageGenerator? image = null, IRoomPanoramaRenderer? renderer = null)
+    private GeneratePlanPanorama Generator(string user = "user-1", IImageGenerator? image = null, IRoomPanoramaRenderer? renderer = null, bool gpt = false)
     {
-        return new GeneratePlanPanorama(new EmbeddedObjectCatalog(), _plans, _rooms, new FixedUser(user), image is null ? Ai() : new FixedAiProviders(null, image), _imaging, _storage, Takes(), Photos(user), _colors, _clock, renderer);
+        return new GeneratePlanPanorama(new EmbeddedObjectCatalog(), _plans, _rooms, new FixedUser(user), image is null ? Ai() : new FixedAiProviders(null, image), _imaging, _storage, Takes(), Photos(user), _colors, _clock, renderer, new PanoramaSettings(gpt));
     }
 }

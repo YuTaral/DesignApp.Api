@@ -12,6 +12,19 @@ namespace DesignApp.Application.Helpers;
 /// <summary>One consistent description for both the panorama prompt and its numbered layout boxes.</summary>
 internal static partial class AutomaticSphere
 {
+    /// <summary>Preserve the first still's styling when present. A standalone panorama uses the measured inventory.</summary>
+    internal static string Flare(RoomPlan guide, PanoramaRequest request, PhotoPalette palette, bool temporary, bool referenced)
+    {
+        if (!referenced)
+        {
+            return S.Projection + Write(guide, request, palette, temporary, false);
+        }
+
+        var extra = string.IsNullOrWhiteSpace(request.Instructions) ? "" : B.Extra(request.Instructions.Trim());
+        return $"{S.Projection}{S.Appearance}Style {request.Style}, {PlanPrompt.RoomWords(guide.RoomType)}. " +
+            $"Palette {palette.Fabric.Value}, {palette.Cabinet.Value}, {palette.Accent.Value}, {palette.Detail.Value}. {extra}";
+    }
+
     internal static string Write(RoomPlan guide, PanoramaRequest request, PhotoPalette palette, bool temporary, bool referenced)
     {
         var style = request.Style;
